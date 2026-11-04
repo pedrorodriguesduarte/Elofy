@@ -390,14 +390,18 @@
     "empty": "Vazio",
     "me": "Você",
     "setMe": "Marcar como minha rota",
-    "rolesHint": "As rotas de cada campeão vêm das partidas coletadas. Sem partidas ainda, mostramos todos.",
     "allRoles": "Todas",
     "yourTeam": "Seu time",
     "enemyTeam": "Time inimigo",
     "filterRole": "Rota",
     "enemyRole": "{role} inimigo",
     "allyRole": "{role} aliado",
-    "missingMe": "Primeiro escolha o SEU campeão: clique no retrato com o destaque dourado (\"Você\")."
+    "missingMe": "Primeiro escolha o SEU campeão: clique no retrato com o destaque dourado (\"Você\").",
+    "rolesSource": {
+      "matches": "Rotas vindas das partidas reais coletadas da Riot.",
+      "community": "Rotas da Meraki Analytics (dados da comunidade) até chegarem partidas suas da Riot. Com RIOT_API_KEY, o Elofy passa a usar as partidas reais.",
+      "none": "Rotas ainda não sincronizadas: rode pnpm sync:roles. A busca por nome funciona normalmente."
+    }
   },
   "home2": {
     "patch": "Patch {patch}",

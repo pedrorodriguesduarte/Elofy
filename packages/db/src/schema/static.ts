@@ -91,3 +91,14 @@ export const championDetails = pgTable(
   },
   (t) => [primaryKey({ columns: [t.version, t.locale, t.championId] })],
 );
+
+/**
+ * Rotas de cada campeão vindas de fonte comunitária (Meraki Analytics), usadas
+ * só como reserva enquanto não há partidas coletadas da API da Riot.
+ */
+export const championPositions = pgTable('champion_positions', {
+  championId: integer('champion_id').primaryKey(),
+  source: text('source').notNull(),
+  positions: text('positions').array().notNull(),
+  syncedAt: timestamp('synced_at', { withTimezone: true }).notNull().defaultNow(),
+});

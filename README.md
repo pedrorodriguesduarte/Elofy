@@ -69,6 +69,7 @@ docker compose up -d postgres redis
 
 pnpm sync:static                # Data Dragon: todos os campeões, itens, runas, feitiços e patches (~1–2 min)
 pnpm sync:esports               # calendário real (CBLOL, LCK, LPL, LEC, LCS, MSI, Worlds)
+pnpm sync:roles                 # rotas de cada campeão (reserva até chegarem partidas da Riot)
 
 pnpm dev                        # site :3000 · API :4000 · worker :4001
 ```

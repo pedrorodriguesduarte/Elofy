@@ -390,14 +390,18 @@
     "empty": "Empty",
     "me": "You",
     "setMe": "Mark as my lane",
-    "rolesHint": "Each champion's lanes come from collected games. With no games yet, everyone is shown.",
     "allRoles": "All",
     "yourTeam": "Your team",
     "enemyTeam": "Enemy team",
     "filterRole": "Lane",
     "enemyRole": "Enemy {role}",
     "allyRole": "Ally {role}",
-    "missingMe": "First pick YOUR champion: click the portrait in the gold slot (\"You\")."
+    "missingMe": "First pick YOUR champion: click the portrait in the gold slot (\"You\").",
+    "rolesSource": {
+      "matches": "Lanes from real games collected from Riot.",
+      "community": "Lanes from Meraki Analytics (community data) until your Riot games arrive. With RIOT_API_KEY, Elofy switches to real games.",
+      "none": "Lanes not synced yet: run pnpm sync:roles. Name search works normally."
+    }
   },
   "home2": {
     "patch": "Patch {patch}",

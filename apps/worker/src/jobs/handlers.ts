@@ -4,6 +4,7 @@ import { maskPuuid } from '../lib/mask';
 import { aggregatePartition } from '../pipeline/aggregate';
 import { normalizeMatch } from '../pipeline/normalize';
 import { mapPool } from '../lib/pool';
+import { fetchMerakiPositions, saveChampionPositions } from '../sources/meraki';
 import {
   markDdragonVersion,
   saveAssets,
@@ -73,12 +74,23 @@ export const handlers: { [N in JobName]: (ctx: JobContext, data: JobMap[N]) => P
       }
       // Só marca a versão depois de tudo gravado: a API nunca lê catálogo pela metade.
       await markDdragonVersion(ctx.db, version);
+      // Rotas de reserva (comunidade); falha aqui não invalida o Data Dragon.
+      let positions = 0;
+      try {
+        positions = await saveChampionPositions(ctx.db, await fetchMerakiPositions());
+      } catch (error) {
+        ctx.logger.warn(
+          { err: (error as Error).message },
+          'rotas de reserva (Meraki) indisponíveis',
+        );
+      }
       return {
         version,
         patches: patchCount,
         champions: championCount,
         details: detailCount,
         assets,
+        positions,
       };
     },
 

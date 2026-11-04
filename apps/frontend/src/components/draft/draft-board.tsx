@@ -26,11 +26,11 @@ export type DraftInitial = {
  */
 export function DraftBoard({
   champions,
-  rolesSample,
+  rolesSource,
   initial,
 }: {
   champions: Champ[];
-  rolesSample: number;
+  rolesSource: 'matches' | 'community' | 'none';
   initial: DraftInitial;
 }) {
   const t = useTranslations();
@@ -48,7 +48,7 @@ export function DraftBoard({
     side: initial.ally[initial.me] ? 'enemy' : 'ally',
     role: initial.me,
   });
-  const hasRoles = rolesSample > 0;
+  const hasRoles = rolesSource !== 'none';
   const [roleFilter, setRoleFilter] = useState<Role | null>(hasRoles ? initial.me : null);
   const [query, setQuery] = useState('');
 
@@ -286,7 +286,7 @@ export function DraftBoard({
             {t('draftBoard.missingMe')}
           </p>
         )}
-        {!hasRoles && <p className="text-xs text-ink-faint">{t('draftBoard.rolesHint')}</p>}
+        <p className="text-xs text-ink-faint">{t(`draftBoard.rolesSource.${rolesSource}`)}</p>
         <ul className="grid max-h-[420px] grid-cols-[repeat(auto-fill,minmax(64px,1fr))] gap-2 overflow-y-auto pr-1">
           {visible.map((c) => {
             const taken = used.has(c.slug);

@@ -36,6 +36,13 @@
       "when": 1793833108023,
       "tag": "0004_real_static",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1793835015916,
+      "tag": "0005_champion_positions",
+      "breakpoints": true
     }
   ]
 }

@@ -192,6 +192,8 @@ export const championListResponseSchema = z.object({
     championRefSchema.extend({ tags: z.array(z.string()), roles: z.array(roleSchema) }),
   ),
   rolesSample: z.number().int(),
+  /** De onde vieram as rotas: partidas da Riot, reserva comunitária ou nenhuma. */
+  rolesSource: z.enum(['matches', 'community', 'none']),
 });
 export type ChampionListResponse = z.infer<typeof championListResponseSchema>;
 

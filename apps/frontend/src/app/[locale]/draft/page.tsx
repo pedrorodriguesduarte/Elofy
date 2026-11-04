@@ -112,7 +112,7 @@ export default async function DraftPage({ params, searchParams }: Props) {
       <PageHeader title={t('draft.title')} subtitle={t('draft.subtitle')} />
       <DraftBoard
         champions={champions.data.champions}
-        rolesSample={champions.data.rolesSample}
+        rolesSource={champions.data.rolesSource}
         initial={initial}
       />
 

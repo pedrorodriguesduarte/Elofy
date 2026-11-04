@@ -390,14 +390,18 @@
     "empty": "Vacío",
     "me": "Tú",
     "setMe": "Marcar como mi línea",
-    "rolesHint": "Las líneas de cada campeón vienen de las partidas recogidas. Sin partidas aún, mostramos todos.",
     "allRoles": "Todas",
     "yourTeam": "Tu equipo",
     "enemyTeam": "Equipo enemigo",
     "filterRole": "Línea",
     "enemyRole": "{role} enemigo",
     "allyRole": "{role} aliado",
-    "missingMe": "Primero elige TU campeón: haz clic en el retrato del espacio dorado (\"Tú\")."
+    "missingMe": "Primero elige TU campeón: haz clic en el retrato del espacio dorado (\"Tú\").",
+    "rolesSource": {
+      "matches": "Líneas de partidas reales recogidas de Riot.",
+      "community": "Líneas de Meraki Analytics (datos de la comunidad) hasta que lleguen tus partidas de Riot. Con RIOT_API_KEY, Elofy pasa a usar partidas reales.",
+      "none": "Líneas aún no sincronizadas: ejecuta pnpm sync:roles. La búsqueda por nombre funciona normalmente."
+    }
   },
   "home2": {
     "patch": "Parche {patch}",

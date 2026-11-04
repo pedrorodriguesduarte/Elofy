@@ -11,7 +11,7 @@ import { type FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { type AppDeps, requireDb } from '../../lib/deps';
 import { loadCatalog } from '../stats/catalog';
-import { getChampionRoles } from '../stats/repository';
+import { getChampionRoles, getCommunityPositions } from '../stats/repository';
 import { getChampion } from './service';
 
 const paramsSchema = z.object({ slug: z.string().regex(/^[A-Za-z0-9]{1,40}$/, 'slug inválido') });
@@ -34,13 +34,22 @@ export const championRoutes =
         const [catalog, roles] = await Promise.all([
           loadCatalog(db, request.query.locale as AppLocale),
           deps.cache.wrap('champion-roles', 600, async () => {
-            const r = await getChampionRoles(db);
-            return { sample: r.sample, roles: Object.fromEntries(r.roles) };
+            const [fromMatches, community] = await Promise.all([
+              getChampionRoles(db),
+              getCommunityPositions(db),
+            ]);
+            // Partidas reais da Riot têm prioridade; a fonte comunitária cobre quem não tem partidas.
+            const merged: Record<number, string[]> = Object.fromEntries(community);
+            for (const [id, list] of fromMatches.roles) if (list.length) merged[id] = list;
+            const source =
+              fromMatches.sample > 0 ? 'matches' : community.size > 0 ? 'community' : 'none';
+            return { sample: fromMatches.sample, source, roles: merged };
           }),
         ]);
         return {
           ddragonVersion: catalog.version,
           rolesSample: roles.sample,
+          rolesSource: roles.source as 'matches' | 'community' | 'none',
           champions: catalog.allChampions().map(({ id, slug, name, image, tags }) => ({
             id,
             slug,

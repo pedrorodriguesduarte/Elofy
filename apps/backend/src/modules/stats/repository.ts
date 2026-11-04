@@ -1,6 +1,7 @@
 import {
   buildOptionStats,
   championDetails,
+  championPositions,
   champions,
   championStats,
   type Database,
@@ -201,4 +202,9 @@ export async function getChampionRoles(
     );
   }
   return { roles, sample };
+}
+
+export async function getCommunityPositions(db: Database): Promise<Map<number, string[]>> {
+  const rows = await db.select().from(championPositions);
+  return new Map(rows.map((r) => [r.championId, r.positions]));
 }

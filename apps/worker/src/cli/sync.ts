@@ -12,6 +12,7 @@ import { createDdragonClient } from '@elofy/riot-client';
 import pino from 'pino';
 import { type JobContext } from '../jobs/context';
 import { handlers } from '../jobs/handlers';
+import { fetchMerakiPositions, saveChampionPositions } from '../sources/meraki';
 
 function loadDotEnv() {
   const file = path.resolve(process.cwd(), '../../.env');
@@ -27,7 +28,8 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 async function main() {
   loadDotEnv();
   const what = process.argv[2];
-  if (what !== 'static' && what !== 'esports') throw new Error('uso: sync.ts static|esports');
+  if (what !== 'static' && what !== 'esports' && what !== 'roles')
+    throw new Error('uso: sync.ts static|esports|roles');
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error('DATABASE_URL não definido (.env)');
 
@@ -56,7 +58,10 @@ async function main() {
   } satisfies JobContext;
 
   try {
-    if (what === 'static') {
+    if (what === 'roles') {
+      const n = await saveChampionPositions(db, await fetchMerakiPositions());
+      logger.info({ champions: n }, 'Rotas de reserva sincronizadas');
+    } else if (what === 'static') {
       logger.info('Sincronizando Data Dragon (pode levar 1–2 min)…');
       logger.info(await handlers['sync-ddragon'](ctx, {}), 'Data Dragon sincronizado');
     } else {
