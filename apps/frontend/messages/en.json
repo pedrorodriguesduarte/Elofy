@@ -394,7 +394,10 @@
     "allRoles": "All",
     "yourTeam": "Your team",
     "enemyTeam": "Enemy team",
-    "filterRole": "Lane"
+    "filterRole": "Lane",
+    "enemyRole": "Enemy {role}",
+    "allyRole": "Ally {role}",
+    "missingMe": "First pick YOUR champion: click the portrait in the gold slot (\"You\")."
   },
   "home2": {
     "patch": "Patch {patch}",

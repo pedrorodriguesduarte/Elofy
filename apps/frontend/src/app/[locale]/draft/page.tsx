@@ -110,126 +110,125 @@ export default async function DraftPage({ params, searchParams }: Props) {
   return (
     <PageShell>
       <PageHeader title={t('draft.title')} subtitle={t('draft.subtitle')} />
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] gap-6 tablet:grid-cols-1">
-        <DraftBoard
-          champions={champions.data.champions}
-          rolesSample={champions.data.rolesSample}
-          initial={initial}
-        />
+      <DraftBoard
+        champions={champions.data.champions}
+        rolesSample={champions.data.rolesSample}
+        initial={initial}
+      />
 
-        <div className="grid content-start gap-6">
-          {error && <EmptyState title={error} />}
-          {!result && !error && (
-            <div className="grid place-items-center border border-dashed border-line p-10 text-center text-sm text-ink-muted">
-              <RoleIcon role={me} size={40} className="mb-3 text-gold" />
-              {t('draftBoard.pickSlot')}
-            </div>
-          )}
-          {result && (
-            <>
-              <Card
-                title={
-                  <span className="inline-flex items-center gap-2">
-                    <RoleIcon role={result.role} size={16} /> {t('draft.core')}
-                  </span>
-                }
-                action={
-                  <Link
-                    href={`/champions/${result.champion.slug}?role=${result.role}`}
-                    className="text-xs text-arc hover:text-gold"
-                  >
-                    {result.champion.name} →
-                  </Link>
-                }
-              >
-                <div className="mb-4 flex items-center gap-3">
-                  <AssetIcon asset={result.champion} size={56} className="border border-gold/50" />
-                  {opponent && (
-                    <>
-                      <span className="text-xs text-ink-faint">vs</span>
-                      <AssetIcon asset={opponent} size={44} className="border border-loss/50" />
-                      <span className="text-xs text-ink-muted">
-                        {tp('laneOpponent')}: {opponent.name}
-                      </span>
-                    </>
-                  )}
-                </div>
-                <p className="mb-4 border-l-2 border-arc/60 bg-arc/5 px-3 py-2 text-xs text-ink-muted">
-                  {result.source === 'attributes' ? tp('sourceAttributes') : tp('sourceStats')}
-                </p>
-                {result.items.length === 0 ? (
-                  <p className="text-sm text-ink-muted">{tp('empty')}</p>
-                ) : (
-                  <ol className="grid gap-2">
-                    {result.boots && (
-                      <li className="grid grid-cols-[28px_44px_1fr] items-center gap-3">
-                        <span className="text-ink-faint">👟</span>
-                        <AssetIcon asset={result.boots} size={40} />
-                        <span className="text-sm">
-                          {result.boots.name}{' '}
-                          <span className="text-xs text-ink-faint">· {tp('boots')}</span>
-                        </span>
-                      </li>
-                    )}
-                    {result.items.map((it, i) => (
-                      <li
-                        key={it.item.id}
-                        className="grid grid-cols-[28px_44px_1fr_auto] items-center gap-3 border-t border-line pt-2 mobile:grid-cols-[28px_44px_1fr]"
-                      >
-                        <span className="tabular text-ink-faint">{i + 1}</span>
-                        <AssetIcon asset={it.item} size={40} />
-                        <div className="grid gap-1">
-                          <span className="text-sm font-medium">{it.item.name}</span>
-                          <span className="flex flex-wrap gap-1">
-                            {it.reasons.map((r) => (
-                              <span
-                                key={r}
-                                className={`border px-1.5 py-0.5 text-[11px] ${r === 'lowSample' ? 'border-loss/40 text-loss' : r.startsWith('vs') ? 'border-arc/50 text-arc' : 'border-line text-ink-muted'}`}
-                              >
-                                {t(`draft.reasons.${r}`)}
-                              </span>
-                            ))}
-                          </span>
-                        </div>
-                        {it.stats && (
-                          <div className="grid justify-items-end gap-1 text-xs mobile:col-start-3 mobile:justify-items-start">
-                            <WinRate stats={it.stats} compact />
-                            {it.pickRate !== null && (
-                              <span className="tabular text-ink-muted">
-                                {percent(it.pickRate, locale)}
-                              </span>
-                            )}
-                            <ConfidenceBadge seal={it.stats.seal} games={it.stats.games} />
-                          </div>
-                        )}
-                      </li>
-                    ))}
-                  </ol>
-                )}
-              </Card>
-              <div className="grid grid-cols-2 gap-6 mobile:grid-cols-1">
-                <Card title={tp('enemyProfile')}>
-                  <div className="mb-3 flex flex-wrap gap-1">
-                    {result.enemies.map((c) => (
-                      <AssetIcon key={c.id} asset={c} size={32} />
-                    ))}
-                  </div>
-                  <ProfileBar profile={result.enemyProfile} t={tp} />
-                </Card>
-                <Card title={tp('allyProfile')}>
-                  <div className="mb-3 flex flex-wrap gap-1">
-                    {[result.champion, ...result.allies].map((c) => (
-                      <AssetIcon key={c.id} asset={c} size={32} />
-                    ))}
-                  </div>
-                  <ProfileBar profile={result.allyProfile} t={tp} />
-                </Card>
-              </div>
-              <p className="text-xs text-ink-faint">{tp('limits')}</p>
-            </>
-          )}
+      {error && (
+        <div id="resultado" className="scroll-mt-24">
+          <EmptyState title={error} />
         </div>
-      </div>
+      )}
+
+      {result && (
+        <div
+          id="resultado"
+          className="grid scroll-mt-24 grid-cols-[340px_1fr] gap-6 tablet:grid-cols-1"
+        >
+          <div className="grid content-start gap-6">
+            <Card title={tp('enemyProfile')}>
+              <div className="mb-3 flex flex-wrap gap-1">
+                {result.enemies.map((c) => (
+                  <AssetIcon key={c.id} asset={c} size={36} />
+                ))}
+              </div>
+              <ProfileBar profile={result.enemyProfile} t={tp} />
+            </Card>
+            <Card title={tp('allyProfile')}>
+              <div className="mb-3 flex flex-wrap gap-1">
+                {[result.champion, ...result.allies].map((c) => (
+                  <AssetIcon key={c.id} asset={c} size={36} />
+                ))}
+              </div>
+              <ProfileBar profile={result.allyProfile} t={tp} />
+            </Card>
+            <p className="text-xs text-ink-faint">{tp('limits')}</p>
+          </div>
+
+          <Card
+            title={
+              <span className="inline-flex items-center gap-2">
+                <RoleIcon role={result.role} size={16} /> {tp('items')}
+              </span>
+            }
+            action={
+              <Link
+                href={`/champions/${result.champion.slug}?role=${result.role}`}
+                className="text-xs text-arc hover:text-gold"
+              >
+                {result.champion.name} →
+              </Link>
+            }
+          >
+            <div className="mb-4 flex flex-wrap items-center gap-3">
+              <AssetIcon asset={result.champion} size={52} className="border border-gold/50" />
+              {opponent && (
+                <>
+                  <span className="text-xs text-ink-faint">vs</span>
+                  <AssetIcon asset={opponent} size={44} className="border border-loss/50" />
+                  <span className="text-xs text-ink-muted">
+                    {tp('laneOpponent')}: {opponent.name}
+                  </span>
+                </>
+              )}
+            </div>
+            <p className="mb-4 border-l-2 border-arc/60 bg-arc/5 px-3 py-2 text-xs text-ink-muted">
+              {result.source === 'attributes' ? tp('sourceAttributes') : tp('sourceStats')}
+            </p>
+            {result.items.length === 0 ? (
+              <p className="text-sm text-ink-muted">{tp('empty')}</p>
+            ) : (
+              <ol className="grid gap-2">
+                {result.boots && (
+                  <li className="grid grid-cols-[28px_44px_1fr] items-center gap-3">
+                    <span className="text-xs text-ink-faint">—</span>
+                    <AssetIcon asset={result.boots} size={40} />
+                    <span className="text-sm font-medium">
+                      {result.boots.name}{' '}
+                      <span className="text-xs font-normal text-ink-faint">· {tp('boots')}</span>
+                    </span>
+                  </li>
+                )}
+                {result.items.map((it, i) => (
+                  <li
+                    key={it.item.id}
+                    className="grid grid-cols-[28px_44px_1fr_auto] items-center gap-3 border-t border-line pt-2 mobile:grid-cols-[28px_44px_1fr]"
+                  >
+                    <span className="tabular text-ink-faint">{i + 1}</span>
+                    <AssetIcon asset={it.item} size={40} />
+                    <div className="grid gap-1">
+                      <span className="text-sm font-medium">{it.item.name}</span>
+                      <span className="flex flex-wrap gap-1">
+                        {it.reasons.map((r) => (
+                          <span
+                            key={r}
+                            className={`border px-1.5 py-0.5 text-[11px] ${r === 'lowSample' ? 'border-loss/40 text-loss' : r.startsWith('vs') ? 'border-arc/50 text-arc' : 'border-line text-ink-muted'}`}
+                          >
+                            {t(`draft.reasons.${r}`)}
+                          </span>
+                        ))}
+                      </span>
+                    </div>
+                    {it.stats && (
+                      <div className="grid justify-items-end gap-1 text-xs mobile:col-start-3 mobile:justify-items-start">
+                        <WinRate stats={it.stats} compact />
+                        {it.pickRate !== null && (
+                          <span className="tabular text-ink-muted">
+                            {percent(it.pickRate, locale)}
+                          </span>
+                        )}
+                        <ConfidenceBadge seal={it.stats.seal} games={it.stats.games} />
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            )}
+          </Card>
+        </div>
+      )}
     </PageShell>
   );
 }

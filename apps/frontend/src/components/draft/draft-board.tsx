@@ -10,7 +10,9 @@ import { normalizeName } from '@/lib/text';
 
 type Champ = ChampionListResponse['champions'][number];
 type Side = 'ally' | 'enemy';
-type Picks = Record<Side, Partial<Record<Role, string>>>;
+type Slot = { side: Side; role: Role };
+const slotKey = (s: Slot) => `${s.side}-${s.role}`;
+
 export type DraftInitial = {
   me: Role;
   ally: Partial<Record<Role, string>>;
@@ -18,9 +20,9 @@ export type DraftInitial = {
 };
 
 /**
- * Seleção por rota, como no jogo: cada linha é uma rota (Top, Selva, Meio,
- * Atirador, Suporte) com o seu time à esquerda e o inimigo à direita.
- * Escolher um espaço filtra os campeões daquela rota (dados reais das partidas).
+ * Seleção de campeões por retrato (como na seleção do jogo). Cada espaço é uma
+ * rota: Top, Selva, Meio, Atirador e Suporte, do seu time e do inimigo.
+ * Envia um formulário GET com os slugs: o servidor calcula a build.
  */
 export function DraftBoard({
   champions,
@@ -33,171 +35,223 @@ export function DraftBoard({
 }) {
   const t = useTranslations();
   const bySlug = useMemo(() => new Map(champions.map((c) => [c.slug, c])), [champions]);
-  const [picks, setPicks] = useState<Picks>({ ally: initial.ally, enemy: initial.enemy });
-  const [me, setMe] = useState<Role>(initial.me);
-  const [active, setActive] = useState<{ side: Side; role: Role }>({
-    side: 'ally',
+  const [picks, setPicks] = useState<Record<string, string | null>>(() => {
+    const p: Record<string, string | null> = {};
+    for (const r of ROLES) {
+      p[`ally-${r}`] = initial.ally[r] ?? null;
+      p[`enemy-${r}`] = initial.enemy[r] ?? null;
+    }
+    return p;
+  });
+  const [role, setRole] = useState<Role>(initial.me);
+  const [active, setActive] = useState<Slot>({
+    side: initial.ally[initial.me] ? 'enemy' : 'ally',
     role: initial.me,
   });
-  const [roleFilter, setRoleFilter] = useState<Role | null>(rolesSample > 0 ? initial.me : null);
+  const hasRoles = rolesSample > 0;
+  const [roleFilter, setRoleFilter] = useState<Role | null>(hasRoles ? initial.me : null);
   const [query, setQuery] = useState('');
 
-  const used = new Set(
-    [...Object.values(picks.ally), ...Object.values(picks.enemy)].filter(Boolean),
-  );
-  const hasRoles = rolesSample > 0;
+  const used = new Set(Object.values(picks).filter(Boolean));
   const visible = useMemo(() => {
     const q = normalizeName(query);
-    return champions.filter((c) => {
-      if (q) return normalizeName(c.name).includes(q); // a busca ignora o filtro de rota
-      return !roleFilter || !hasRoles || c.roles.includes(roleFilter);
-    });
-  }, [champions, query, roleFilter, hasRoles]);
+    // Com texto na busca, procura em todos os campeões.
+    if (q) return champions.filter((c) => normalizeName(c.name).includes(q));
+    return champions.filter((c) => !roleFilter || c.roles.includes(roleFilter));
+  }, [champions, query, roleFilter]);
 
-  const order: { side: Side; role: Role }[] = [
-    ...ROLES.map((role) => ({ side: 'ally' as const, role })),
-    ...ROLES.map((role) => ({ side: 'enemy' as const, role })),
+  // Ordem de preenchimento: você, seu oponente de rota, os outros inimigos e por fim os aliados.
+  const order: Slot[] = [
+    { side: 'ally', role },
+    { side: 'enemy', role },
+    ...ROLES.filter((r) => r !== role).map((r) => ({ side: 'enemy' as const, role: r })),
+    ...ROLES.filter((r) => r !== role).map((r) => ({ side: 'ally' as const, role: r })),
   ];
+  const [missingMe, setMissingMe] = useState(false);
 
-  const selectSlot = (side: Side, role: Role) => {
-    setActive({ side, role });
-    if (hasRoles) setRoleFilter(role);
-    setQuery('');
+  const activate = (s: Slot) => {
+    setActive(s);
+    if (hasRoles) setRoleFilter(s.role);
   };
 
   const pick = (slug: string) => {
     if (used.has(slug)) return;
-    const next = { ...picks, [active.side]: { ...picks[active.side], [active.role]: slug } };
-    setPicks(next);
-    const empty = order.find((s) => !next[s.side][s.role]);
-    if (empty) selectSlot(empty.side, empty.role);
-    else setQuery('');
+    setPicks((p) => ({ ...p, [slotKey(active)]: slug }));
+    setMissingMe(false);
+    // Avança para o próximo espaço vazio.
+    const next = order.find((s) => slotKey(s) !== slotKey(active) && !picks[slotKey(s)]);
+    if (next) activate(next);
+    setQuery('');
   };
 
-  const slot = (side: Side, role: Role) => {
-    const slug = picks[side][role];
+  const label = (s: Slot) =>
+    s.side === 'ally' && s.role === role
+      ? t('draftBoard.you')
+      : t(s.side === 'ally' ? 'draftBoard.allyRole' : 'draftBoard.enemyRole', {
+          role: t(`roles.${s.role}`),
+        });
+
+  const slot = (s: Slot) => {
+    const slug = picks[slotKey(s)];
     const c = slug ? bySlug.get(slug) : null;
-    const isActive = active.side === side && active.role === role;
-    const isMe = side === 'ally' && role === me;
+    const isActive = slotKey(s) === slotKey(active);
+    const isMe = s.side === 'ally' && s.role === role;
     return (
-      <button
-        type="button"
-        onClick={() =>
-          isActive && c
-            ? setPicks({ ...picks, [side]: { ...picks[side], [role]: undefined } })
-            : selectSlot(side, role)
-        }
-        aria-pressed={isActive}
-        title={`${t(side === 'ally' ? 'draftBoard.yourTeam' : 'draftBoard.enemyTeam')} · ${t(`roles.${role}`)}${c ? `: ${c.name}` : ''}`}
-        className={cn(
-          'relative flex h-16 w-full items-center gap-3 overflow-hidden border-2 bg-surface px-2 text-left transition',
-          side === 'enemy' && 'flex-row-reverse text-right',
-          isActive
-            ? 'border-gold shadow-[0_0_18px_rgb(240_192_72/30%)]'
-            : side === 'enemy'
-              ? 'border-loss/30 hover:border-loss/60'
-              : 'border-arc/30 hover:border-arc/60',
-          isMe && !isActive && 'border-gold/60',
-        )}
-      >
-        <span className="relative h-12 w-12 shrink-0 overflow-hidden border border-line bg-black/40">
+      <div key={slotKey(s)} className="grid gap-1">
+        <button
+          type="button"
+          onClick={() =>
+            c && isActive ? setPicks((p) => ({ ...p, [slotKey(s)]: null })) : activate(s)
+          }
+          aria-pressed={isActive}
+          title={c ? `${label(s)}: ${c.name}` : label(s)}
+          className={cn(
+            'relative grid aspect-square w-full place-items-center overflow-hidden border-2 bg-surface transition',
+            isActive
+              ? 'border-gold shadow-[0_0_18px_rgb(240_192_72/35%)]'
+              : s.side === 'enemy'
+                ? 'border-loss/40'
+                : 'border-arc/40',
+            isMe && !isActive && 'border-gold/70',
+          )}
+        >
           {c?.image ? (
             <Image
               src={c.image}
               alt={c.name}
               fill
               unoptimized
-              sizes="48px"
+              sizes="96px"
               className="object-cover"
             />
           ) : (
-            <RoleIcon role={role} size={22} className="m-auto mt-3 text-ink-faint" />
+            <RoleIcon role={s.role} size={28} className="text-ink-faint" />
           )}
+          {c && (
+            <span className="absolute inset-x-0 bottom-0 truncate bg-background/80 px-1 text-[10px]">
+              {c.name}
+            </span>
+          )}
+          {c && (
+            <span className="absolute top-0.5 left-0.5 bg-background/80 p-0.5 text-ink">
+              <RoleIcon role={s.role} size={12} />
+            </span>
+          )}
+        </button>
+        <span
+          className={cn(
+            'truncate text-center text-[10px]',
+            isMe ? 'font-bold text-gold' : 'text-ink-muted',
+          )}
+        >
+          {label(s)}
         </span>
-        <span className="grid min-w-0">
-          <span className="truncate text-sm font-semibold">{c?.name ?? t('draftBoard.empty')}</span>
-          <span className={cn('text-[11px]', isMe ? 'font-bold text-gold' : 'text-ink-faint')}>
-            {isMe ? t('draftBoard.me') : t(`roles.${role}`)}
-          </span>
-        </span>
-      </button>
+      </div>
     );
   };
 
+  const complete = Boolean(picks[`ally-${role}`]);
+
   return (
-    <form method="get" className="grid gap-6">
-      <input type="hidden" name="me" value={me} />
+    <form
+      method="get"
+      // Depois de calcular, a página abre direto no resultado.
+      action="#resultado"
+      className="grid gap-6"
+      onSubmit={(e) => {
+        if (!complete) {
+          e.preventDefault();
+          setMissingMe(true);
+          activate({ side: 'ally', role });
+        }
+      }}
+    >
+      {/* Campos enviados ao servidor */}
+      <input type="hidden" name="me" value={role} />
       {ROLES.map(
         (r) =>
-          picks.ally[r] && (
-            <input key={`a${r}`} type="hidden" name={`ally_${r}`} value={picks.ally[r]} />
+          picks[`ally-${r}`] && (
+            <input key={`a${r}`} type="hidden" name={`ally_${r}`} value={picks[`ally-${r}`]!} />
           ),
       )}
       {ROLES.map(
         (r) =>
-          picks.enemy[r] && (
-            <input key={`e${r}`} type="hidden" name={`enemy_${r}`} value={picks.enemy[r]} />
+          picks[`enemy-${r}`] && (
+            <input key={`e${r}`} type="hidden" name={`enemy_${r}`} value={picks[`enemy-${r}`]!} />
           ),
       )}
 
-      <div className="grid gap-2">
-        <div className="grid grid-cols-[1fr_56px_1fr] gap-3 text-xs font-semibold tracking-wider uppercase">
-          <span className="text-arc">{t('draftBoard.yourTeam')}</span>
-          <span />
-          <span className="text-right text-loss">{t('draftBoard.enemyTeam')}</span>
-        </div>
-        {ROLES.map((role) => (
-          <div key={role} className="grid grid-cols-[1fr_56px_1fr] items-center gap-3">
-            {slot('ally', role)}
-            <button
-              type="button"
-              onClick={() => {
-                setMe(role);
-                selectSlot('ally', role);
-              }}
-              aria-pressed={me === role}
-              title={`${t(`roles.${role}`)} · ${t('draftBoard.setMe')}`}
-              className={cn(
-                'grid h-14 w-14 place-items-center border transition',
-                me === role
-                  ? 'border-gold bg-gold/15 text-gold'
-                  : 'border-line text-ink-muted hover:text-ink',
-              )}
-            >
-              <RoleIcon role={role} size={26} title={t(`roles.${role}`)} />
-            </button>
-            {slot('enemy', role)}
+      <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-6 tablet:grid-cols-1">
+        <section className="grid gap-3">
+          <h2 className="text-sm font-semibold tracking-wider text-arc uppercase">
+            {t('draft.allies')}
+          </h2>
+          <div className="grid grid-cols-5 gap-2">
+            {ROLES.map((r) => slot({ side: 'ally', role: r }))}
           </div>
-        ))}
+          <div className="grid gap-2">
+            <span className="text-xs text-ink-muted">{t('draftBoard.yourRole')}</span>
+            <div className="flex flex-wrap gap-1">
+              {ROLES.map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => {
+                    setRole(r);
+                    activate({ side: 'ally', role: r });
+                  }}
+                  aria-pressed={role === r}
+                  title={t(`roles.${r}`)}
+                  className={cn(
+                    'inline-flex min-h-11 min-w-11 items-center justify-center border transition',
+                    role === r
+                      ? 'border-gold bg-gold/10 text-gold'
+                      : 'border-line text-ink-muted hover:text-ink',
+                  )}
+                >
+                  <RoleIcon role={r} size={22} title={t(`roles.${r}`)} />
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+        <div className="grid place-items-center self-center text-3xl font-bold text-ink-faint tablet:hidden">
+          VS
+        </div>
+        <section className="grid gap-3">
+          <h2 className="text-sm font-semibold tracking-wider text-loss uppercase">
+            {t('draft.enemies')}
+          </h2>
+          <div className="grid grid-cols-5 gap-2">
+            {ROLES.map((r) => slot({ side: 'enemy', role: r }))}
+          </div>
+        </section>
       </div>
 
       <div className="grid gap-3 border border-line bg-surface-raised/50 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-ink-muted">
-            <span className={active.side === 'enemy' ? 'text-loss' : 'text-arc'}>
-              {t(active.side === 'ally' ? 'draftBoard.yourTeam' : 'draftBoard.enemyTeam')}
+            {t('draftBoard.pickSlot')} ·{' '}
+            <span className={active.side === 'enemy' ? 'text-loss' : 'text-gold'}>
+              {label(active)}
             </span>
-            {' · '}
-            <span className="font-semibold text-ink">{t(`roles.${active.role}`)}</span>
           </p>
           <div className="flex gap-2">
             <button
               type="button"
-              onClick={() => setPicks({ ally: {}, enemy: {} })}
+              onClick={() => setPicks({})}
               className="min-h-11 border border-line px-4 text-sm text-ink-muted hover:text-ink"
             >
               {t('draftBoard.clear')}
             </button>
             <button
               type="submit"
-              disabled={!picks.ally[me]}
-              className="min-h-11 bg-gold px-6 text-sm font-semibold text-background hover:bg-gold-highlight disabled:opacity-40"
+              className="min-h-11 bg-gold px-6 text-sm font-semibold text-background hover:bg-gold-highlight"
             >
               {t('draftBoard.calculate')}
             </button>
           </div>
         </div>
-
         <div className="flex flex-wrap items-center gap-2">
           <input
             type="search"
@@ -207,37 +261,33 @@ export function DraftBoard({
             aria-label={t('draftBoard.search')}
             className="min-h-11 w-64 border border-line bg-surface px-3 text-sm text-ink placeholder:text-ink-faint mobile:w-full"
           />
-          <div
-            className="flex flex-wrap gap-1"
-            role="group"
-            aria-label={t('draftBoard.filterRole')}
-          >
-            {([null, ...ROLES] as (Role | null)[]).map((r) => (
-              <button
-                key={r ?? 'all'}
-                type="button"
-                onClick={() => setRoleFilter(r)}
-                aria-pressed={roleFilter === r}
-                disabled={!hasRoles && r !== null}
-                title={r ? t(`roles.${r}`) : t('draftBoard.allRoles')}
-                className={cn(
-                  'inline-flex min-h-11 items-center gap-1.5 border px-3 text-xs disabled:opacity-30',
-                  roleFilter === r
-                    ? 'border-gold bg-gold/10 text-gold'
-                    : 'border-line text-ink-muted hover:text-ink',
-                )}
-              >
-                {r ? <RoleIcon role={r} size={18} /> : null}
-                <span className={r ? 'tablet:sr-only' : ''}>
-                  {r ? t(`roles.${r}`) : t('draftBoard.allRoles')}
-                </span>
-              </button>
-            ))}
-          </div>
+          {([null, ...ROLES] as (Role | null)[]).map((r) => (
+            <button
+              key={r ?? 'all'}
+              type="button"
+              onClick={() => setRoleFilter(r)}
+              aria-pressed={roleFilter === r}
+              disabled={r !== null && !hasRoles}
+              title={r ? t(`roles.${r}`) : t('draftBoard.allRoles')}
+              className={cn(
+                'inline-flex min-h-9 items-center gap-1.5 border px-3 text-xs disabled:opacity-30',
+                roleFilter === r
+                  ? 'border-gold text-gold'
+                  : 'border-line text-ink-muted hover:text-ink',
+              )}
+            >
+              {r && <RoleIcon role={r} size={16} />}
+              {r ? t(`roles.${r}`) : t('draftBoard.allRoles')}
+            </button>
+          ))}
         </div>
+        {missingMe && (
+          <p role="alert" className="border-l-2 border-gold bg-gold/10 px-3 py-2 text-sm text-gold">
+            {t('draftBoard.missingMe')}
+          </p>
+        )}
         {!hasRoles && <p className="text-xs text-ink-faint">{t('draftBoard.rolesHint')}</p>}
-
-        <ul className="grid max-h-[440px] grid-cols-[repeat(auto-fill,minmax(68px,1fr))] gap-2 overflow-y-auto pr-1">
+        <ul className="grid max-h-[420px] grid-cols-[repeat(auto-fill,minmax(64px,1fr))] gap-2 overflow-y-auto pr-1">
           {visible.map((c) => {
             const taken = used.has(c.slug);
             return (
@@ -249,14 +299,14 @@ export function DraftBoard({
                   title={c.name}
                   className="group grid w-full justify-items-center gap-1 disabled:opacity-25"
                 >
-                  <span className="relative block aspect-square w-full overflow-hidden border border-line transition group-enabled:group-hover:scale-105 group-enabled:group-hover:border-gold">
+                  <span className="relative block aspect-square w-full overflow-hidden border border-line transition group-hover:border-gold group-enabled:group-hover:scale-105">
                     {c.image && (
                       <Image
                         src={c.image}
                         alt={c.name}
                         fill
                         unoptimized
-                        sizes="68px"
+                        sizes="64px"
                         className="object-cover"
                       />
                     )}

@@ -394,7 +394,10 @@
     "allRoles": "Todas",
     "yourTeam": "Seu time",
     "enemyTeam": "Time inimigo",
-    "filterRole": "Rota"
+    "filterRole": "Rota",
+    "enemyRole": "{role} inimigo",
+    "allyRole": "{role} aliado",
+    "missingMe": "Primeiro escolha o SEU campeão: clique no retrato com o destaque dourado (\"Você\")."
   },
   "home2": {
     "patch": "Patch {patch}",

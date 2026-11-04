@@ -394,7 +394,10 @@
     "allRoles": "Todas",
     "yourTeam": "Tu equipo",
     "enemyTeam": "Equipo enemigo",
-    "filterRole": "Línea"
+    "filterRole": "Línea",
+    "enemyRole": "{role} enemigo",
+    "allyRole": "{role} aliado",
+    "missingMe": "Primero elige TU campeón: haz clic en el retrato del espacio dorado (\"Tú\")."
   },
   "home2": {
     "patch": "Parche {patch}",
