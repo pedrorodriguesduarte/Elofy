@@ -1,4 +1,5 @@
 import { ddragonHost } from './hosts';
+import { createResilientFetch } from './resilient-fetch';
 import {
   ddragonChampionDetailSchema,
   ddragonChampionsSchema,
@@ -15,11 +16,20 @@ function assertSafe(version: string, locale: string) {
 }
 
 /** Data Dragon é estático, não conta no rate limit e não usa a chave Riot. */
-export function createDdragonClient(fetchImpl: typeof fetch = fetch, timeoutMs = 15_000) {
+export function createDdragonClient(
+  fetchImpl?: typeof fetch,
+  timeoutMs = 15_000,
+  log?: (msg: string) => void,
+) {
   const base = `https://${ddragonHost()}`;
+  // Sem fetch injetado: usa o fetch resiliente (cai para DNS-over-HTTPS se o DNS local falhar).
+  const resilient = fetchImpl ? null : createResilientFetch({ timeoutMs, ...(log ? { log } : {}) });
 
   async function getJson(path: string): Promise<unknown> {
-    const response = await fetchImpl(`${base}${path}`, { signal: AbortSignal.timeout(timeoutMs) });
+    const url = `${base}${path}`;
+    const response = resilient
+      ? await resilient(url)
+      : await fetchImpl!(url, { signal: AbortSignal.timeout(timeoutMs) });
     if (!response.ok) throw new Error(`Data Dragon HTTP ${response.status} em ${path}`);
     return response.json();
   }

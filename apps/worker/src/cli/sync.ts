@@ -44,7 +44,7 @@ async function main() {
     env: {} as JobContext['env'],
     db,
     riot: null,
-    ddragon: createDdragonClient(),
+    ddragon: createDdragonClient(undefined, 20_000, (msg) => logger.warn(msg)),
     esports: createLeaguepediaSource({
       userAgent:
         process.env.ESPORTS_USER_AGENT ??
