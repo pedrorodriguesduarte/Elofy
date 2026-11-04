@@ -15,7 +15,7 @@ import {
   type DdragonRunesDto,
   type DdragonSpellsDto,
 } from '@elofy/riot-client';
-import { patchFromGameVersion } from '@elofy/shared';
+import { patchFromGameVersion, withoutChromas } from '@elofy/shared';
 import { sql } from 'drizzle-orm';
 import { chunk } from '../lib/mask';
 
@@ -124,7 +124,13 @@ export function toChampionDetail(version: string, locale: string, dto: DdragonCh
     championId: Number(c.key),
     lore: c.lore ?? null,
     abilities,
-    skins: (c.skins ?? []).map((s) => ({ num: s.num, name: s.name })),
+    skins: withoutChromas(
+      (c.skins ?? []).map((s) => ({
+        num: s.num,
+        name: s.name,
+        parentSkin: typeof s.parentSkin === 'number' ? s.parentSkin : null,
+      })),
+    ).map(({ num, name }) => ({ num, name })),
     allyTips: c.allytips ?? [],
     enemyTips: c.enemytips ?? [],
     partype: c.partype ?? null,

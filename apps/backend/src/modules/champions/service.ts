@@ -6,6 +6,7 @@ import {
   type championQuerySchema,
   DDRAGON_BASE_URL,
   DDRAGON_LOCALE,
+  withoutChromas,
   type ChampionResponse,
   gradeTierList,
   type Role,
@@ -116,7 +117,7 @@ async function loadDetails(
     splash: art('splash', 0),
     centered: art('centered', 0),
     abilities: row.abilities.map((a) => ({ ...a, image: `${DDRAGON_BASE_URL}${a.image}` })),
-    skins: row.skins.map((s) => ({
+    skins: withoutChromas(row.skins).map((s) => ({
       ...s,
       splash: art('splash', s.num),
       loading: art('loading', s.num),

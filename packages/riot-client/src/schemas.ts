@@ -239,7 +239,15 @@ export const ddragonChampionDetailSchema = z.looseObject({
       partype: z.string().optional(),
       allytips: z.array(z.string()).optional(),
       enemytips: z.array(z.string()).optional(),
-      skins: z.array(z.looseObject({ num: z.number().int(), name: z.string() })).optional(),
+      skins: z
+        .array(
+          z.looseObject({
+            num: z.number().int(),
+            name: z.string(),
+            parentSkin: z.number().int().optional(),
+          }),
+        )
+        .optional(),
       passive: z.looseObject({ name: z.string(), description: z.string(), image: ddragonImage }),
       spells: z.array(
         z.looseObject({

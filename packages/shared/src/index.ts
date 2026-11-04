@@ -11,3 +11,4 @@ export * from './schemas/summoner';
 export * from './constants/esports';
 export * from './schemas/esports';
 export * from './schemas/draft';
+export * from './skins';
