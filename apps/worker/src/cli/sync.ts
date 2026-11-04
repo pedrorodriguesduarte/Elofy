@@ -86,7 +86,20 @@ async function main() {
   }
 }
 
+/** Traduz falhas de rede em uma mensagem que diz o que fazer. */
+export function describeError(error: unknown): string {
+  const err = error as { message?: string; cause?: { code?: string; message?: string } };
+  const code = err.cause?.code ?? '';
+  const base = err.message ?? String(error);
+  if (/CONNECT_TIMEOUT|ETIMEDOUT|ECONNREFUSED|ENETUNREACH|EHOSTUNREACH/.test(code)) {
+    return `${base} (${code}): sua rede não conseguiu conectar ao servidor. Teste no navegador https://ddragon.leagueoflegends.com/api/versions.json; se não abrir, troque o DNS (ex.: 1.1.1.1 ou 8.8.8.8), desligue VPN/proxy ou use outra rede.`;
+  }
+  if (/ENOTFOUND|EAI_AGAIN/.test(code))
+    return `${base} (${code}): o DNS não resolveu o endereço. Verifique a internet/DNS.`;
+  return code ? `${base} (${code})` : base;
+}
+
 main().catch((error: unknown) => {
-  console.error(error instanceof Error ? error.message : error);
+  console.error(describeError(error));
   process.exit(1);
 });
