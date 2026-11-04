@@ -12,7 +12,9 @@
     "calendar": "Calendario",
     "menu": "Menú",
     "language": "Idioma",
-    "main": "Navegación principal"
+    "main": "Navegación principal",
+    "items": "Objetos",
+    "runes": "Runas"
   },
   "home": {
     "eyebrow": "Servidor BR · datos oficiales de Riot",
@@ -143,8 +145,7 @@
     "backHome": "Volver al inicio",
     "apiDown": "La API de Elofy no respondió.",
     "beta": "beta",
-    "skip": "Saltar al contenido",
-    "demo": "Datos de demostración generados localmente: no son estadísticas reales. Configura RIOT_API_KEY y ejecuta el worker para datos oficiales."
+    "skip": "Saltar al contenido"
   },
   "footer": {
     "legal": "Elofy is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.",
@@ -319,5 +320,72 @@
       "vsBurst": "Vida contra asesinos",
       "lowSample": "Muestra pequeña"
     }
+  },
+  "items": {
+    "title": "Objetos",
+    "subtitle": "Todos los objetos comprables de la Grieta del Invocador en el parche actual, con precio y receta.",
+    "search": "Buscar objeto",
+    "all": "Todos",
+    "gold": "{gold} de oro",
+    "buildsFrom": "Receta",
+    "buildsInto": "Mejora a",
+    "empty": "Objetos aún no sincronizados. Ejecuta pnpm sync:static.",
+    "categories": {
+      "Damage": "Daño de ataque",
+      "SpellDamage": "Poder de habilidad",
+      "AttackSpeed": "Velocidad de ataque",
+      "CriticalStrike": "Crítico",
+      "Armor": "Armadura",
+      "SpellBlock": "Resistencia mágica",
+      "Health": "Vida",
+      "Mana": "Maná",
+      "Boots": "Botas",
+      "LifeSteal": "Robo de vida",
+      "AbilityHaste": "Aceleración",
+      "Consumable": "Consumibles"
+    },
+    "tiers": {
+      "legendary": "Legendarios",
+      "epic": "Épicos",
+      "basic": "Básicos"
+    }
+  },
+  "runes": {
+    "title": "Runas",
+    "subtitle": "Árboles de runas del parche actual. La primera fila de cada árbol son las runas clave.",
+    "keystones": "Runas clave",
+    "empty": "Runas aún no sincronizadas. Ejecuta pnpm sync:static.",
+    "spells": "Hechizos de invocador"
+  },
+  "abilities": {
+    "title": "Habilidades",
+    "passive": "Pasiva",
+    "cooldown": "Enfriamiento: {value}s",
+    "cost": "Coste: {value}",
+    "skins": "Aspectos",
+    "lore": "Historia",
+    "allyTips": "Jugando con",
+    "enemyTips": "Jugando contra",
+    "profile": "Perfil",
+    "attack": "Ataque",
+    "defense": "Defensa",
+    "magic": "Magia",
+    "noStats": "Aún no hay partidas agregadas de este campeón con este filtro. Las builds aparecen cuando el worker recoja partidas con tu RIOT_API_KEY."
+  },
+  "draftBoard": {
+    "pickSlot": "Elige un espacio y luego haz clic en el campeón",
+    "you": "Tú",
+    "ally": "Aliado",
+    "enemy": "Enemigo",
+    "clear": "Limpiar",
+    "search": "Buscar campeón",
+    "yourRole": "Tu rol",
+    "calculate": "Calcular build",
+    "empty": "Vacío"
+  },
+  "home2": {
+    "patch": "Parche {patch}",
+    "champions": "{count} campeones",
+    "explore": "Explorar campeones"
   }
 }

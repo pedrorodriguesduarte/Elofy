@@ -7,6 +7,7 @@ import { ChampionLink } from '@/components/champion/champion-avatar';
 import { ConfidenceBadge } from '@/components/stats/confidence-badge';
 import { GradeBadge } from '@/components/stats/grade-badge';
 import { WinRate } from '@/components/stats/win-rate';
+import { RoleIcon } from '@/components/ui/role-icon';
 import { cn } from '@/lib/cn';
 import { integer, percent } from '@/lib/format';
 import { type SortKey, sortRows } from '@/lib/tier-sort';
@@ -68,7 +69,12 @@ export function TierTable({ rows, query }: { rows: TierListRow[]; query: Record<
               <td className="sticky-col px-3 py-1.5">
                 <ChampionLink champion={row.champion} query={{ ...query, role: row.role }} />
               </td>
-              <td className="px-3 py-1.5 text-ink-muted">{t(`roles.${row.role}`)}</td>
+              <td className="px-3 py-1.5 text-ink-muted">
+                <span className="inline-flex items-center gap-2" title={t(`roles.${row.role}`)}>
+                  <RoleIcon role={row.role} size={18} />
+                  <span className="tablet:sr-only">{t(`roles.${row.role}`)}</span>
+                </span>
+              </td>
               <td className="px-3 py-1.5 text-right">
                 <GradeBadge grade={row.grade} />
               </td>

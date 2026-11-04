@@ -21,6 +21,10 @@ export type Catalog = {
   /** Tags do Data Dragon (itens). */
   tags(kind: 'item', id: number): string[];
   allChampions(): ChampionEntry[];
+  /** Todos os assets de um tipo, com meta do Data Dragon. */
+  list(
+    kind: 'item' | 'rune' | 'rune_style' | 'spell',
+  ): (Asset & { description: string | null; tags: string[]; meta: Record<string, unknown> })[];
 };
 
 const memo = new Map<string, { at: number; catalog: Catalog }>();
@@ -65,13 +69,22 @@ export async function loadCatalog(db: Database, locale: AppLocale): Promise<Cata
     bySlug.set(entry.slug.toLowerCase(), entry);
   }
   const assetMap = new Map<string, Asset>();
+  const byKind = new Map<
+    string,
+    (Asset & { description: string | null; tags: string[]; meta: Record<string, unknown> })[]
+  >();
   for (const a of assets) {
     if (a.tags.length) tagMap.set(`${a.kind}:${a.assetId}`, a.tags);
-    assetMap.set(`${a.kind}:${a.assetId}`, {
+    const asset = {
       id: a.assetId,
       name: a.name,
       image: a.imagePath ? `${DDRAGON_BASE_URL}${a.imagePath}` : null,
-    });
+    };
+    assetMap.set(`${a.kind}:${a.assetId}`, asset);
+    byKind.set(a.kind, [
+      ...(byKind.get(a.kind) ?? []),
+      { ...asset, description: a.description, tags: a.tags, meta: a.meta },
+    ]);
   }
 
   const fallbackChampion = (id: number): ChampionEntry => ({
@@ -95,6 +108,7 @@ export async function loadCatalog(db: Database, locale: AppLocale): Promise<Cata
     asset: (kind, id) => assetMap.get(`${kind}:${id}`) ?? { id, name: `#${id}`, image: null },
     info: (id) => infoById.get(id) ?? null,
     tags: (kind, id) => tagMap.get(`${kind}:${id}`) ?? [],
+    list: (kind) => byKind.get(kind) ?? [],
     allChampions: () => [...byId.values()].sort((a, b) => a.name.localeCompare(b.name, locale)),
   };
   memo.set(memoKey, { at: Date.now(), catalog });

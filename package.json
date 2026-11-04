@@ -18,8 +18,8 @@
     "test:int": "pnpm --filter @elofy/worker test:int && pnpm --filter @elofy/backend test:int",
     "db:generate": "pnpm --filter @elofy/db db:generate",
     "db:migrate": "pnpm --filter @elofy/db db:migrate",
-    "demo:seed": "pnpm --filter @elofy/worker demo:seed",
-    "demo:reset": "pnpm --filter @elofy/worker demo:seed --reset"
+    "sync:static": "pnpm --filter @elofy/worker sync:static",
+    "sync:esports": "pnpm --filter @elofy/worker sync:esports"
   },
   "devDependencies": {
     "@elofy/config": "workspace:*",

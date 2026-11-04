@@ -15,19 +15,18 @@
 ## Sumário
 
 1. [O que o Elofy faz](#o-que-o-elofy-faz)
-2. [Comece em 2 minutos (demonstração)](#comece-em-2-minutos-demonstração)
-3. [Rodar com dados reais da Riot](#rodar-com-dados-reais-da-riot)
-4. [Estrutura de pastas](#estrutura-de-pastas)
-5. [Arquitetura](#arquitetura)
-6. [Como os dados são calculados](#como-os-dados-são-calculados)
-7. [API](#api)
-8. [Comandos](#comandos)
-9. [Variáveis de ambiente](#variáveis-de-ambiente)
-10. [Testes e qualidade](#testes-e-qualidade)
-11. [Segurança e privacidade](#segurança-e-privacidade)
-12. [Status das fases](#status-das-fases)
-13. [Limitações conhecidas](#limitações-conhecidas)
-14. [Documentação](#documentação)
+2. [Comece agora (dados reais)](#comece-agora-dados-reais)
+3. [Estrutura de pastas](#estrutura-de-pastas)
+4. [Arquitetura](#arquitetura)
+5. [Como os dados são calculados](#como-os-dados-são-calculados)
+6. [API](#api)
+7. [Comandos](#comandos)
+8. [Variáveis de ambiente](#variáveis-de-ambiente)
+9. [Testes e qualidade](#testes-e-qualidade)
+10. [Segurança e privacidade](#segurança-e-privacidade)
+11. [Status das fases](#status-das-fases)
+12. [Limitações conhecidas](#limitações-conhecidas)
+13. [Documentação](#documentação)
 
 ---
 
@@ -48,25 +47,37 @@ Idiomas: **português (padrão)**, inglês e espanhol. Layout desktop-first, ada
 
 ---
 
-## Comece em 2 minutos (demonstração)
+## Comece agora (dados reais)
 
-Para ver o site funcionando **sem chave da Riot**, use os dados de demonstração. São partidas **geradas** localmente, e o site mostra uma faixa avisando que não são estatísticas reais.
+Tudo vem de fontes oficiais/reais. **Nada é simulado.**
 
-Pré-requisitos: **Node 22+**, **pnpm 10** e **Docker**.
+| Dado                                                                                             | Fonte                                        |
+| ------------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| Campeões (retrato, splash art, skins, habilidades, lore, dicas), itens, runas, feitiços, patches | **Data Dragon** (CDN oficial da Riot)        |
+| Partidas, elos, histórico de invocador                                                           | **API oficial da Riot** (sua `RIOT_API_KEY`) |
+| Calendário de campeonatos                                                                        | **Leaguepedia** (CC BY-SA)                   |
+
+Pré-requisitos: **Node 22+**, **pnpm 10**, **Docker**.
 
 ```bash
 git clone https://github.com/pedrorodriguesduarte/Elofy.git
 cd Elofy
-cp .env.example .env
+cp .env.example .env            # coloque sua RIOT_API_KEY aqui
 pnpm install
 
-docker compose up -d postgres redis   # banco e fila
-pnpm demo:reset                       # cria as tabelas e gera ~3.500 partidas de demonstração
+docker compose up -d postgres redis
 
-pnpm dev                              # frontend :3000 · API :4000 · worker :4001
+pnpm sync:static                # Data Dragon: todos os campeões, itens, runas, feitiços e patches (~1–2 min)
+pnpm sync:esports               # calendário real (CBLOL, LCK, LPL, LEC, LCS, MSI, Worlds)
+
+pnpm dev                        # site :3000 · API :4000 · worker :4001
 ```
 
 Abra **http://localhost:3000**.
+
+- Sem rodar nada além do `sync:static`, já funcionam: **campeões** (todos, com habilidades e skins), **itens**, **runas**, **feitiços**, **draft** e os **patches reais** nos filtros.
+- Com a `RIOT_API_KEY`, o worker coleta partidas (padrão: Ouro IV, Solo/Duo, BR1) e agrega a cada 30 min. Aí aparecem **tier list, builds, matchups e gap para o próximo elo**. A **busca de invocador** funciona na hora.
+- O worker também ressincroniza o Data Dragon e o calendário sozinho a cada 6 h.
 
 | Endereço                     | O quê                                    |
 | ---------------------------- | ---------------------------------------- |
@@ -75,25 +86,9 @@ Abra **http://localhost:3000**.
 | http://localhost:4000/health | Saúde da API                             |
 | http://localhost:4001/ready  | Saúde do worker (Postgres + Redis)       |
 
-> A busca de invocador precisa de uma chave da Riot. Sem a chave, a página explica isso em vez de quebrar.
+Tudo em containers: `docker compose up --build` (o worker aplica as migrations e sincroniza tudo ao subir).
 
----
-
-## Rodar com dados reais da Riot
-
-1. Gere uma chave em [developer.riotgames.com](https://developer.riotgames.com). A chave de desenvolvimento **expira a cada 24 h**.
-2. Coloque a chave **só** no `.env`. Ela nunca vai para o frontend nem para o git:
-   ```bash
-   RIOT_API_KEY=RGAPI-...
-   INGEST_FETCH_TIMELINE=true   # ordem de skills e de compra (1 requisição extra por partida)
-   ```
-3. Comece com um banco limpo (sem a demo) e suba tudo:
-   ```bash
-   docker compose up --build
-   ```
-   O worker aplica as migrations e começa a coletar o elo configurado (padrão: **Ouro IV, Solo/Duo, BR1**). Ele agrega a cada 30 minutos.
-
-**Chave de produção:** site público, coleta de vários elos e login com Riot (RSO) exigem uma **chave de produção aprovada** no portal da Riot. Com a chave de desenvolvimento, use só localmente.
+**Chave de produção:** a chave de desenvolvimento expira a cada 24 h e não serve para site público. Para publicar, peça uma chave de produção no [portal da Riot](https://developer.riotgames.com).
 
 ---
 
@@ -125,7 +120,7 @@ Elofy/
 │           ├── pipeline/         lógica pura: normalizar, timeline, agregar
 │           ├── jobs/             jobs da fila e agendamentos
 │           ├── repositories/     acesso ao banco
-│           └── demo/             gerador de dados de demonstração
+│           └── cli/              comandos sync:static e sync:esports
 │
 ├── packages/
 │   ├── shared/                   contratos Zod da API, Wilson + selo, nota da tier list, constantes
@@ -240,17 +235,18 @@ Erros sempre no formato `{ "error": "...", "message": "...", "details"?: [...] }
 
 ## Comandos
 
-| Comando                                      | O quê                                             |
-| -------------------------------------------- | ------------------------------------------------- |
-| `pnpm dev`                                   | Frontend, API e worker em modo watch              |
-| `pnpm build`                                 | Build dos três apps                               |
-| `pnpm lint` · `pnpm typecheck` · `pnpm test` | Verificações de qualidade                         |
-| `pnpm test:int`                              | Integração com Postgres real (banco `elofy_test`) |
-| `pnpm demo:seed` · `pnpm demo:reset`         | Dados de demonstração (o `reset` recria o schema) |
-| `pnpm db:generate` · `pnpm db:migrate`       | Migrations Drizzle                                |
-| `pnpm format`                                | Prettier                                          |
-| `pnpm audit:deps`                            | Falha com vulnerabilidade alta                    |
-| `docker compose up --build`                  | Tudo em containers                                |
+| Comando                                      | O quê                                                                      |
+| -------------------------------------------- | -------------------------------------------------------------------------- |
+| `pnpm dev`                                   | Frontend, API e worker em modo watch                                       |
+| `pnpm build`                                 | Build dos três apps                                                        |
+| `pnpm lint` · `pnpm typecheck` · `pnpm test` | Verificações de qualidade                                                  |
+| `pnpm test:int`                              | Integração com Postgres real (banco `elofy_test`)                          |
+| `pnpm sync:static`                           | Data Dragon: campeões, habilidades, skins, itens, runas, feitiços, patches |
+| `pnpm sync:esports`                          | Calendário de campeonatos (Leaguepedia)                                    |
+| `pnpm db:generate` · `pnpm db:migrate`       | Migrations Drizzle                                                         |
+| `pnpm format`                                | Prettier                                                                   |
+| `pnpm audit:deps`                            | Falha com vulnerabilidade alta                                             |
+| `docker compose up --build`                  | Tudo em containers                                                         |
 
 ---
 

@@ -22,18 +22,26 @@ export function FilterBar({
   values,
   fields = ['role', 'tier', 'patch', 'queue'],
   allowAllRoles = true,
+  realPatches = [],
 }: {
   partitions: PartitionInfo[];
   values: FilterValues;
   fields?: Field[];
   allowAllRoles?: boolean;
+  /** Patches reais do Data Dragon (mais novo primeiro). */
+  realPatches?: string[];
 }) {
   const t = useTranslations();
   const form = useRef<HTMLFormElement>(null);
   const queue = values.queue ?? 'RANKED_SOLO_5x5';
   const inQueue = partitions.filter((p) => p.queue === queue);
-  const tiers = ALL_TIERS.filter((tier) => inQueue.some((p) => p.tier === tier));
-  const patches = [...new Set(inQueue.map((p) => p.patch))].sort(comparePatchDesc);
+  // Todos os elos reais; os que têm dados aparecem marcados com "•".
+  const withData = new Set(inQueue.map((p) => p.tier));
+  const tiers = [...ALL_TIERS];
+  const patches = [...new Set([...realPatches.slice(0, 20), ...inQueue.map((p) => p.patch)])].sort(
+    comparePatchDesc,
+  );
+  const patchesWithData = new Set(inQueue.map((p) => p.patch));
 
   const select = (
     name: Field,
@@ -68,6 +76,10 @@ export function FilterBar({
       className="no-print flex flex-wrap items-end gap-3"
       aria-label={t('filters.apply')}
     >
+      {/* Função escolhida pelos ícones (RoleTabs) continua na URL ao filtrar. */}
+      {!fields.includes('role') && values.role && (
+        <input type="hidden" name="role" value={values.role} />
+      )}
       {fields.includes('role') &&
         select(
           'role',
@@ -79,14 +91,14 @@ export function FilterBar({
         select(
           'tier',
           t('filters.tier'),
-          tiers.map((tier) => [tier, t(`tiers.${tier}`)]),
+          tiers.map((tier) => [tier, `${t(`tiers.${tier}`)}${withData.has(tier) ? ' •' : ''}`]),
           true,
         )}
       {fields.includes('patch') &&
         select(
           'patch',
           t('filters.patch'),
-          patches.map((p) => [p, p]),
+          patches.map((p) => [p, `${p}${patchesWithData.has(p) ? ' •' : ''}`]),
           true,
         )}
       {fields.includes('queue') &&

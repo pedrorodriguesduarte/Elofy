@@ -2,6 +2,7 @@ import { tierListQuerySchema } from '@elofy/shared';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { FilterBar } from '@/components/filters/filter-bar';
+import { RoleTabs } from '@/components/filters/role-tabs';
 import { UpdatedAt } from '@/components/stats/updated-at';
 import { TierTable } from '@/components/tier-list/tier-table';
 import { Card } from '@/components/ui/card';
@@ -55,15 +56,20 @@ export default async function TierListPage({ params, searchParams }: Props) {
         }
         aside={partition && <UpdatedAt partition={partition} />}
       />
-      <FilterBar
-        partitions={meta.ok ? meta.data.partitions : []}
-        values={{
-          role: filters.role,
-          tier: filters.tier,
-          patch: filters.patch,
-          queue: filters.queue,
-        }}
-      />
+      <div className="flex flex-wrap items-end gap-4">
+        <RoleTabs current={filters.role} />
+        <FilterBar
+          partitions={meta.ok ? meta.data.partitions : []}
+          realPatches={meta.ok ? meta.data.patches : []}
+          values={{
+            role: filters.role,
+            tier: filters.tier,
+            patch: filters.patch,
+            queue: filters.queue,
+          }}
+          fields={['tier', 'patch', 'queue']}
+        />
+      </div>
       {rows.length === 0 ? (
         <EmptyState title={t('tierList.empty')}>{t('tierList.emptyHint')}</EmptyState>
       ) : (

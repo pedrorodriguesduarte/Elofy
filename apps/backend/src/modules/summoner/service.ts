@@ -87,6 +87,7 @@ export async function getSummoner(
       championBySlug: () => null,
       asset: (_k, id) => ({ id, name: `#${id}`, image: null }),
       info: () => null,
+      list: () => [],
       tags: () => [],
       allChampions: () => [],
     };

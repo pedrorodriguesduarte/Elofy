@@ -10,7 +10,7 @@ import { loadBackendEnv } from '../config/env';
 import { noopCache } from '../lib/cache';
 import { clearCatalogMemo } from '../modules/stats/catalog';
 import { loadBenchmarks } from '../modules/summoner/benchmarks';
-import { seedApiFixtures, seedBenchmarkMatches, seedEsports } from './seed';
+import { seedApiFixtures, seedBenchmarkMatches, seedEsports, seedStaticCatalog } from './seed';
 
 const url = process.env.TEST_DATABASE_URL;
 
@@ -29,6 +29,7 @@ describe.skipIf(!url)('API com Postgres', () => {
     await seedApiFixtures(db);
     await seedBenchmarkMatches(db);
     await seedEsports(db);
+    await seedStaticCatalog(db);
     clearCatalogMemo();
     app = await buildApp(loadBackendEnv({ NODE_ENV: 'test', LOG_LEVEL: 'silent' }), {
       db,
@@ -103,7 +104,7 @@ describe.skipIf(!url)('API com Postgres', () => {
     });
     expect(body.builds.spells[0].parts.map((p: { name: string }) => p.name)).toEqual([
       'Flash',
-      '#14',
+      'Incendiar',
     ]);
     expect(body.builds.skillMax[0].key).toBe('Q>W>E');
     expect(body.matchups[0]).toMatchObject({
@@ -195,6 +196,42 @@ describe.skipIf(!url)('API com Postgres', () => {
     expect(
       (await app.inject('/v1/draft?champion=Ahri&role=MIDDLE&enemies=a,b,c,d,e,f')).statusCode,
     ).toBe(400);
+  });
+
+  it('/v1/meta/filters traz patches reais do Data Dragon', async () => {
+    const body = (await app.inject('/v1/meta/filters')).json();
+    expect(body.patches).toEqual(['16.21', '16.20']);
+    expect(body.currentPatch).toBe('16.21');
+  });
+
+  it('/v1/champions/:slug traz habilidades, skins e splash', async () => {
+    const body = (await app.inject('/v1/champions/Ahri')).json();
+    expect(body.details.splash).toBe(
+      'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ahri_0.jpg',
+    );
+    expect(body.details.abilities[1]).toMatchObject({
+      key: 'Q',
+      image: 'https://ddragon.leagueoflegends.com/cdn/16.21.1/img/spell/AhriQ.png',
+    });
+    expect(body.details.skins[1]).toMatchObject({
+      name: 'Ahri Dinastia',
+      loading: 'https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Ahri_1.jpg',
+    });
+    expect(body.details.info).toEqual({ attack: 3, defense: 4, magic: 8 });
+  });
+
+  it("/v1/items só itens compráveis do Summoner's Rift", async () => {
+    const body = (await app.inject('/v1/items')).json();
+    expect(body.items.map((i: { id: number }) => i.id)).toEqual([3089]);
+    expect(body.items[0]).toMatchObject({ goldTotal: 3600, from: [1058], depth: 3 });
+  });
+
+  it('/v1/runes agrupa por árvore e linha; /v1/spells só modo clássico', async () => {
+    const runes = (await app.inject('/v1/runes')).json();
+    const dom = runes.trees.find((t: { id: number }) => t.id === 8100);
+    expect(dom.rows[0].map((r: { name: string }) => r.name)).toEqual(['Eletrocutar']);
+    const spells = (await app.inject('/v1/spells')).json();
+    expect(spells.spells.map((s: { id: number }) => s.id)).toEqual([14]);
   });
 
   it('/v1/champions/:slug inexistente → 404', async () => {

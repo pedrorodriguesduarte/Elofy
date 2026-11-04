@@ -64,8 +64,9 @@ export const metaFiltersResponseSchema = z.object({
   partitions: z.array(partitionSchema),
   latestPatch: z.string().nullable(),
   ddragonVersion: z.string().nullable(),
-  /** true quando o banco tem dados de demonstração (pnpm demo:seed), nunca em produção real. */
-  demo: z.boolean(),
+  /** Patches reais do Data Dragon (mais novo primeiro). */
+  patches: z.array(z.string()),
+  currentPatch: z.string().nullable(),
 });
 export type MetaFiltersResponse = z.infer<typeof metaFiltersResponseSchema>;
 
@@ -119,9 +120,41 @@ export type ChampionBuilds = z.infer<typeof championBuildsSchema>;
 export const matchupSchema = z.object({ opponent: championRefSchema, stats: statSchema });
 export type Matchup = z.infer<typeof matchupSchema>;
 
+export const abilitySchema = z.object({
+  key: z.enum(['P', 'Q', 'W', 'E', 'R']),
+  name: z.string(),
+  description: z.string(),
+  image: z.string().url(),
+  cooldown: z.string().nullable(),
+  cost: z.string().nullable(),
+  maxRank: z.number().int().nullable(),
+});
+export type Ability = z.infer<typeof abilitySchema>;
+
+export const championDetailsSchema = z.object({
+  lore: z.string().nullable(),
+  partype: z.string().nullable(),
+  splash: z.string().url(),
+  centered: z.string().url(),
+  abilities: z.array(abilitySchema),
+  skins: z.array(
+    z.object({
+      num: z.number().int(),
+      name: z.string(),
+      splash: z.string().url(),
+      loading: z.string().url(),
+    }),
+  ),
+  allyTips: z.array(z.string()),
+  enemyTips: z.array(z.string()),
+  info: z.object({ attack: z.number(), defense: z.number(), magic: z.number() }).nullable(),
+});
+export type ChampionDetails = z.infer<typeof championDetailsSchema>;
+
 export const championResponseSchema = z.object({
   partition: partitionSchema.nullable(),
   champion: championRefSchema.extend({ title: z.string().nullable(), tags: z.array(z.string()) }),
+  details: championDetailsSchema.nullable(),
   role: roleSchema.nullable(),
   roles: z.array(z.object({ role: roleSchema, games: z.number().int(), pickRate: z.number() })),
   summary: z
@@ -157,3 +190,43 @@ export const championListResponseSchema = z.object({
   champions: z.array(championRefSchema.extend({ tags: z.array(z.string()) })),
 });
 export type ChampionListResponse = z.infer<typeof championListResponseSchema>;
+
+/* ---------- /v1/items, /v1/runes, /v1/spells ---------- */
+
+export const staticQuerySchema = z.object({ locale: localeSchema });
+
+export const itemSchema = assetSchema.extend({
+  plaintext: z.string().nullable(),
+  details: z.string().nullable(),
+  tags: z.array(z.string()),
+  goldTotal: z.number().nullable(),
+  from: z.array(z.number().int()),
+  into: z.array(z.number().int()),
+  depth: z.number().int(),
+});
+export type Item = z.infer<typeof itemSchema>;
+export const itemsResponseSchema = z.object({
+  version: z.string().nullable(),
+  items: z.array(itemSchema),
+});
+export type ItemsResponse = z.infer<typeof itemsResponseSchema>;
+
+export const runeSchema = assetSchema.extend({
+  description: z.string().nullable(),
+  details: z.string().nullable(),
+});
+export const runeTreeSchema = assetSchema.extend({ rows: z.array(z.array(runeSchema)) });
+export type RuneTree = z.infer<typeof runeTreeSchema>;
+export const runesResponseSchema = z.object({
+  version: z.string().nullable(),
+  trees: z.array(runeTreeSchema),
+});
+export type RunesResponse = z.infer<typeof runesResponseSchema>;
+
+export const spellsResponseSchema = z.object({
+  version: z.string().nullable(),
+  spells: z.array(
+    assetSchema.extend({ description: z.string().nullable(), modes: z.array(z.string()) }),
+  ),
+});
+export type SpellsResponse = z.infer<typeof spellsResponseSchema>;

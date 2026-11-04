@@ -10,6 +10,12 @@ import {
   type DraftResponse,
   draftResponseSchema,
   type HealthResponse,
+  type ItemsResponse,
+  itemsResponseSchema,
+  type RunesResponse,
+  runesResponseSchema,
+  type SpellsResponse,
+  spellsResponseSchema,
   type SummonerResponse,
   summonerResponseSchema,
   healthResponseSchema,
@@ -122,6 +128,15 @@ export function createElofyApiClient(options: ElofyApiClientOptions) {
       },
       init?: RequestOptions,
     ): Promise<DraftResponse> => get('/v1/draft', draftResponseSchema, query, init),
+
+    getItems: (locale?: string, init?: RequestOptions): Promise<ItemsResponse> =>
+      get('/v1/items', itemsResponseSchema, { locale }, init),
+
+    getRunes: (locale?: string, init?: RequestOptions): Promise<RunesResponse> =>
+      get('/v1/runes', runesResponseSchema, { locale }, init),
+
+    getSpells: (locale?: string, init?: RequestOptions): Promise<SpellsResponse> =>
+      get('/v1/spells', spellsResponseSchema, { locale }, init),
 
     getChampions: (locale?: string, init?: RequestOptions): Promise<ChampionListResponse> =>
       get('/v1/champions', championListResponseSchema, { locale }, init),

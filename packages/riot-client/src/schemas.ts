@@ -165,9 +165,24 @@ export const ddragonItemsSchema = z.looseObject({
     z.looseObject({
       name: z.string(),
       plaintext: z.string().optional(),
+      description: z.string().optional(),
       tags: z.array(z.string()).optional(),
       image: z.looseObject({ full: z.string() }),
-      gold: z.looseObject({ total: z.number() }).optional(),
+      gold: z
+        .looseObject({
+          base: z.number(),
+          total: z.number(),
+          sell: z.number().optional(),
+          purchasable: z.boolean().optional(),
+        })
+        .optional(),
+      from: z.array(z.string()).optional(),
+      into: z.array(z.string()).optional(),
+      maps: z.record(z.string(), z.boolean()).optional(),
+      depth: z.number().int().optional(),
+      inStore: z.boolean().optional(),
+      requiredChampion: z.string().optional(),
+      requiredAlly: z.string().optional(),
     }),
   ),
 });
@@ -180,6 +195,9 @@ export const ddragonSpellsSchema = z.looseObject({
     z.looseObject({
       key: z.string(),
       name: z.string(),
+      description: z.string().optional(),
+      summonerLevel: z.number().optional(),
+      modes: z.array(z.string()).optional(),
       image: z.looseObject({ full: z.string() }),
     }),
   ),
@@ -192,6 +210,7 @@ const ddragonRuneSchema = z.looseObject({
   icon: z.string(),
   name: z.string(),
   shortDesc: z.string().optional(),
+  longDesc: z.string().optional(),
 });
 
 export const ddragonRunesSchema = z.array(
@@ -204,3 +223,36 @@ export const ddragonRunesSchema = z.array(
   }),
 );
 export type DdragonRunesDto = z.infer<typeof ddragonRunesSchema>;
+
+const ddragonImage = z.looseObject({ full: z.string() });
+
+/** champion/{Id}.json: ficha completa de um campeão. */
+export const ddragonChampionDetailSchema = z.looseObject({
+  version: z.string(),
+  data: z.record(
+    z.string(),
+    z.looseObject({
+      id: z.string(),
+      key: z.string(),
+      name: z.string(),
+      lore: z.string().optional(),
+      partype: z.string().optional(),
+      allytips: z.array(z.string()).optional(),
+      enemytips: z.array(z.string()).optional(),
+      skins: z.array(z.looseObject({ num: z.number().int(), name: z.string() })).optional(),
+      passive: z.looseObject({ name: z.string(), description: z.string(), image: ddragonImage }),
+      spells: z.array(
+        z.looseObject({
+          id: z.string(),
+          name: z.string(),
+          description: z.string(),
+          maxrank: z.number().int().optional(),
+          cooldownBurn: z.string().optional(),
+          costBurn: z.string().optional(),
+          image: ddragonImage,
+        }),
+      ),
+    }),
+  ),
+});
+export type DdragonChampionDetailDto = z.infer<typeof ddragonChampionDetailSchema>;

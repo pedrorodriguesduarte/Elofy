@@ -1,5 +1,6 @@
 import {
   buildOptionStats,
+  championDetails,
   champions,
   championStats,
   type Database,
@@ -144,4 +145,24 @@ export async function pingDatabase(db: Database): Promise<boolean> {
     () => true,
     () => false,
   );
+}
+
+export async function getChampionDetails(
+  db: Database,
+  version: string,
+  locale: string,
+  championId: number,
+) {
+  const rows = await db
+    .select()
+    .from(championDetails)
+    .where(
+      and(
+        eq(championDetails.version, version),
+        eq(championDetails.locale, locale),
+        eq(championDetails.championId, championId),
+      ),
+    )
+    .limit(1);
+  return rows[0] ?? null;
 }

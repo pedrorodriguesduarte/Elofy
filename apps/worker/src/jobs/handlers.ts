@@ -3,11 +3,15 @@ import { UnrecoverableError } from 'bullmq';
 import { maskPuuid } from '../lib/mask';
 import { aggregatePartition } from '../pipeline/aggregate';
 import { normalizeMatch } from '../pipeline/normalize';
+import { mapPool } from '../lib/pool';
 import {
   markDdragonVersion,
   saveAssets,
+  saveChampionDetails,
   saveChampions,
+  savePatches,
   toAssetRows,
+  toChampionDetail,
 } from '../repositories/champions.repo';
 import {
   listRecentPartitions,
@@ -30,15 +34,30 @@ function requireRiot(ctx: JobContext) {
 
 export const handlers: { [N in JobName]: (ctx: JobContext, data: JobMap[N]) => Promise<unknown> } =
   {
+    /**
+     * Catálogo estático real (Data Dragon): versões/patches, todos os campeões
+     * com habilidades e skins, todos os itens, runas e feitiços, em pt_BR/en_US/es_ES.
+     */
     async 'sync-ddragon'(ctx) {
-      const version = await ctx.ddragon.latestVersion();
-      let champions = 0;
+      const versions = await ctx.ddragon.versions();
+      const version = versions[0]!;
+      const patchCount = await savePatches(ctx.db, versions);
+      let championCount = 0;
+      let detailCount = 0;
       let assets = 0;
       for (const locale of DDRAGON_LOCALES) {
-        champions += await saveChampions(
+        const list = await ctx.ddragon.champions(version, locale);
+        championCount += await saveChampions(ctx.db, locale, list);
+        const details = await mapPool(Object.values(list.data), 8, async (c) =>
+          toChampionDetail(
+            version,
+            locale,
+            await ctx.ddragon.championDetail(version, locale, c.id),
+          ),
+        );
+        detailCount += await saveChampionDetails(
           ctx.db,
-          locale,
-          await ctx.ddragon.champions(version, locale),
+          details.filter((d) => d !== null),
         );
         const rows = toAssetRows(
           version,
@@ -47,10 +66,20 @@ export const handlers: { [N in JobName]: (ctx: JobContext, data: JobMap[N]) => P
           await ctx.ddragon.runes(version, locale),
         );
         assets += await saveAssets(ctx.db, version, locale, rows);
+        ctx.logger.info(
+          { locale, champions: list && Object.keys(list.data).length },
+          'Data Dragon: idioma sincronizado',
+        );
       }
       // Só marca a versão depois de tudo gravado: a API nunca lê catálogo pela metade.
       await markDdragonVersion(ctx.db, version);
-      return { version, champions, assets };
+      return {
+        version,
+        patches: patchCount,
+        champions: championCount,
+        details: detailCount,
+        assets,
+      };
     },
 
     /** 1. Jogadores do elo/divisão (league-v4 em BR1). */

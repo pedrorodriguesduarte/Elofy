@@ -2,7 +2,10 @@ import { type z } from 'zod';
 import { type Database } from '@elofy/db';
 import {
   type AppLocale,
+  type ChampionDetails,
   type championQuerySchema,
+  DDRAGON_BASE_URL,
+  DDRAGON_LOCALE,
   type ChampionResponse,
   gradeTierList,
   type Role,
@@ -14,6 +17,7 @@ import { allPartitions, pickPartition } from '../stats/partition';
 import {
   getBuildOptions,
   getChampionByTier,
+  getChampionDetails,
   getChampionStats,
   getMatchups,
 } from '../stats/repository';
@@ -28,11 +32,13 @@ export async function getChampion(db: Database, slug: string, q: Query): Promise
   const entry = catalog.championBySlug(slug);
   if (!entry) throw notFound(`Campeão não encontrado: ${slug}`);
   const champion = { ...entry };
+  const details = await loadDetails(db, catalog, q.locale as AppLocale, champion.id, champion.slug);
 
   const partition = pickPartition(await allPartitions(db), q);
   const empty: ChampionResponse = {
     partition: partition?.info ?? null,
     champion,
+    details,
     role: q.role ?? null,
     roles: [],
     summary: null,
@@ -71,6 +77,7 @@ export async function getChampion(db: Database, slug: string, q: Query): Promise
   return {
     partition: partition.info,
     champion,
+    details,
     role,
     roles,
     summary: { stats: toStat(own), pickRate: own.pickRate, banRate: own.banRate, grade },
@@ -88,5 +95,34 @@ export async function getChampion(db: Database, slug: string, q: Query): Promise
       pickRate: t.pickRate,
       totalMatches: t.totalMatches,
     })),
+  };
+}
+
+async function loadDetails(
+  db: Database,
+  catalog: Awaited<ReturnType<typeof loadCatalog>>,
+  locale: AppLocale,
+  championId: number,
+  slug: string,
+): Promise<ChampionDetails | null> {
+  if (!catalog.version) return null;
+  const row = await getChampionDetails(db, catalog.version, DDRAGON_LOCALE[locale], championId);
+  if (!row) return null;
+  const art = (kind: 'splash' | 'loading' | 'centered', num: number) =>
+    `${DDRAGON_BASE_URL}/cdn/img/champion/${kind}/${slug}_${num}.jpg`;
+  return {
+    lore: row.lore,
+    partype: row.partype,
+    splash: art('splash', 0),
+    centered: art('centered', 0),
+    abilities: row.abilities.map((a) => ({ ...a, image: `${DDRAGON_BASE_URL}${a.image}` })),
+    skins: row.skins.map((s) => ({
+      ...s,
+      splash: art('splash', s.num),
+      loading: art('loading', s.num),
+    })),
+    allyTips: row.allyTips,
+    enemyTips: row.enemyTips,
+    info: catalog.info(championId),
   };
 }

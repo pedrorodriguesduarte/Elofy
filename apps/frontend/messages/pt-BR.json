@@ -12,7 +12,9 @@
     "calendar": "Calendário",
     "menu": "Menu",
     "language": "Idioma",
-    "main": "Navegação principal"
+    "main": "Navegação principal",
+    "items": "Itens",
+    "runes": "Runas"
   },
   "home": {
     "eyebrow": "Servidor BR · dados oficiais da Riot",
@@ -143,8 +145,7 @@
     "backHome": "Voltar ao início",
     "apiDown": "A API do Elofy não respondeu.",
     "beta": "beta",
-    "skip": "Pular para o conteúdo",
-    "demo": "Dados de demonstração gerados localmente — não são estatísticas reais. Configure RIOT_API_KEY e rode o worker para dados oficiais."
+    "skip": "Pular para o conteúdo"
   },
   "footer": {
     "legal": "Elofy is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.",
@@ -319,5 +320,72 @@
       "vsBurst": "Vida contra assassinos",
       "lowSample": "Amostra pequena"
     }
+  },
+  "items": {
+    "title": "Itens",
+    "subtitle": "Todos os itens compráveis do Summoner's Rift no patch atual, com preço e receita.",
+    "search": "Buscar item",
+    "all": "Todos",
+    "gold": "{gold} de ouro",
+    "buildsFrom": "Receita",
+    "buildsInto": "Evolui para",
+    "empty": "Itens ainda não sincronizados. Rode pnpm sync:static.",
+    "categories": {
+      "Damage": "Dano físico",
+      "SpellDamage": "Poder de habilidade",
+      "AttackSpeed": "Velocidade de ataque",
+      "CriticalStrike": "Crítico",
+      "Armor": "Armadura",
+      "SpellBlock": "Resistência mágica",
+      "Health": "Vida",
+      "Mana": "Mana",
+      "Boots": "Botas",
+      "LifeSteal": "Roubo de vida",
+      "AbilityHaste": "Aceleração",
+      "Consumable": "Consumíveis"
+    },
+    "tiers": {
+      "legendary": "Lendários",
+      "epic": "Épicos",
+      "basic": "Básicos"
+    }
+  },
+  "runes": {
+    "title": "Runas",
+    "subtitle": "Árvores de runas do patch atual. A primeira linha de cada árvore são as runas principais (keystones).",
+    "keystones": "Runas principais",
+    "empty": "Runas ainda não sincronizadas. Rode pnpm sync:static.",
+    "spells": "Feitiços de invocador"
+  },
+  "abilities": {
+    "title": "Habilidades",
+    "passive": "Passiva",
+    "cooldown": "Recarga: {value}s",
+    "cost": "Custo: {value}",
+    "skins": "Skins",
+    "lore": "História",
+    "allyTips": "Jogando com",
+    "enemyTips": "Jogando contra",
+    "profile": "Perfil",
+    "attack": "Ataque",
+    "defense": "Defesa",
+    "magic": "Magia",
+    "noStats": "Ainda não há partidas agregadas desse campeão neste filtro. As builds aparecem quando o worker coletar partidas com a sua RIOT_API_KEY."
+  },
+  "draftBoard": {
+    "pickSlot": "Escolha um espaço e depois clique no campeão",
+    "you": "Você",
+    "ally": "Aliado",
+    "enemy": "Inimigo",
+    "clear": "Limpar",
+    "search": "Buscar campeão",
+    "yourRole": "Sua função",
+    "calculate": "Calcular build",
+    "empty": "Vazio"
+  },
+  "home2": {
+    "patch": "Patch {patch}",
+    "champions": "{count} campeões",
+    "explore": "Explorar campeões"
   }
 }

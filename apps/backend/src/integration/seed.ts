@@ -1,4 +1,6 @@
 import {
+  championDetails,
+  patches,
   esportsMatches,
   matches,
   participants,
@@ -11,6 +13,7 @@ import {
   staticAssets,
 } from '@elofy/db';
 import { computeConfidence } from '@elofy/shared';
+import { sql } from 'drizzle-orm';
 
 const computedAt = new Date('2026-11-04T12:00:00Z');
 
@@ -244,4 +247,97 @@ export async function seedEsports(db: Database) {
       bestOf: 1,
     },
   ]);
+}
+
+/** Catálogo estático no formato gravado pelo sync-ddragon. */
+export async function seedStaticCatalog(db: Database) {
+  const version = '16.21.1';
+  await db.insert(patches).values([
+    { version: '16.21.1', patch: '16.21', position: 0 },
+    { version: '16.20.1', patch: '16.20', position: 1 },
+    { version: '16.20.0', patch: '16.20', position: 2 },
+  ]);
+  await db.insert(championDetails).values({
+    version,
+    locale: 'pt_BR',
+    championId: 103,
+    lore: 'História da Ahri',
+    abilities: [
+      {
+        key: 'P',
+        name: 'Essência',
+        description: 'Cura',
+        image: '/cdn/16.21.1/img/passive/Ahri_P.png',
+        cooldown: null,
+        cost: null,
+        maxRank: null,
+      },
+      {
+        key: 'Q',
+        name: 'Orbe',
+        description: 'Dano',
+        image: '/cdn/16.21.1/img/spell/AhriQ.png',
+        cooldown: '7',
+        cost: '55',
+        maxRank: 5,
+      },
+    ],
+    skins: [
+      { num: 0, name: 'default' },
+      { num: 1, name: 'Ahri Dinastia' },
+    ],
+    allyTips: ['Use o Charme'],
+    enemyTips: ['Fique atrás dos minions'],
+    partype: 'Mana',
+  });
+  await db.insert(staticAssets).values([
+    {
+      version,
+      locale: 'pt_BR',
+      kind: 'item',
+      assetId: 3089,
+      name: 'Capuz da Morte',
+      imagePath: '/cdn/16.21.1/img/item/3089.png',
+      tags: ['SpellDamage'],
+      meta: {
+        summonersRift: true,
+        purchasable: true,
+        goldTotal: 3600,
+        from: [1058],
+        into: [],
+        depth: 3,
+      },
+    },
+    {
+      version,
+      locale: 'pt_BR',
+      kind: 'item',
+      assetId: 9999,
+      name: 'Item de ARAM',
+      imagePath: null,
+      tags: [],
+      meta: { summonersRift: false, purchasable: true },
+    },
+    {
+      version,
+      locale: 'pt_BR',
+      kind: 'rune_style',
+      assetId: 8100,
+      name: 'Dominação',
+      imagePath: '/cdn/img/perk-images/Styles/7200_Domination.png',
+    },
+    {
+      version,
+      locale: 'pt_BR',
+      kind: 'spell',
+      assetId: 14,
+      name: 'Incendiar',
+      imagePath: '/cdn/16.21.1/img/spell/SummonerDot.png',
+      meta: { modes: ['CLASSIC'] },
+    },
+  ]);
+  await db
+    .update(staticAssets)
+    .set({ meta: { styleId: 8100, row: 0, keystone: true } })
+    .where(sql`kind = 'rune' and asset_id = 8112`);
 }

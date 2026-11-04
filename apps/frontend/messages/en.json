@@ -12,7 +12,9 @@
     "calendar": "Calendar",
     "menu": "Menu",
     "language": "Language",
-    "main": "Main navigation"
+    "main": "Main navigation",
+    "items": "Items",
+    "runes": "Runes"
   },
   "home": {
     "eyebrow": "BR server · official Riot data",
@@ -143,8 +145,7 @@
     "backHome": "Back home",
     "apiDown": "The Elofy API did not respond.",
     "beta": "beta",
-    "skip": "Skip to content",
-    "demo": "Locally generated demo data — not real statistics. Set RIOT_API_KEY and run the worker for official data."
+    "skip": "Skip to content"
   },
   "footer": {
     "legal": "Elofy is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.",
@@ -319,5 +320,72 @@
       "vsBurst": "Health vs assassins",
       "lowSample": "Small sample"
     }
+  },
+  "items": {
+    "title": "Items",
+    "subtitle": "Every purchasable Summoner's Rift item in the current patch, with price and recipe.",
+    "search": "Search item",
+    "all": "All",
+    "gold": "{gold} gold",
+    "buildsFrom": "Recipe",
+    "buildsInto": "Builds into",
+    "empty": "Items not synced yet. Run pnpm sync:static.",
+    "categories": {
+      "Damage": "Attack damage",
+      "SpellDamage": "Ability power",
+      "AttackSpeed": "Attack speed",
+      "CriticalStrike": "Critical strike",
+      "Armor": "Armor",
+      "SpellBlock": "Magic resist",
+      "Health": "Health",
+      "Mana": "Mana",
+      "Boots": "Boots",
+      "LifeSteal": "Life steal",
+      "AbilityHaste": "Ability haste",
+      "Consumable": "Consumables"
+    },
+    "tiers": {
+      "legendary": "Legendary",
+      "epic": "Epic",
+      "basic": "Basic"
+    }
+  },
+  "runes": {
+    "title": "Runes",
+    "subtitle": "Rune trees for the current patch. The first row of each tree holds the keystones.",
+    "keystones": "Keystones",
+    "empty": "Runes not synced yet. Run pnpm sync:static.",
+    "spells": "Summoner spells"
+  },
+  "abilities": {
+    "title": "Abilities",
+    "passive": "Passive",
+    "cooldown": "Cooldown: {value}s",
+    "cost": "Cost: {value}",
+    "skins": "Skins",
+    "lore": "Lore",
+    "allyTips": "Playing as",
+    "enemyTips": "Playing against",
+    "profile": "Profile",
+    "attack": "Attack",
+    "defense": "Defense",
+    "magic": "Magic",
+    "noStats": "No aggregated games for this champion with this filter yet. Builds appear once the worker collects games with your RIOT_API_KEY."
+  },
+  "draftBoard": {
+    "pickSlot": "Pick a slot, then click a champion",
+    "you": "You",
+    "ally": "Ally",
+    "enemy": "Enemy",
+    "clear": "Clear",
+    "search": "Search champion",
+    "yourRole": "Your role",
+    "calculate": "Calculate build",
+    "empty": "Empty"
+  },
+  "home2": {
+    "patch": "Patch {patch}",
+    "champions": "{count} champions",
+    "explore": "Explore champions"
   }
 }

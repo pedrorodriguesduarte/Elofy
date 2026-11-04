@@ -1,5 +1,6 @@
 import { ddragonHost } from './hosts';
 import {
+  ddragonChampionDetailSchema,
   ddragonChampionsSchema,
   ddragonItemsSchema,
   ddragonRunesSchema,
@@ -27,6 +28,20 @@ export function createDdragonClient(fetchImpl: typeof fetch = fetch, timeoutMs =
     async latestVersion(): Promise<string> {
       const versions = ddragonVersionsSchema.parse(await getJson('/api/versions.json'));
       return versions[0] as string;
+    },
+
+    /** Todas as versões publicadas (mais nova primeiro). */
+    async versions(): Promise<string[]> {
+      return ddragonVersionsSchema.parse(await getJson('/api/versions.json'));
+    },
+
+    /** Ficha completa (habilidades, skins, lore) de um campeão pelo id do Data Dragon ("Ahri"). */
+    async championDetail(version: string, locale: string, championSlug: string) {
+      assertSafe(version, locale);
+      if (!/^[A-Za-z0-9]{1,40}$/.test(championSlug)) throw new Error('Id de campeão inválido');
+      return ddragonChampionDetailSchema.parse(
+        await getJson(`/cdn/${version}/data/${locale}/champion/${championSlug}.json`),
+      );
     },
 
     async champions(version: string, locale = 'pt_BR') {

@@ -1,4 +1,5 @@
-import { type DamageProfile, ROLES, roleSchema } from '@elofy/shared';
+import { type DamageProfile, type Role, roleSchema } from '@elofy/shared';
+import { DraftBoard } from '@/components/draft/draft-board';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { AssetIcon } from '@/components/champion/asset-icon';
@@ -102,74 +103,18 @@ export default async function DraftPage({ params, searchParams }: Props) {
     }
   }
 
-  const input = (name: string, value: string, label: string) => (
-    <label className="grid gap-1 text-xs text-ink-muted">
-      {label}
-      <input
-        name={name}
-        list="champion-list"
-        defaultValue={value}
-        placeholder={t('draft.placeholder')}
-        maxLength={40}
-        autoComplete="off"
-        className="min-h-11 border border-line bg-surface px-3 text-sm text-ink placeholder:text-ink-faint"
-      />
-    </label>
-  );
-
   return (
     <PageShell>
       <PageHeader title={t('draft.title')} subtitle={t('draft.subtitle')} />
-      <form method="get" className="grid gap-4 border border-line bg-surface-raised/50 p-5">
-        <datalist id="champion-list">
-          {all.map((c) => (
-            <option key={c.id} value={c.name} />
-          ))}
-        </datalist>
-        <div className="grid grid-cols-[1fr_200px_auto] items-end gap-3 mobile:grid-cols-1">
-          {input('champion', me, t('draft.you'))}
-          <label className="grid gap-1 text-xs text-ink-muted">
-            {t('draft.role')}
-            <select
-              name="role"
-              defaultValue={role}
-              className="min-h-11 border border-line bg-surface px-3 text-sm text-ink"
-            >
-              {ROLES.map((r) => (
-                <option key={r} value={r}>
-                  {t(`roles.${r}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button
-            type="submit"
-            className="min-h-11 bg-gold px-6 text-sm font-semibold text-background hover:bg-gold-highlight"
-          >
-            {t('draft.submit')}
-          </button>
-        </div>
-        <div className="grid grid-cols-2 gap-6 tablet:grid-cols-1">
-          <fieldset className="grid gap-2">
-            <legend className="mb-1 text-sm font-semibold text-gold">{t('draft.allies')}</legend>
-            <div className="grid grid-cols-2 gap-2 mobile:grid-cols-1">
-              {[0, 1, 2, 3].map((i) => (
-                <div key={i}>{input('ally', allies[i] ?? '', `${t('draft.allies')} ${i + 1}`)}</div>
-              ))}
-            </div>
-          </fieldset>
-          <fieldset className="grid gap-2">
-            <legend className="mb-1 text-sm font-semibold text-loss">{t('draft.enemies')}</legend>
-            <div className="grid grid-cols-2 gap-2 mobile:grid-cols-1">
-              {[0, 1, 2, 3, 4].map((i) => (
-                <div key={i}>
-                  {input('enemy', enemies[i] ?? '', `${t('draft.enemies')} ${i + 1}`)}
-                </div>
-              ))}
-            </div>
-          </fieldset>
-        </div>
-      </form>
+      <DraftBoard
+        champions={all}
+        initial={{
+          champion: me ? toSlug(me) : null,
+          role: role as Role,
+          allies: allies.map(toSlug),
+          enemies: enemies.map(toSlug),
+        }}
+      />
 
       {error && <EmptyState title={error} />}
 

@@ -6,6 +6,8 @@ import { LocaleSwitcher } from './locale-switcher';
 const NAV = [
   ['/tier-list', 'tierList'],
   ['/champions', 'champions'],
+  ['/items', 'items'],
+  ['/runes', 'runes'],
   ['/summoner', 'summoner'],
   ['/draft', 'draft'],
   ['/calendar', 'calendar'],

@@ -8,7 +8,6 @@ import type { ReactNode } from 'react';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { routing } from '@/i18n/routing';
-import { api, attempt } from '@/lib/api';
 import '@/styles/globals.css';
 
 type Props = { children: ReactNode; params: Promise<{ locale: string }> };
@@ -41,8 +40,6 @@ export default async function LocaleLayout({ children, params }: Props) {
   await headers();
   const messages = await getMessages();
   const t = await getTranslations('common');
-  const meta = await attempt(api.getMetaFilters());
-  const demo = meta.ok && meta.data.demo;
 
   return (
     <html lang={locale}>
@@ -55,14 +52,6 @@ export default async function LocaleLayout({ children, params }: Props) {
             {t('skip')}
           </a>
           <div className="flex min-h-screen flex-col">
-            {demo && (
-              <div
-                role="note"
-                className="border-b border-gold/40 bg-gold/10 px-4 py-2 text-center text-xs text-gold"
-              >
-                {t('demo')}
-              </div>
-            )}
             <SiteHeader />
             <main id="conteudo" className="flex-1">
               {children}

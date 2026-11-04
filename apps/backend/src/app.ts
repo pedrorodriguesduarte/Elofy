@@ -15,6 +15,7 @@ import { draftRoutes } from './modules/draft/routes';
 import { esportsRoutes } from './modules/esports/routes';
 import { healthRoutes } from './modules/health/routes';
 import { metaRoutes } from './modules/meta/routes';
+import { staticRoutes } from './modules/static/routes';
 import { summonerRoutes } from './modules/summoner/routes';
 import { tierListRoutes } from './modules/tier-list/routes';
 import { registerErrorHandler } from './plugins/errors';
@@ -69,6 +70,7 @@ export async function buildApp(env: BackendEnv, deps: AppDeps = defaultDeps) {
   await app.register(summonerRoutes(deps));
   await app.register(esportsRoutes(deps, ttl));
   await app.register(draftRoutes(deps, ttl));
+  await app.register(staticRoutes(deps));
 
   return app;
 }
