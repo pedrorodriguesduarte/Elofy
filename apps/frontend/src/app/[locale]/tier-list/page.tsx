@@ -1,0 +1,79 @@
+import { tierListQuerySchema } from '@elofy/shared';
+import type { Metadata } from 'next';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { FilterBar } from '@/components/filters/filter-bar';
+import { UpdatedAt } from '@/components/stats/updated-at';
+import { TierTable } from '@/components/tier-list/tier-table';
+import { Card } from '@/components/ui/card';
+import { EmptyState } from '@/components/ui/empty-state';
+import { PageHeader, PageShell } from '@/components/ui/page-header';
+import { api, attempt } from '@/lib/api';
+import { parseFilters, type SearchParams } from '@/lib/search-params';
+import { ApiDown } from '@/components/ui/api-down';
+
+type Props = { params: Promise<{ locale: string }>; searchParams: SearchParams };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'tierList' });
+  return { title: `${t('title')} · Elofy` };
+}
+
+export default async function TierListPage({ params, searchParams }: Props) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations();
+  const filters = parseFilters(tierListQuerySchema, await searchParams);
+
+  const [list, meta] = await Promise.all([
+    attempt(api.getTierList({ ...filters, locale: locale as typeof filters.locale })),
+    attempt(api.getMetaFilters()),
+  ]);
+  if (!list.ok) return <ApiDown />;
+
+  const { partition, rows } = list.data;
+  const query: Record<string, string> = {};
+  if (partition) {
+    query.tier = partition.tier;
+    query.patch = partition.patch;
+    query.queue = partition.queue;
+  }
+
+  return (
+    <PageShell>
+      <PageHeader
+        title={t('tierList.title')}
+        subtitle={
+          partition
+            ? t('tierList.subtitle', {
+                tier: t(`tiers.${partition.tier}` as 'tiers.GOLD'),
+                queue: t(`filters.queues.${partition.queue}`),
+                patch: partition.patch,
+                platform: partition.platform,
+              })
+            : undefined
+        }
+        aside={partition && <UpdatedAt partition={partition} />}
+      />
+      <FilterBar
+        partitions={meta.ok ? meta.data.partitions : []}
+        values={{
+          role: filters.role,
+          tier: filters.tier,
+          patch: filters.patch,
+          queue: filters.queue,
+        }}
+      />
+      {rows.length === 0 ? (
+        <EmptyState title={t('tierList.empty')}>{t('tierList.emptyHint')}</EmptyState>
+      ) : (
+        <TierTable rows={rows} query={query} />
+      )}
+      <Card title={t('tierList.method')}>
+        <p className="max-w-4xl text-sm leading-relaxed text-ink-muted">
+          {t('tierList.methodText')}
+        </p>
+      </Card>
+    </PageShell>
+  );
+}

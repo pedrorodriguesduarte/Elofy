@@ -1,0 +1,56 @@
+# Segurança
+
+Checklist alinhado a OWASP Top 10 e ASVS. Itens marcados com a fase em que entram.
+
+## Segredos e configuração
+
+- [x] Fase 0: `.env` no `.gitignore`; `.env.example` sem segredos reais
+- [x] Fase 0: validação Zod na subida (backend/worker)
+- [x] Fase 0: secret scanning (Gitleaks) no CI
+- [x] Fase 0: `RIOT_API_KEY` nunca no frontend
+- [x] Fase 1: rotação de chave e resposta a vazamento no runbook
+
+## Entrada / dados
+
+- [x] Fase 0: Zod em respostas de health
+- [ ] Fase 2+: Zod em toda rota de API
+- [x] Fase 0: SQL via Drizzle (parametrizado) — schema inicial
+- [x] Fase 0: allowlist de hosts Riot (`@elofy/riot-client`) anti-SSRF
+- [x] Fase 1: toda resposta da Riot validada com Zod antes de usar
+- [x] Fase 1: parâmetros de path codificados (`encodeURIComponent`); versão/locale do Data Dragon validados
+- [ ] Fase 3: proteção IDOR em recursos de usuário autenticado
+
+## Transporte / headers
+
+- [x] Fase 0: Helmet no Fastify
+- [x] Fase 0: CORS allowlist
+- [x] Fase 0: rate limit básico na API
+- [x] Fase 0: body limit + timeouts
+- [ ] Fase 2: CSP com nonce no Next (produção)
+
+## Autenticação (quando houver login)
+
+- [ ] Cookies httpOnly + Secure + SameSite
+- [ ] Argon2id
+- [ ] CSRF
+- [ ] OAuth / RSO (exige production key)
+- [ ] JWT só se justificado
+
+## Dependências e containers
+
+- [x] Fase 0: `pnpm audit --audit-level=high` no CI
+- [x] Fase 0: Dockerfiles multi-stage, usuário não-root
+- [x] Fase 1: Dependabot (`.github/dependabot.yml`)
+- [x] Fase 1: imagens finais só com `dist` + deps de produção; `.dockerignore` exclui `.env`
+
+## Privacidade (LGPD)
+
+- [x] Fase 0: página `/legal/privacy`
+- [x] Fase 0: logs com redação de segredos
+- [x] Fase 1: PUUID redigido/mascarado nos logs do worker (`maskPuuid`)
+- [ ] Fase 5+/login: exclusão de conta
+
+## Testes de segurança no CI
+
+- [x] Lint + audit + gitleaks + build
+- [ ] Fase 2+: testes de validação de entrada inválida nas rotas

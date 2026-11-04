@@ -1,0 +1,133 @@
+import { type Database } from '@elofy/db';
+import { createRiotApi, type MatchDto, RiotApiError, type RiotHttp } from '@elofy/riot-client';
+import {
+  type AppLocale,
+  DDRAGON_BASE_URL,
+  type RiotPlatform,
+  type SummonerResponse,
+} from '@elofy/shared';
+import { type Cache } from '../../lib/cache';
+import { HttpError, notFound, unavailable } from '../../lib/errors';
+import { type Catalog, loadCatalog } from '../stats/catalog';
+import { loadBenchmarks } from './benchmarks';
+import {
+  averageMetrics,
+  buildGap,
+  mainRole,
+  nextTier,
+  summarizeMatch,
+  toRankEntries,
+} from './summarize';
+
+type Input = {
+  platform: RiotPlatform;
+  riotId: { gameName: string; tagLine: string };
+  count: number;
+  locale: AppLocale;
+};
+
+/** Partidas terminadas não mudam: cache longo por matchId. */
+const MATCH_TTL = 7 * 24 * 3600;
+
+function mapRiotError(error: unknown): never {
+  if (error instanceof RiotApiError) {
+    if (error.status === 429)
+      throw new HttpError(
+        503,
+        'riot_rate_limited',
+        'A Riot limitou as requisições. Tente em instantes.',
+      );
+    if (error.status === 401 || error.status === 403)
+      throw unavailable('Chave da Riot inválida ou expirada.');
+    throw new HttpError(502, 'riot_error', 'A API da Riot não respondeu como esperado.');
+  }
+  throw error;
+}
+
+/**
+ * Busca de invocador sob demanda (Fase 3): account-v1 → summoner-v4 →
+ * league-v4 (by-puuid) → match-v5. Dados não são gravados: só cache temporário.
+ */
+export async function getSummoner(
+  deps: { db: Database | null; cache: Cache; riotHttp: RiotHttp | null },
+  input: Input,
+): Promise<SummonerResponse> {
+  if (!deps.riotHttp)
+    throw unavailable('Busca de invocador indisponível: RIOT_API_KEY não configurada.');
+  const riot = createRiotApi(deps.riotHttp, input.platform);
+
+  try {
+    const account = await riot.accountByRiotId(input.riotId.gameName, input.riotId.tagLine);
+    if (!account) throw notFound('Riot ID não encontrado nessa região.');
+
+    const [summoner, entries, ids] = await Promise.all([
+      riot.summonerByPuuid(account.puuid),
+      riot.leagueEntriesByPuuid(account.puuid),
+      riot.matchIdsByPuuid(account.puuid, { start: 0, count: input.count }),
+    ]);
+    if (!summoner) throw notFound('Conta sem invocador de LoL nessa região.');
+
+    const matches = (
+      await Promise.all(
+        ids.map((id) => deps.cache.wrap(`match:${id}`, MATCH_TTL, () => riot.match(id))),
+      )
+    ).filter((m): m is MatchDto => m !== null);
+
+    const catalog = deps.db ? await loadCatalog(deps.db, input.locale) : null;
+    const fallbackCatalog: Catalog = {
+      version: null,
+      champion: (id: number) => ({
+        id,
+        slug: String(id),
+        name: `#${id}`,
+        title: null,
+        tags: [],
+        image: null,
+      }),
+      championBySlug: () => null,
+      asset: (_k, id) => ({ id, name: `#${id}`, image: null }),
+      info: () => null,
+      tags: () => [],
+      allChampions: () => [],
+    };
+    const cat = catalog ?? fallbackCatalog;
+    const summaries = matches
+      .map((m) => summarizeMatch(m, account.puuid, cat))
+      .filter((m): m is NonNullable<typeof m> => m !== null)
+      .sort((a, b) => b.startedAt.localeCompare(a.startedAt));
+    const ranks = toRankEntries(entries);
+
+    // Gap para o próximo elo (diferencial 4): compara com a amostra do banco.
+    const solo = ranks.find((r) => r.queue === 'RANKED_SOLO_5x5');
+    const role = mainRole(summaries);
+    let gap: SummonerResponse['gap'] = null;
+    if (deps.db && solo && role) {
+      const tiers = [solo.tier, nextTier(solo.tier)].filter((t): t is string => t !== null);
+      const bench = await loadBenchmarks(deps.db, input.platform, tiers, role);
+      gap = buildGap(summaries, ranks, (tier) => bench.get(tier) ?? { metrics: null, sample: 0 });
+    }
+
+    return {
+      account: {
+        gameName: account.gameName ?? input.riotId.gameName,
+        tagLine: account.tagLine ?? input.riotId.tagLine,
+        platform: input.platform,
+      },
+      profile: {
+        level: summoner.summonerLevel,
+        profileIconId: summoner.profileIconId,
+        icon: cat.version
+          ? `${DDRAGON_BASE_URL}/cdn/${cat.version}/img/profileicon/${summoner.profileIconId}.png`
+          : null,
+      },
+      ranks,
+      matches: summaries,
+      averages: averageMetrics(summaries),
+      gap,
+      fetchedAt: new Date().toISOString(),
+    };
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    return mapRiotError(error);
+  }
+}

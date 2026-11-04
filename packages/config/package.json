@@ -1,0 +1,19 @@
+{
+  "name": "@elofy/config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./typescript/base.json": "./typescript/base.json",
+    "./typescript/next.json": "./typescript/next.json",
+    "./typescript/node.json": "./typescript/node.json",
+    "./prettier": "./prettier/index.js",
+    "./eslint/base": "./eslint/base.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.14.0",
+    "globals": "17.14.0",
+    "typescript-eslint": "8.72.1"
+  }
+}

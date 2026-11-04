@@ -1,0 +1,102 @@
+@import 'tailwindcss';
+
+/*
+  Design system Elofy — tokens da logo.
+  Convenção desktop-first:
+  - sem prefixo = desktop (>= 1280px)
+  - tablet: = max-width 1279px
+  - mobile: = max-width 767px
+  Ver docs/design-system.md
+*/
+
+@theme {
+  --color-background: #01010c;
+  --color-gold: #f0c048;
+  --color-gold-highlight: #f7be4f;
+  --color-gold-deep: #d89030;
+  --color-arc: #48aeee;
+  --color-arc-deep: #2877c9;
+  --color-ink: #f7f7fa;
+  --color-ink-muted: #a8a9b4;
+  --color-ink-faint: #6c6e80;
+  --color-surface: #080917;
+  --color-surface-raised: #0f1124;
+  --color-line: rgb(255 255 255 / 9%);
+  --color-win: #3ecf8e;
+  --color-loss: #f0556b;
+  --font-display: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+}
+
+@custom-variant tablet (@media (max-width: 1279px));
+@custom-variant mobile (@media (max-width: 767px));
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 15% -10%, rgb(72 174 238 / 18%), transparent 55%),
+    radial-gradient(ellipse 60% 40% at 90% 0%, rgb(240 192 72 / 14%), transparent 50%),
+    var(--color-background);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+}
+
+a {
+  color: var(--color-arc);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--color-gold-highlight);
+}
+
+::selection {
+  background: rgb(240 192 72 / 35%);
+}
+
+/* Foco visível (WCAG 2.4.7) */
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+/* Números tabulares em tabelas de estatística */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tabela densa: primeira coluna fixa ao rolar na horizontal (tablet/celular) */
+.sticky-col {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--color-surface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  body {
+    background: #fff;
+    color: #000;
+  }
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+}

@@ -1,0 +1,190 @@
+/**
+ * Integração com Postgres real. Roda só com TEST_DATABASE_URL definido
+ * (CI e `pnpm --filter @elofy/worker test:int`). O banco é recriado do zero.
+ */
+import path from 'node:path';
+import {
+  championStats,
+  createDb,
+  type Database,
+  dataFreshness,
+  esportsMatches,
+  matches,
+  migrateDatabase,
+  participants,
+} from '@elofy/db';
+import { type EsportsMatch } from '@elofy/esports';
+import { type RiotApi } from '@elofy/riot-client';
+import { sql } from 'drizzle-orm';
+import pino from 'pino';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { loadWorkerEnv } from '../config/env';
+import { type JobContext } from '../jobs/context';
+import { type JobMap, type JobName } from '../jobs/definitions';
+import { handlers } from '../jobs/handlers';
+import { fakeMatch, fakeParticipant, fakeTimeline } from '@elofy/riot-client/fixtures';
+
+const url = process.env.TEST_DATABASE_URL;
+
+describe.skipIf(!url)('pipeline com Postgres', () => {
+  let db: Database;
+  const enqueued: { name: JobName; data: unknown; jobId?: string }[] = [];
+
+  const store = new Map(
+    ['BR1_1', 'BR1_2', 'BR1_3'].map((id, k) => {
+      const participants = Array.from({ length: 10 }, (_, i) =>
+        fakeParticipant(i, { win: i < 5 ? k !== 2 : k === 2 }),
+      );
+      return [id, fakeMatch(id, { participants })];
+    }),
+  );
+
+  const riot = {
+    platform: 'BR1',
+    leagueEntries: async () => [
+      {
+        puuid: 'seed-puuid-1',
+        queueType: 'RANKED_SOLO_5x5',
+        tier: 'GOLD',
+        rank: 'IV',
+        leaguePoints: 10,
+        wins: 5,
+        losses: 4,
+      },
+    ],
+    matchIdsByPuuid: async () => [...store.keys()],
+    match: async (id: string) => store.get(id) ?? null,
+    timeline: async (id: string) => fakeTimeline(id),
+  } as unknown as RiotApi;
+
+  let ctx: JobContext;
+  let esportsResult: () => Promise<EsportsMatch[]> = async () => [
+    {
+      id: 'fake:1',
+      source: 'fake',
+      league: 'CBLOL',
+      tournament: 'CBLOL/2026',
+      stage: 'Week 1',
+      team1: 'paiN Gaming',
+      team2: 'LOUD',
+      startsAt: new Date(),
+      bestOf: 3,
+      team1Score: null,
+      team2Score: null,
+      winner: null,
+    },
+  ];
+  const run = <N extends JobName>(name: N, data: JobMap[N]) =>
+    (handlers[name] as (c: JobContext, d: JobMap[N]) => Promise<unknown>)(ctx, data);
+
+  beforeAll(async () => {
+    const admin = createDb(url!, { max: 1 });
+    await admin.execute(sql`drop schema if exists public cascade`);
+    await admin.execute(sql`drop schema if exists drizzle cascade`);
+    await admin.execute(sql`create schema public`);
+    await admin.close();
+    await migrateDatabase(url!, path.resolve(__dirname, '../../../../packages/db/drizzle'));
+    db = createDb(url!);
+    ctx = {
+      env: loadWorkerEnv({
+        DATABASE_URL: url!,
+        REDIS_URL: 'redis://localhost:6379',
+        INGEST_FETCH_TIMELINE: 'true',
+      }),
+      db,
+      riot,
+      ddragon: {} as JobContext['ddragon'],
+      esports: {
+        name: 'fake',
+        attribution: 'Fonte falsa',
+        fetchMatches: async () => esportsResult(),
+      },
+      logger: pino({ level: 'silent' }),
+      enqueue: async (name, data, jobId) => {
+        enqueued.push({ name, data, ...(jobId ? { jobId } : {}) });
+      },
+    };
+  });
+
+  afterAll(async () => {
+    await db?.close();
+  });
+
+  it('seed-players grava snapshot e enfileira o jogador', async () => {
+    await run('seed-players', {
+      queue: 'RANKED_SOLO_5x5',
+      tier: 'GOLD',
+      division: 'IV',
+      playerCap: 10,
+    });
+    expect(enqueued.filter((j) => j.name === 'player-matches')).toHaveLength(1);
+  });
+
+  it('player-matches enfileira só partidas novas', async () => {
+    await run('player-matches', { puuid: 'seed-puuid-1', tier: 'GOLD', queueId: 420, count: 20 });
+    const jobs = enqueued.filter((j) => j.name === 'ingest-match');
+    expect(jobs.map((j) => j.jobId)).toEqual(['match:BR1_1', 'match:BR1_2', 'match:BR1_3']);
+  });
+
+  it('ingest-match grava partida e é idempotente', async () => {
+    for (const id of store.keys()) {
+      await run('ingest-match', { matchId: id, tier: 'GOLD', queueId: 420, withTimeline: true });
+    }
+    await expect(
+      run('ingest-match', { matchId: 'BR1_1', tier: 'GOLD', queueId: 420, withTimeline: true }),
+    ).resolves.toEqual({ skipped: 'exists' });
+
+    const [{ n }] = (await db.select({ n: sql<number>`count(*)::int` }).from(matches)) as [
+      { n: number },
+    ];
+    const [{ p }] = (await db.select({ p: sql<number>`count(*)::int` }).from(participants)) as [
+      { p: number },
+    ];
+    expect(n).toBe(3);
+    expect(p).toBe(30);
+  });
+
+  it('aggregate grava tabelas de leitura com selo e data de atualização', async () => {
+    await run('aggregate', {});
+    const rows = await db.select().from(championStats);
+    expect(rows).toHaveLength(10);
+    const top = rows.find((r) => r.championId === 100);
+    expect(top).toMatchObject({
+      patch: '16.21',
+      platform: 'BR1',
+      tier: 'GOLD',
+      role: 'TOP',
+      games: 3,
+      wins: 2,
+      seal: 'baixa',
+    });
+
+    // Reagregar substitui, não duplica.
+    await run('aggregate', {});
+    expect(await db.select().from(championStats)).toHaveLength(10);
+    const fresh = await db.select().from(dataFreshness);
+    expect(fresh[0]?.key).toBe('stats:BR1:420:GOLD:16.21');
+  });
+
+  it('sync-esports grava e atualiza placar; falha da fonte mantém a agenda', async () => {
+    await run('sync-esports', {});
+    esportsResult = async () => [
+      {
+        ...(await (async () => (await db.select().from(esportsMatches))[0])())!,
+        team1Score: 2,
+        team2Score: 1,
+        winner: 1,
+      } as EsportsMatch,
+    ];
+    await run('sync-esports', {});
+    const rows = await db.select().from(esportsMatches);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ team1Score: 2, winner: 1 });
+
+    esportsResult = async () => {
+      throw Object.assign(new Error('schema inesperado'), { retryable: false });
+    };
+    await expect(run('sync-esports', {})).rejects.toThrow('schema inesperado');
+    expect(await db.select().from(esportsMatches)).toHaveLength(1);
+  });
+});

@@ -1,0 +1,5 @@
+{
+  "extends": "@elofy/config/typescript/node.json",
+  "include": ["src", "*.config.ts"],
+  "exclude": ["dist", "node_modules"]
+}

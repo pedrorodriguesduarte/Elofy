@@ -1,0 +1,147 @@
+import {
+  buildOptionStats,
+  champions,
+  championStats,
+  type Database,
+  dataFreshness,
+  matchupStats,
+  staticAssets,
+} from '@elofy/db';
+import { and, desc, eq, max, sql } from 'drizzle-orm';
+
+export type PartitionKey = { patch: string; platform: string; queueId: number; tier: string };
+
+export async function listPartitions(db: Database) {
+  return db
+    .select({
+      patch: championStats.patch,
+      platform: championStats.platform,
+      queueId: championStats.queueId,
+      tier: championStats.tier,
+      totalMatches: max(championStats.totalMatches),
+      computedAt: max(championStats.computedAt),
+    })
+    .from(championStats)
+    .groupBy(
+      championStats.patch,
+      championStats.platform,
+      championStats.queueId,
+      championStats.tier,
+    );
+}
+
+export async function getDdragonVersion(db: Database): Promise<string | null> {
+  const rows = await db
+    .select({ label: dataFreshness.label })
+    .from(dataFreshness)
+    .where(eq(dataFreshness.key, 'ddragon:version'))
+    .limit(1);
+  return rows[0]?.label ?? null;
+}
+
+export async function getChampions(db: Database, version: string, locale: string) {
+  return db
+    .select()
+    .from(champions)
+    .where(and(eq(champions.version, version), eq(champions.locale, locale)));
+}
+
+export async function getAssets(db: Database, version: string, locale: string) {
+  return db
+    .select()
+    .from(staticAssets)
+    .where(and(eq(staticAssets.version, version), eq(staticAssets.locale, locale)));
+}
+
+const partitionWhere = <
+  T extends typeof championStats | typeof buildOptionStats | typeof matchupStats,
+>(
+  table: T,
+  p: PartitionKey,
+) =>
+  and(
+    eq(table.patch, p.patch),
+    eq(table.platform, p.platform),
+    eq(table.queueId, p.queueId),
+    eq(table.tier, p.tier),
+  );
+
+export async function getChampionStats(
+  db: Database,
+  p: PartitionKey,
+  role?: string,
+  championId?: number,
+) {
+  return db
+    .select()
+    .from(championStats)
+    .where(
+      and(
+        partitionWhere(championStats, p),
+        role ? eq(championStats.role, role) : undefined,
+        championId !== undefined ? eq(championStats.championId, championId) : undefined,
+      ),
+    )
+    .orderBy(desc(championStats.games));
+}
+
+export async function getBuildOptions(
+  db: Database,
+  p: PartitionKey,
+  role: string,
+  championId: number,
+) {
+  return db
+    .select()
+    .from(buildOptionStats)
+    .where(
+      and(
+        partitionWhere(buildOptionStats, p),
+        eq(buildOptionStats.role, role),
+        eq(buildOptionStats.championId, championId),
+      ),
+    )
+    .orderBy(desc(buildOptionStats.games));
+}
+
+export async function getMatchups(db: Database, p: PartitionKey, role: string, championId: number) {
+  return db
+    .select()
+    .from(matchupStats)
+    .where(
+      and(
+        partitionWhere(matchupStats, p),
+        eq(matchupStats.role, role),
+        eq(matchupStats.championId, championId),
+      ),
+    )
+    .orderBy(desc(matchupStats.games));
+}
+
+/** Mesmo campeão/função em todos os elos do patch (comparação entre elos). */
+export async function getChampionByTier(
+  db: Database,
+  p: Omit<PartitionKey, 'tier'>,
+  role: string,
+  championId: number,
+) {
+  return db
+    .select()
+    .from(championStats)
+    .where(
+      and(
+        eq(championStats.patch, p.patch),
+        eq(championStats.platform, p.platform),
+        eq(championStats.queueId, p.queueId),
+        eq(championStats.role, role),
+        eq(championStats.championId, championId),
+      ),
+    );
+}
+
+export async function pingDatabase(db: Database): Promise<boolean> {
+  return db.execute(sql`select 1`).then(
+    () => true,
+    () => false,
+  );
+}

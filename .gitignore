@@ -1,0 +1,31 @@
+# dependencies
+node_modules
+.pnpm-store
+
+# env / secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# builds
+dist
+.next
+out
+coverage
+*.tsbuildinfo
+
+# tooling
+.turbo
+.cache
+playwright-report
+test-results
+.DS_Store
+*.log
+.idea
+.vscode/*
+!.vscode/extensions.json
+
+# generated
+packages/api-client/src/generated
+apps/frontend/next-env.d.ts

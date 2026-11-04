@@ -1,0 +1,204 @@
+/**
+ * API contra Postgres real com dados semeados. Roda só com TEST_DATABASE_URL.
+ */
+import path from 'node:path';
+import { createDb, type Database, migrateDatabase } from '@elofy/db';
+import { sql } from 'drizzle-orm';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { buildApp } from '../app';
+import { loadBackendEnv } from '../config/env';
+import { noopCache } from '../lib/cache';
+import { clearCatalogMemo } from '../modules/stats/catalog';
+import { loadBenchmarks } from '../modules/summoner/benchmarks';
+import { seedApiFixtures, seedBenchmarkMatches, seedEsports } from './seed';
+
+const url = process.env.TEST_DATABASE_URL;
+
+describe.skipIf(!url)('API com Postgres', () => {
+  let db: Database;
+  let app: Awaited<ReturnType<typeof buildApp>>;
+
+  beforeAll(async () => {
+    const admin = createDb(url!, { max: 1 });
+    await admin.execute(sql`drop schema if exists public cascade`);
+    await admin.execute(sql`drop schema if exists drizzle cascade`);
+    await admin.execute(sql`create schema public`);
+    await admin.close();
+    await migrateDatabase(url!, path.resolve(__dirname, '../../../../packages/db/drizzle'));
+    db = createDb(url!);
+    await seedApiFixtures(db);
+    await seedBenchmarkMatches(db);
+    await seedEsports(db);
+    clearCatalogMemo();
+    app = await buildApp(loadBackendEnv({ NODE_ENV: 'test', LOG_LEVEL: 'silent' }), {
+      db,
+      cache: noopCache,
+      riotHttp: null,
+    });
+  });
+
+  afterAll(async () => {
+    await app?.close();
+    await db?.close();
+  });
+
+  it('/v1/meta/filters lista partições, patch mais recente e versão do Data Dragon', async () => {
+    const res = await app.inject('/v1/meta/filters');
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(body.latestPatch).toBe('16.21');
+    expect(body.ddragonVersion).toBe('16.21.1');
+    expect(body.partitions[0]).toMatchObject({
+      platform: 'BR1',
+      queue: 'RANKED_SOLO_5x5',
+      tier: 'GOLD',
+      patch: '16.21',
+      totalMatches: 1000,
+    });
+    expect(body.partitions[0].updatedAt).toBe('2026-11-04T12:00:00.000Z');
+  });
+
+  it('/v1/tier-list escolhe patch recente + elo com mais dados e inclui nome/imagem', async () => {
+    const res = await app.inject('/v1/tier-list?role=MIDDLE');
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(body.partition).toMatchObject({ tier: 'GOLD', patch: '16.21' });
+    expect(body.rows).toHaveLength(2);
+    const ahri = body.rows.find((r: { champion: { slug: string } }) => r.champion.slug === 'Ahri');
+    expect(ahri.champion.image).toBe(
+      'https://ddragon.leagueoflegends.com/cdn/16.21.1/img/champion/Ahri.png',
+    );
+    expect(ahri.stats).toMatchObject({ games: 1000, wins: 530, seal: 'media' });
+    expect(ahri.pickRate).toBe(1);
+    expect(['S', 'A', 'B', 'C', 'D']).toContain(ahri.grade);
+  });
+
+  it('/v1/tier-list respeita elo e patch pedidos', async () => {
+    const res = await app.inject('/v1/tier-list?tier=GOLD&patch=16.20');
+    expect(res.json().rows).toHaveLength(1);
+    expect(res.json().partition.patch).toBe('16.20');
+  });
+
+  it('/v1/tier-list sem dados devolve partição null', async () => {
+    const res = await app.inject('/v1/tier-list?platform=KR');
+    expect(res.json()).toEqual({ partition: null, rows: [] });
+  });
+
+  it('/v1/champions/:slug traz builds com nomes, matchups e comparação entre elos', async () => {
+    const res = await app.inject('/v1/champions/ahri');
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(body.champion).toMatchObject({
+      id: 103,
+      name: 'Ahri',
+      title: 'a Raposa de Nove Caudas',
+    });
+    expect(body.role).toBe('MIDDLE');
+    expect(body.roles.map((r: { role: string }) => r.role)).toEqual(['MIDDLE', 'TOP']);
+    expect(body.summary.stats.games).toBe(1000);
+    expect(body.builds.keystone[0].parts[0]).toEqual({
+      id: 8112,
+      name: 'Eletrocutar',
+      image: 'https://ddragon.leagueoflegends.com/cdn/img/perk-images/Electrocute.png',
+    });
+    expect(body.builds.spells[0].parts.map((p: { name: string }) => p.name)).toEqual([
+      'Flash',
+      '#14',
+    ]);
+    expect(body.builds.skillMax[0].key).toBe('Q>W>E');
+    expect(body.matchups[0]).toMatchObject({
+      opponent: { slug: 'Zed' },
+      stats: { games: 100, wins: 60 },
+    });
+    expect(body.byTier.map((t: { tier: string }) => t.tier).sort()).toEqual(['GOLD', 'PLATINUM']);
+  });
+
+  it('/v1/champions/:slug com função pouco jogada', async () => {
+    const body = (await app.inject('/v1/champions/Ahri?role=TOP')).json();
+    expect(body.role).toBe('TOP');
+    expect(body.summary.grade).toBe('?');
+    expect(body.builds.keystone).toEqual([]);
+  });
+
+  it('/v1/champions lista em ordem alfabética', async () => {
+    const body = (await app.inject('/v1/champions')).json();
+    expect(body.ddragonVersion).toBe('16.21.1');
+    expect(body.champions.map((c: { name: string }) => c.name)).toEqual(['Ahri', 'Garen', 'Zed']);
+  });
+
+  it('médias por elo/função para o gap (SQL com participação em abates)', async () => {
+    const bench = await loadBenchmarks(db, 'BR1', ['GOLD', 'PLATINUM'], 'TOP');
+    const gold = bench.get('GOLD')!;
+    expect(gold.sample).toBe(40);
+    expect(gold.metrics).toMatchObject({ csPerMin: 6, deaths: 5, damagePerMin: 600 });
+    expect(gold.metrics?.visionPerMin).toBeCloseTo(0.6);
+    // (4 + 6) / (5 × 4 abates do time)
+    expect(gold.metrics?.killParticipation).toBeCloseTo(0.5);
+    expect(bench.has('PLATINUM')).toBe(false);
+  });
+
+  it('/v1/esports/matches filtra por liga e time no intervalo padrão', async () => {
+    const all = (await app.inject('/v1/esports/matches')).json();
+    expect(all.matches.map((m: { id: string }) => m.id)).toEqual(['lp:1', 'lp:2', 'lp:3']);
+    const lck = (await app.inject('/v1/esports/matches?league=lck')).json();
+    expect(lck.matches).toHaveLength(2);
+    expect(lck.matches[0]).toMatchObject({ team1: 'T1', winner: 1, team1Score: 2 });
+    const team = (await app.inject('/v1/esports/matches?team=loud')).json();
+    expect(team.matches.map((m: { id: string }) => m.id)).toEqual(['lp:1']);
+  });
+
+  it('/v1/esports/matches: curingas de LIKE são rejeitados na validação', async () => {
+    expect(
+      (await app.inject(`/v1/esports/matches?team=${encodeURIComponent('100%')}`)).statusCode,
+    ).toBe(400);
+    const res = (await app.inject('/v1/esports/matches?team=100')).json();
+    expect(res.matches.map((m: { id: string }) => m.id)).toEqual(['lp:3']);
+  });
+
+  it('/v1/esports/matches valida liga e intervalo', async () => {
+    expect((await app.inject('/v1/esports/matches?league=XYZ')).statusCode).toBe(400);
+    expect(
+      (await app.inject('/v1/esports/matches?from=2026-01-01T00:00:00Z&to=2026-12-31T00:00:00Z'))
+        .statusCode,
+    ).toBe(400);
+    expect(
+      (await app.inject(`/v1/esports/matches?team=${encodeURIComponent('<script>')}`)).statusCode,
+    ).toBe(400);
+  });
+
+  it('/v1/esports/calendar.ics gera calendário com lembrete', async () => {
+    const res = await app.inject('/v1/esports/calendar.ics?league=CBLOL&reminder=15');
+    expect(res.statusCode).toBe(200);
+    expect(res.headers['content-type']).toContain('text/calendar');
+    expect(res.body).toContain('SUMMARY:[CBLOL] paiN Gaming vs LOUD');
+    expect(res.body).toContain('TRIGGER:-PT15M');
+    expect(res.body).not.toContain('T1 vs');
+  });
+
+  it('/v1/draft reordena itens contra time físico', async () => {
+    const neutral = (await app.inject('/v1/draft?champion=Ahri&role=MIDDLE')).json();
+    expect(neutral.items.map((i: { item: { id: number } }) => i.item.id)).toEqual([6655, 3157]);
+    const vsAd = (await app.inject('/v1/draft?champion=Ahri&role=MIDDLE&enemies=Zed,Garen')).json();
+    expect(vsAd.enemyProfile.physical).toBeGreaterThan(0.6);
+    expect(vsAd.enemyProfile).toMatchObject({ tanks: 1, assassins: 1, known: 2 });
+    const zhonya = vsAd.items.find((i: { item: { id: number } }) => i.item.id === 3157);
+    expect(zhonya.reasons).toContain('vsPhysical');
+  });
+
+  it('/v1/draft valida campeão repetido e inexistente', async () => {
+    expect((await app.inject('/v1/draft?champion=Ahri&role=MIDDLE&enemies=Ahri')).statusCode).toBe(
+      400,
+    );
+    expect(
+      (await app.inject('/v1/draft?champion=Ahri&role=MIDDLE&enemies=Ninguem')).statusCode,
+    ).toBe(404);
+    expect(
+      (await app.inject('/v1/draft?champion=Ahri&role=MIDDLE&enemies=a,b,c,d,e,f')).statusCode,
+    ).toBe(400);
+  });
+
+  it('/v1/champions/:slug inexistente → 404', async () => {
+    const res = await app.inject('/v1/champions/NaoExiste');
+    expect(res.statusCode).toBe(404);
+  });
+});
