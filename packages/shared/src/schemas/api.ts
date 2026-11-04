@@ -187,7 +187,11 @@ export type ApiError = z.infer<typeof apiErrorSchema>;
 export const championListQuerySchema = z.object({ locale: localeSchema });
 export const championListResponseSchema = z.object({
   ddragonVersion: z.string().nullable(),
-  champions: z.array(championRefSchema.extend({ tags: z.array(z.string()) })),
+  /** Rotas de cada campeão vêm das partidas reais coletadas (teamPosition); vazio sem dados. */
+  champions: z.array(
+    championRefSchema.extend({ tags: z.array(z.string()), roles: z.array(roleSchema) }),
+  ),
+  rolesSample: z.number().int(),
 });
 export type ChampionListResponse = z.infer<typeof championListResponseSchema>;
 

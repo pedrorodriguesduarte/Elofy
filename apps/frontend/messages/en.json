@@ -318,8 +318,14 @@
       "vsPhysical": "Armor vs physical team",
       "vsTanks": "Penetration vs tanks",
       "vsBurst": "Health vs assassins",
-      "lowSample": "Small sample"
-    }
+      "lowSample": "Small sample",
+      "fitsChampion": "Fits the champion"
+    },
+    "sourceAttributes": "No games from your rank for this champion yet: the recommendation uses the champion's and items' real attributes (Data Dragon). Once games are collected, it switches to what your rank actually builds.",
+    "sourceStats": "Based on real games from this rank.",
+    "boots": "Boots",
+    "laneOpponent": "Your lane opponent",
+    "core": "Recommended build"
   },
   "items": {
     "title": "Items",
@@ -381,7 +387,14 @@
     "search": "Search champion",
     "yourRole": "Your role",
     "calculate": "Calculate build",
-    "empty": "Empty"
+    "empty": "Empty",
+    "me": "You",
+    "setMe": "Mark as my lane",
+    "rolesHint": "Each champion's lanes come from collected games. With no games yet, everyone is shown.",
+    "allRoles": "All",
+    "yourTeam": "Your team",
+    "enemyTeam": "Enemy team",
+    "filterRole": "Lane"
   },
   "home2": {
     "patch": "Patch {patch}",

@@ -40,6 +40,7 @@ export const DRAFT_REASONS = [
   'vsTanks',
   'vsBurst',
   'lowSample',
+  'fitsChampion',
 ] as const;
 export type DraftReason = (typeof DRAFT_REASONS)[number];
 
@@ -61,11 +62,14 @@ export const draftResponseSchema = z.object({
   enemies: z.array(championRefSchema),
   enemyProfile: damageProfileSchema,
   allyProfile: damageProfileSchema,
+  /** stats = partidas reais do elo; attributes = atributos do Data Dragon (sem partidas ainda). */
+  source: z.enum(['stats', 'attributes']),
+  boots: assetSchema.nullable(),
   items: z.array(
     z.object({
       item: assetSchema,
-      stats: statSchema,
-      pickRate: z.number(),
+      stats: statSchema.nullable(),
+      pickRate: z.number().nullable(),
       score: z.number(),
       reasons: z.array(z.enum(DRAFT_REASONS)),
     }),

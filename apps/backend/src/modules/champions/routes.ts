@@ -1,5 +1,7 @@
 import {
   type AppLocale,
+  type Role,
+  roleSchema,
   championListQuerySchema,
   championListResponseSchema,
   championQuerySchema,
@@ -9,6 +11,7 @@ import { type FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { type AppDeps, requireDb } from '../../lib/deps';
 import { loadCatalog } from '../stats/catalog';
+import { getChampionRoles } from '../stats/repository';
 import { getChampion } from './service';
 
 const paramsSchema = z.object({ slug: z.string().regex(/^[A-Za-z0-9]{1,40}$/, 'slug inválido') });
@@ -27,12 +30,27 @@ export const championRoutes =
         },
       },
       async (request) => {
-        const catalog = await loadCatalog(requireDb(deps), request.query.locale as AppLocale);
+        const db = requireDb(deps);
+        const [catalog, roles] = await Promise.all([
+          loadCatalog(db, request.query.locale as AppLocale),
+          deps.cache.wrap('champion-roles', 600, async () => {
+            const r = await getChampionRoles(db);
+            return { sample: r.sample, roles: Object.fromEntries(r.roles) };
+          }),
+        ]);
         return {
           ddragonVersion: catalog.version,
-          champions: catalog
-            .allChampions()
-            .map(({ id, slug, name, image, tags }) => ({ id, slug, name, image, tags })),
+          rolesSample: roles.sample,
+          champions: catalog.allChampions().map(({ id, slug, name, image, tags }) => ({
+            id,
+            slug,
+            name,
+            image,
+            tags,
+            roles: (roles.roles[id] ?? []).filter(
+              (r): r is Role => roleSchema.safeParse(r).success,
+            ),
+          })),
         };
       },
     );

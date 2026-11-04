@@ -234,6 +234,20 @@ describe.skipIf(!url)('API com Postgres', () => {
     expect(spells.spells.map((s: { id: number }) => s.id)).toEqual([14]);
   });
 
+  it('/v1/champions traz as rotas reais vindas das partidas', async () => {
+    const body = (await app.inject('/v1/champions')).json();
+    expect(body.rolesSample).toBeGreaterThan(0);
+    // Nas partidas semeadas, o campeão 103 (Ahri) jogou sempre de BOTTOM; Zed (238) não jogou.
+    expect(body.champions.find((c: { id: number }) => c.id === 103).roles).toEqual(['BOTTOM']);
+    expect(body.champions.find((c: { id: number }) => c.id === 238).roles).toEqual([]);
+  });
+
+  it('/v1/draft sem partidas usa atributos do Data Dragon (Garen no topo)', async () => {
+    const body = (await app.inject('/v1/draft?champion=Garen&role=TOP&enemies=Ahri')).json();
+    expect(body.source).toBe('attributes');
+    expect(body.items.every((i: { stats: unknown }) => i.stats === null)).toBe(true);
+  });
+
   it('/v1/champions/:slug inexistente → 404', async () => {
     const res = await app.inject('/v1/champions/NaoExiste');
     expect(res.statusCode).toBe(404);

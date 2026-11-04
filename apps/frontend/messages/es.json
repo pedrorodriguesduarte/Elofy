@@ -318,8 +318,14 @@
       "vsPhysical": "Armadura contra equipo físico",
       "vsTanks": "Penetración contra tanques",
       "vsBurst": "Vida contra asesinos",
-      "lowSample": "Muestra pequeña"
-    }
+      "lowSample": "Muestra pequeña",
+      "fitsChampion": "Encaja con el campeón"
+    },
+    "sourceAttributes": "Aún no hay partidas de tu elo para este campeón: la recomendación usa los atributos reales del campeón y de los objetos (Data Dragon). Con partidas recogidas, pasa a usar lo que tu elo realmente construye.",
+    "sourceStats": "Basado en partidas reales del elo.",
+    "boots": "Botas",
+    "laneOpponent": "Tu rival de línea",
+    "core": "Build recomendada"
   },
   "items": {
     "title": "Objetos",
@@ -381,7 +387,14 @@
     "search": "Buscar campeón",
     "yourRole": "Tu rol",
     "calculate": "Calcular build",
-    "empty": "Vacío"
+    "empty": "Vacío",
+    "me": "Tú",
+    "setMe": "Marcar como mi línea",
+    "rolesHint": "Las líneas de cada campeón vienen de las partidas recogidas. Sin partidas aún, mostramos todos.",
+    "allRoles": "Todas",
+    "yourTeam": "Tu equipo",
+    "enemyTeam": "Equipo enemigo",
+    "filterRole": "Línea"
   },
   "home2": {
     "patch": "Parche {patch}",

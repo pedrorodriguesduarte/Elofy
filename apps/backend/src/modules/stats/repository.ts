@@ -166,3 +166,39 @@ export async function getChampionDetails(
     .limit(1);
   return rows[0] ?? null;
 }
+
+/**
+ * Rotas reais de cada campeão: teamPosition nas partidas coletadas dos últimos 60 dias.
+ * Uma rota entra se tiver pelo menos 10% dos jogos do campeão (e 2 jogos).
+ */
+export async function getChampionRoles(
+  db: Database,
+): Promise<{ roles: Map<number, string[]>; sample: number }> {
+  const rows = await db.execute<{ champion_id: number; role: string; n: number }>(sql`
+    select pa.champion_id, pa.role, count(*)::int as n
+    from participants pa
+    join matches m on m.match_id = pa.match_id
+    where m.is_remake = false
+      and pa.role is not null
+      and m.game_started_at > now() - interval '60 days'
+    group by 1, 2
+  `);
+  const byChamp = new Map<number, { role: string; n: number }[]>();
+  let sample = 0;
+  for (const r of rows) {
+    sample += r.n;
+    byChamp.set(r.champion_id, [...(byChamp.get(r.champion_id) ?? []), { role: r.role, n: r.n }]);
+  }
+  const roles = new Map<number, string[]>();
+  for (const [id, list] of byChamp) {
+    const total = list.reduce((s, x) => s + x.n, 0);
+    roles.set(
+      id,
+      list
+        .filter((x) => x.n >= 2 && x.n / total >= 0.1)
+        .sort((a, b) => b.n - a.n)
+        .map((x) => x.role),
+    );
+  }
+  return { roles, sample };
+}

@@ -318,8 +318,14 @@
       "vsPhysical": "Armadura contra time físico",
       "vsTanks": "Penetração contra tanques",
       "vsBurst": "Vida contra assassinos",
-      "lowSample": "Amostra pequena"
-    }
+      "lowSample": "Amostra pequena",
+      "fitsChampion": "Combina com o campeão"
+    },
+    "sourceAttributes": "Ainda não há partidas do seu elo para esse campeão: a recomendação usa os atributos reais do campeão e dos itens (Data Dragon). Com partidas coletadas, ela passa a usar o que o elo realmente constrói.",
+    "sourceStats": "Baseado nas partidas reais do elo.",
+    "boots": "Botas",
+    "laneOpponent": "Seu oponente de rota",
+    "core": "Build recomendada"
   },
   "items": {
     "title": "Itens",
@@ -381,7 +387,14 @@
     "search": "Buscar campeão",
     "yourRole": "Sua função",
     "calculate": "Calcular build",
-    "empty": "Vazio"
+    "empty": "Vazio",
+    "me": "Você",
+    "setMe": "Marcar como minha rota",
+    "rolesHint": "As rotas de cada campeão vêm das partidas coletadas. Sem partidas ainda, mostramos todos.",
+    "allRoles": "Todas",
+    "yourTeam": "Seu time",
+    "enemyTeam": "Time inimigo",
+    "filterRole": "Rota"
   },
   "home2": {
     "patch": "Patch {patch}",

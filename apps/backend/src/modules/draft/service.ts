@@ -1,11 +1,23 @@
 import { type Database } from '@elofy/db';
-import { type AppLocale, type DraftResponse, type draftQuerySchema } from '@elofy/shared';
+import {
+  type AppLocale,
+  type DamageProfile,
+  type DraftResponse,
+  type draftQuerySchema,
+} from '@elofy/shared';
 import { type z } from 'zod';
 import { HttpError, notFound } from '../../lib/errors';
 import { toStat } from '../champions/builds';
-import { loadCatalog } from '../stats/catalog';
+import { type Catalog, loadCatalog } from '../stats/catalog';
 import { allPartitions, pickPartition } from '../stats/partition';
 import { getBuildOptions } from '../stats/repository';
+import {
+  archetypeOf,
+  isFinalItem,
+  type ItemCandidate,
+  pickBoots,
+  scoreByAttributes,
+} from './attributes';
 import { damageProfile, scoreItem } from './scoring';
 
 type Query = z.infer<typeof draftQuerySchema>;
@@ -43,11 +55,13 @@ export async function getDraft(db: Database, q: Query): Promise<DraftResponse> {
     enemyProfile,
     allyProfile: profile([me, ...allies]),
   };
-  if (!partition) return { ...base, items: [] };
+  const options = partition
+    ? (await getBuildOptions(db, partition.key, q.role, me.id)).filter((o) => o.kind === 'item')
+    : [];
 
-  const options = (await getBuildOptions(db, partition.key, q.role, me.id)).filter(
-    (o) => o.kind === 'item',
-  );
+  // Sem partidas coletadas: recomenda pelos atributos reais do Data Dragon.
+  if (options.length === 0) return { ...base, ...attributeBuild(catalog, me, enemyProfile) };
+
   const items = options
     .map((o) => {
       const itemId = Number(o.optionKey);
@@ -68,5 +82,56 @@ export async function getDraft(db: Database, q: Query): Promise<DraftResponse> {
     })
     .sort((a, b) => b.score - a.score)
     .slice(0, 12);
-  return { ...base, items };
+  return { ...base, source: 'stats' as const, boots: null, items };
+}
+
+function toCandidate(i: ReturnType<Catalog['list']>[number]): ItemCandidate {
+  const m = i.meta;
+  return {
+    id: i.id,
+    tags: i.tags,
+    goldTotal: typeof m.goldTotal === 'number' ? m.goldTotal : null,
+    into: Array.isArray(m.into) ? (m.into as number[]) : [],
+    depth: typeof m.depth === 'number' ? m.depth : 1,
+    purchasable: m.purchasable === true && m.inStore !== false && !m.requiredChampion,
+    summonersRift: m.summonersRift === true,
+  };
+}
+
+/** Build por atributos: tags reais dos itens × arquétipo do campeão × time inimigo. */
+function attributeBuild(
+  catalog: Catalog,
+  me: { id: number; tags: string[] },
+  enemy: DamageProfile,
+) {
+  const archetype = archetypeOf(me.tags, catalog.info(me.id));
+  const all = catalog.list('item');
+  const candidates = all.map(toCandidate);
+  const seen = new Set<string>();
+  const items = candidates
+    .filter(isFinalItem)
+    .map((c) => ({ c, ...scoreByAttributes(c, archetype, enemy) }))
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score || (b.c.goldTotal ?? 0) - (a.c.goldTotal ?? 0))
+    .filter((x) => {
+      // O Data Dragon repete itens com o mesmo nome (modos especiais).
+      const name = catalog.asset('item', x.c.id).name;
+      if (seen.has(name)) return false;
+      seen.add(name);
+      return true;
+    })
+    .slice(0, 6)
+    .map((x) => ({
+      item: catalog.asset('item', x.c.id),
+      stats: null,
+      pickRate: null,
+      score: x.score,
+      reasons: x.reasons,
+    }));
+  const boots = pickBoots(candidates, archetype, enemy);
+  return {
+    source: 'attributes' as const,
+    boots: boots ? catalog.asset('item', boots.id) : null,
+    items,
+  };
 }
