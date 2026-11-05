@@ -13,7 +13,7 @@ Checklist alinhado a OWASP Top 10 e ASVS. Itens marcados com a fase em que entra
 ## Entrada / dados
 
 - [x] Fase 0: Zod em respostas de health
-- [ ] Fase 2+: Zod em toda rota de API
+- [x] Fase 2: Zod em toda rota de API que recebe parâmetros (`querystring`/`params` em `apps/backend/src/modules/*/routes.ts`; `health` e as rotas de `meta` sem parâmetros não leem entrada)
 - [x] Fase 0: SQL via Drizzle (parametrizado) — schema inicial
 - [x] Fase 0: allowlist de hosts Riot (`@elofy/riot-client`) anti-SSRF
 - [x] Fase 1: toda resposta da Riot validada com Zod antes de usar
@@ -26,7 +26,7 @@ Checklist alinhado a OWASP Top 10 e ASVS. Itens marcados com a fase em que entra
 - [x] Fase 0: CORS allowlist
 - [x] Fase 0: rate limit básico na API
 - [x] Fase 0: body limit + timeouts
-- [ ] Fase 2: CSP com nonce no Next (produção)
+- [x] Fase 2: CSP com nonce no Next, aplicada em cada resposta (`apps/frontend/src/proxy.ts`). **A validar em produção**: verificado só no código
 
 ## Autenticação (quando houver login)
 
@@ -53,4 +53,4 @@ Checklist alinhado a OWASP Top 10 e ASVS. Itens marcados com a fase em que entra
 ## Testes de segurança no CI
 
 - [x] Lint + audit + gitleaks + build
-- [ ] Fase 2+: testes de validação de entrada inválida nas rotas
+- [ ] Fase 2+: testes de validação de entrada inválida nas rotas. **Parcial:** há teste para `esports`, `draft`, `champions/:slug` e `summoner`; faltam `tier-list`, `meta` e `static`

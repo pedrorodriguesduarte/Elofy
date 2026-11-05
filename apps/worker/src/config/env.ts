@@ -45,7 +45,10 @@ const envSchema = z.object({
   AGGREGATE_EVERY_MINUTES: z.coerce.number().int().positive().default(30),
   WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(32).default(4),
   /** A Leaguepedia pede User-Agent identificável (com contato) para uso da API. */
-  ESPORTS_USER_AGENT: z.string().min(5).default('ElofyCalendarBot/1.0 (+https://github.com/elofy)'),
+  ESPORTS_USER_AGENT: z
+    .string()
+    .min(5)
+    .default('ElofyCalendarBot/1.0 (+https://github.com/pedrorodriguesduarte/Elofy)'),
   WORKER_HEALTH_PORT: z.coerce.number().int().positive().default(4001),
 });
 

@@ -77,7 +77,15 @@ async function main() {
           const retryable =
             (error as { retryable?: boolean }).retryable !== false &&
             !String(error).includes('schema');
-          if (!retryable || attempt >= 5) throw error;
+          if (!retryable || attempt >= 5) {
+            if (String(error).includes('ratelimited'))
+              throw new Error(
+                `${(error as Error).message}. A Leaguepedia limita as consultas anônimas e a agenda salva foi mantida. ` +
+                  'Em 2026-11-05 até uma consulta de 1 linha foi recusada (ver docs/runbook.md, seção Calendário).',
+                { cause: error },
+              );
+            throw error;
+          }
           const wait = 30_000 * attempt;
           logger.warn(
             `Leaguepedia limitou as consultas; nova tentativa em ${wait / 1000}s (${attempt}/5)`,

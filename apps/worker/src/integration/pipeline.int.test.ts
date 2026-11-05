@@ -187,4 +187,21 @@ describe.skipIf(!url)('pipeline com Postgres', () => {
     await expect(run('sync-esports', {})).rejects.toThrow('schema inesperado');
     expect(await db.select().from(esportsMatches)).toHaveLength(1);
   });
+
+  it('sync-esports com limite da fonte (ratelimited, repetível) mantém a agenda e deixa o job tentar de novo', async () => {
+    const before = await db.select().from(esportsMatches);
+    expect(before.length).toBeGreaterThan(0);
+
+    esportsResult = async () => {
+      throw Object.assign(new Error('Leaguepedia: ratelimited'), { retryable: true });
+    };
+    const failure = await run('sync-esports', {}).catch((e: unknown) => e);
+    expect((failure as Error).message).toBe('Leaguepedia: ratelimited');
+    // Repetível: o erro NÃO vira UnrecoverableError, então o BullMQ continua tentando.
+    expect((failure as Error).name).not.toBe('UnrecoverableError');
+
+    const after = await db.select().from(esportsMatches);
+    expect(after).toHaveLength(before.length);
+    expect(after).toEqual(before);
+  });
 });

@@ -9,7 +9,10 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-elofy_dev_change_me}
       POSTGRES_DB: ${POSTGRES_DB:-elofy}
     ports:
-      - '5432:5432'
+      # Só no próprio computador (127.0.0.1) e com porta configurável: quem já tem um PostgreSQL
+      # instalado na 5432 define POSTGRES_PORT=5433 no .env. Os containers falam entre si pela rede
+      # do Docker (postgres:5432), então isto só muda o acesso a partir do host.
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
     volumes:
       - elofy_pg:/var/lib/postgresql/data
     healthcheck:
@@ -22,7 +25,7 @@ services:
     image: redis:7-alpine
     restart: unless-stopped
     ports:
-      - '6379:6379'
+      - '127.0.0.1:${REDIS_PORT:-6379}:6379'
     healthcheck:
       test: ['CMD', 'redis-cli', 'ping']
       interval: 5s

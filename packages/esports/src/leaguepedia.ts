@@ -7,9 +7,11 @@ const PAGE_SIZE = 500;
 
 /**
  * Campos lidos da tabela Cargo "MatchSchedule".
- * TODO(leaguepedia-schema): confirmar nomes/tipos em lol.fandom.com/wiki/Special:CargoTables/MatchSchedule
- * (inacessível no ambiente de desenvolvimento em 2026-11-04). Se mudarem, a validação falha e o worker
- * mantém a última agenda salva.
+ * Nomes e tipos conferidos em 2026-11-05 com `action=cargofields&table=MatchSchedule` (a tabela tem 73
+ * campos; os 10 abaixo existem, com os tipos que o código espera: texto, `Datetime` e inteiros que a API
+ * devolve como texto). Se algum mudar, a validação falha e o worker mantém a última agenda salva.
+ * O que continua sem confirmação, por exigir dados reais: os padrões de OverviewPage por liga (ver
+ * TODO(leaguepedia-schema) em packages/shared/src/constants/esports.ts).
  */
 export const LEAGUEPEDIA_FIELDS = [
   'MatchId',
