@@ -62,7 +62,7 @@ Pré-requisitos: **Node 22+**, **pnpm 10**, **Docker**.
 ```bash
 git clone https://github.com/pedrorodriguesduarte/Elofy.git
 cd Elofy
-cp .env.example .env            # coloque sua RIOT_API_KEY aqui
+cp .env.example .env            # coloque sua RIOT_API_KEY aqui (guia: docs/riot-api-key.md)
 pnpm install
 
 docker compose up -d postgres redis

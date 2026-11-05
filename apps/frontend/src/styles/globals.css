@@ -50,13 +50,16 @@ body {
   font-family: var(--font-body);
 }
 
-a {
-  color: var(--color-arc);
-  text-decoration: none;
-}
+/* Em @layer base: utilitários do Tailwind (ex.: text-background num botão) vencem esta regra. */
+@layer base {
+  a {
+    color: var(--color-arc);
+    text-decoration: none;
+  }
 
-a:hover {
-  color: var(--color-gold-highlight);
+  a:hover {
+    color: var(--color-gold-highlight);
+  }
 }
 
 ::selection {

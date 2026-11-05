@@ -14,7 +14,10 @@
     "language": "Idioma",
     "main": "Navegación principal",
     "items": "Objetos",
-    "runes": "Runas"
+    "runes": "Runas",
+    "patch": "Parche {patch}",
+    "patchNotes": "Notas del parche oficiales",
+    "searchPlaceholder": "Buscar invocador (Nombre#TAG)"
   },
   "home": {
     "eyebrow": "Servidor BR · datos oficiales de Riot",

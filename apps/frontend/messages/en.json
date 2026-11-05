@@ -14,7 +14,10 @@
     "language": "Language",
     "main": "Main navigation",
     "items": "Items",
-    "runes": "Runes"
+    "runes": "Runes",
+    "patch": "Patch {patch}",
+    "patchNotes": "Official patch notes",
+    "searchPlaceholder": "Search summoner (Name#TAG)"
   },
   "home": {
     "eyebrow": "BR server · official Riot data",
