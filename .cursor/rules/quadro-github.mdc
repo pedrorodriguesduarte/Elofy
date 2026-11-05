@@ -1,0 +1,10 @@
+---
+description: Atualiza a issue do GitHub com o que foi feito, no quadro do time
+alwaysApply: true
+---
+
+# Quadro no GitHub
+
+Siga `CLAUDE.md`. O quadro são as issues com um rótulo: `a fazer`, `fazendo`, `revisão`, `entregue`.
+
+Ao pegar uma issue, marque `fazendo` e comente o que vai fazer. Ao terminar, comente o que mudou, os arquivos, o que ficou de fora e como foi verificado. Só então troque para `revisão` ou `entregue`. Não feche uma issue só com "entregue".

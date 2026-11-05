@@ -54,13 +54,13 @@ Monorepo pnpm + Turborepo.
 
 ## Como trabalhar
 
-1. **Uma tarefa por vez**, ligada a uma issue. Nunca trabalhe direto na `main`: crie a branch `feat/...` ou `fix/...`.
+1. **Uma tarefa por vez**, ligada a uma issue. O repositório tem só a branch `main`. Trabalhe nela.
 2. Leia o código e os docs relevantes, depois proponha um plano curto **antes** de editar. Espere o ok para mudanças grandes.
 3. Mudanças pequenas e revisáveis. Teste novo para comportamento novo.
 4. Só faça commit, push ou abra PR quando o Luiz pedir. Nunca force push. Nunca pule hooks (`--no-verify`).
 5. Ações com efeito fora da máquina (criar issue, abrir PR, comentar, rodar com chave real da Riot) pedem confirmação antes.
 6. Se algo no código contradisser estes docs, avise em vez de escolher em silêncio.
-7. Ao terminar, diga o que mudou, o que foi testado e o que ficou de fora.
+7. Ao terminar, diga o que mudou, o que foi testado e o que ficou de fora. Na issue, comente a mesma coisa e troque o rótulo (`a fazer`, `fazendo`, `revisão`, `entregue`). Não feche só com "entregue". Ver `docs/kanban.md`.
 
 ## Backlog atual
 
