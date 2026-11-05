@@ -10,7 +10,7 @@
     "lint": "eslint src --max-warnings=0",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run --exclude \"src/integration/**\"",
-    "test:int": "TEST_DATABASE_URL=${TEST_DATABASE_URL:-postgresql://elofy:elofy_dev_change_me@localhost:5432/elofy_test} vitest run src/integration"
+    "test:int": "vitest run --config vitest.int.config.ts"
   },
   "dependencies": {
     "@elofy/db": "workspace:*",

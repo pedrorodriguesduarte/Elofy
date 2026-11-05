@@ -26,6 +26,8 @@ pnpm dev                      # frontend :3000, API :4000, worker :4001
 | Saúde                 | `curl localhost:4000/health`, `curl localhost:4001/ready`                               |
 | Dados frescos         | `select * from data_freshness order by updated_at desc;`                                |
 
+**Atenção aos testes de integração:** eles executam `drop schema public cascade` no banco de `TEST_DATABASE_URL` (padrão: `postgresql://elofy:elofy_dev_change_me@localhost:5432/elofy_test`). Por segurança, o `vitest.int.config.ts` de cada app **recusa** uma URL cujo banco não termine em `_test`. Funciona igual no Windows, no macOS e no Linux. Se você tem outro PostgreSQL na porta 5432, defina `TEST_DATABASE_URL` com a porta do container do Elofy.
+
 ## Sem chave Riot
 
 O worker sobe, sincroniza Data Dragon e agrega o que já existe. A coleta (`seed-players`) só é agendada com `RIOT_API_KEY`.
