@@ -12,3 +12,4 @@ export * from './constants/esports';
 export * from './schemas/esports';
 export * from './schemas/draft';
 export * from './skins';
+export * from './schemas/overview';

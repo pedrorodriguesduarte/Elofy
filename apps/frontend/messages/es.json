@@ -407,5 +407,39 @@
     "patch": "Parche {patch}",
     "champions": "{count} campeones",
     "explore": "Explorar campeones"
+  },
+  "dash": {
+    "patch": "Parche {patch}",
+    "matches": "{count} partidas analizadas",
+    "updated": "actualizado {ago}",
+    "strongest": "Más fuertes",
+    "strongestHint": "Mayor victoria con muestra confiable",
+    "mostBanned": "Más baneados",
+    "mostPicked": "Más elegidos",
+    "risers": "En alza",
+    "fallers": "En baja",
+    "vsPatch": "vs parche {patch}",
+    "byRole": "Mejores por línea",
+    "upcoming": "Próximos partidos",
+    "seeAll": "Ver todo",
+    "seeCalendar": "Ver calendario",
+    "winRate": "victoria",
+    "banRate": "baneo",
+    "pickRate": "selección",
+    "games": "{n} partidas",
+    "tierFilter": "Elo",
+    "noPrevious": "Aparece cuando haya datos de dos parches.",
+    "status": {
+      "title": "Estado de los datos",
+      "ddragon": "Campeones, objetos y runas (Data Dragon)",
+      "matches": "Partidas recogidas de Riot",
+      "esports": "Calendario de campeonatos",
+      "ok": "ok",
+      "missing": "faltante",
+      "keyMissing": "Falta la clave de Riot (RIOT_API_KEY). Sin ella no hay partidas, tier list, builds ni búsqueda de invocador.",
+      "keyOk": "Clave de Riot configurada. El worker recoge partidas y agrega cada 30 min.",
+      "howTo": "Cómo obtener la clave",
+      "waiting": "Clave ok, esperando las primeras partidas (10–30 min)."
+    }
   }
 }

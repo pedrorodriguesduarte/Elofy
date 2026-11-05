@@ -11,7 +11,7 @@ describe('loadWorkerEnv', () => {
     const env = loadWorkerEnv(base);
     expect(env).toMatchObject({
       RIOT_PLATFORM: 'BR1',
-      INGEST_TIER: 'GOLD',
+      INGEST_TIERS: ['SILVER', 'GOLD', 'PLATINUM', 'EMERALD'],
       INGEST_DIVISION: 'IV',
       INGEST_FETCH_TIMELINE: false,
     });
@@ -27,6 +27,10 @@ describe('loadWorkerEnv', () => {
   });
 
   it('rejeita tier inválido', () => {
-    expect(() => loadWorkerEnv({ ...base, INGEST_TIER: 'MADEIRA' })).toThrow(/INGEST_TIER/);
+    expect(() => loadWorkerEnv({ ...base, INGEST_TIERS: 'GOLD,MADEIRA' })).toThrow(/INGEST_TIERS/);
+    expect(loadWorkerEnv({ ...base, INGEST_TIERS: ' gold , diamond ' }).INGEST_TIERS).toEqual([
+      'GOLD',
+      'DIAMOND',
+    ]);
   });
 });

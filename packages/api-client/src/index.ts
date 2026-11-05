@@ -10,6 +10,10 @@ import {
   type DraftResponse,
   draftResponseSchema,
   type HealthResponse,
+  type OverviewResponse,
+  overviewResponseSchema,
+  type StatusResponse,
+  statusResponseSchema,
   type ItemsResponse,
   itemsResponseSchema,
   type RunesResponse,
@@ -128,6 +132,12 @@ export function createElofyApiClient(options: ElofyApiClientOptions) {
       },
       init?: RequestOptions,
     ): Promise<DraftResponse> => get('/v1/draft', draftResponseSchema, query, init),
+
+    getOverview: (query: TierListQuery = {}, init?: RequestOptions): Promise<OverviewResponse> =>
+      get('/v1/meta/overview', overviewResponseSchema, query, init),
+
+    getStatus: (init?: RequestOptions): Promise<StatusResponse> =>
+      get('/v1/meta/status', statusResponseSchema, undefined, init),
 
     getItems: (locale?: string, init?: RequestOptions): Promise<ItemsResponse> =>
       get('/v1/items', itemsResponseSchema, { locale }, init),

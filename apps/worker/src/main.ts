@@ -65,7 +65,7 @@ async function main() {
   logger.info(
     {
       platform: env.RIOT_PLATFORM,
-      ingest: `${env.INGEST_QUEUE} ${env.INGEST_TIER} ${env.INGEST_DIVISION}`,
+      ingest: `${env.INGEST_QUEUE} ${env.INGEST_TIERS.join('/')} ${env.INGEST_DIVISION}`,
       timeline: env.INGEST_FETCH_TIMELINE,
       concurrency: env.WORKER_CONCURRENCY,
     },

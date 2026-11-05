@@ -407,5 +407,39 @@
     "patch": "Patch {patch}",
     "champions": "{count} champions",
     "explore": "Explore champions"
+  },
+  "dash": {
+    "patch": "Patch {patch}",
+    "matches": "{count} games analyzed",
+    "updated": "updated {ago}",
+    "strongest": "Strongest",
+    "strongestHint": "Highest win rate with a reliable sample",
+    "mostBanned": "Most banned",
+    "mostPicked": "Most picked",
+    "risers": "Rising",
+    "fallers": "Falling",
+    "vsPatch": "vs patch {patch}",
+    "byRole": "Best by lane",
+    "upcoming": "Upcoming matches",
+    "seeAll": "See all",
+    "seeCalendar": "See calendar",
+    "winRate": "win rate",
+    "banRate": "ban rate",
+    "pickRate": "pick rate",
+    "games": "{n} games",
+    "tierFilter": "Rank",
+    "noPrevious": "Shows up once there is data from two patches.",
+    "status": {
+      "title": "Data status",
+      "ddragon": "Champions, items and runes (Data Dragon)",
+      "matches": "Games collected from Riot",
+      "esports": "Esports calendar",
+      "ok": "ok",
+      "missing": "missing",
+      "keyMissing": "Riot key (RIOT_API_KEY) is missing. Without it there are no games, tier list, builds or summoner search.",
+      "keyOk": "Riot key configured. The worker collects games and aggregates every 30 min.",
+      "howTo": "How to get the key",
+      "waiting": "Key ok, waiting for the first games (10–30 min)."
+    }
   }
 }

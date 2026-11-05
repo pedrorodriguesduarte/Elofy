@@ -26,7 +26,17 @@ const envSchema = z.object({
   RIOT_APP_RATE_LIMIT: z.string().default('20:1,100:120'),
 
   INGEST_QUEUE: z.enum(LEAGUE_QUEUE_TYPES).default('RANKED_SOLO_5x5'),
-  INGEST_TIER: z.enum(LEAGUE_TIERS_WITH_DIVISION).default('GOLD'),
+  /** Elos coletados (vírgula). Cada elo vira uma partição de estatísticas. */
+  INGEST_TIERS: z
+    .string()
+    .default('SILVER,GOLD,PLATINUM,EMERALD')
+    .transform((v) =>
+      v
+        .split(',')
+        .map((t) => t.trim().toUpperCase())
+        .filter(Boolean),
+    )
+    .pipe(z.array(z.enum(LEAGUE_TIERS_WITH_DIVISION)).min(1)),
   INGEST_DIVISION: z.enum(LEAGUE_DIVISIONS).default('IV'),
   INGEST_PLAYER_CAP: z.coerce.number().int().positive().default(20),
   INGEST_MATCHES_PER_PLAYER: z.coerce.number().int().min(1).max(100).default(20),

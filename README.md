@@ -255,24 +255,24 @@ Erros sempre no formato `{ "error": "...", "message": "...", "details"?: [...] }
 
 Todas estão em [.env.example](.env.example) e são validadas com Zod quando cada processo sobe (o processo não sobe com valor inválido).
 
-| Variável                                           | App         | Padrão                         | Para quê                           |
-| -------------------------------------------------- | ----------- | ------------------------------ | ---------------------------------- |
-| `DATABASE_URL`                                     | API, worker | —                              | Postgres                           |
-| `REDIS_URL`                                        | API, worker | —                              | Fila e cache                       |
-| `RIOT_API_KEY`                                     | API, worker | vazio                          | Chave da Riot (**só no servidor**) |
-| `RIOT_PLATFORM`                                    | worker      | `BR1`                          | Região da coleta                   |
-| `RIOT_APP_RATE_LIMIT`                              | API, worker | `20:1,100:120`                 | Limite da chave (max:segundos)     |
-| `INGEST_QUEUE` / `INGEST_TIER` / `INGEST_DIVISION` | worker      | Solo/Duo · Ouro · IV           | O que coletar                      |
-| `INGEST_PLAYER_CAP` / `INGEST_MATCHES_PER_PLAYER`  | worker      | 20 / 20                        | Tamanho da coleta                  |
-| `INGEST_FETCH_TIMELINE`                            | worker      | `false`                        | Ordem de skills/compra             |
-| `INGEST_EVERY_MINUTES` / `AGGREGATE_EVERY_MINUTES` | worker      | 60 / 30                        | Agendamentos                       |
-| `RUN_MIGRATIONS`                                   | worker      | `false`                        | Aplica migrations ao subir         |
-| `ESPORTS_USER_AGENT`                               | worker      | —                              | Identificação na Leaguepedia       |
-| `API_PORT` / `CORS_ORIGINS`                        | API         | 4000 / `http://localhost:3000` | Porta e origens permitidas         |
-| `RATE_LIMIT_PER_MINUTE` / `CACHE_TTL_SECONDS`      | API         | 120 / 300                      | Proteção e cache                   |
-| `ENABLE_DOCS`                                      | API         | ligado fora de produção        | Swagger                            |
-| `API_INTERNAL_URL`                                 | frontend    | `http://localhost:4000`        | API vista pelo servidor Next       |
-| `NEXT_PUBLIC_SITE_URL`                             | frontend    | `http://localhost:3000`        | URLs absolutas (SEO)               |
+| Variável                                            | App         | Padrão                                          | Para quê                           |
+| --------------------------------------------------- | ----------- | ----------------------------------------------- | ---------------------------------- |
+| `DATABASE_URL`                                      | API, worker | —                                               | Postgres                           |
+| `REDIS_URL`                                         | API, worker | —                                               | Fila e cache                       |
+| `RIOT_API_KEY`                                      | API, worker | vazio                                           | Chave da Riot (**só no servidor**) |
+| `RIOT_PLATFORM`                                     | worker      | `BR1`                                           | Região da coleta                   |
+| `RIOT_APP_RATE_LIMIT`                               | API, worker | `20:1,100:120`                                  | Limite da chave (max:segundos)     |
+| `INGEST_QUEUE` / `INGEST_TIERS` / `INGEST_DIVISION` | worker      | Solo/Duo · Prata, Ouro, Platina, Esmeralda · IV | O que coletar                      |
+| `INGEST_PLAYER_CAP` / `INGEST_MATCHES_PER_PLAYER`   | worker      | 20 / 20                                         | Tamanho da coleta                  |
+| `INGEST_FETCH_TIMELINE`                             | worker      | `false`                                         | Ordem de skills/compra             |
+| `INGEST_EVERY_MINUTES` / `AGGREGATE_EVERY_MINUTES`  | worker      | 60 / 30                                         | Agendamentos                       |
+| `RUN_MIGRATIONS`                                    | worker      | `false`                                         | Aplica migrations ao subir         |
+| `ESPORTS_USER_AGENT`                                | worker      | —                                               | Identificação na Leaguepedia       |
+| `API_PORT` / `CORS_ORIGINS`                         | API         | 4000 / `http://localhost:3000`                  | Porta e origens permitidas         |
+| `RATE_LIMIT_PER_MINUTE` / `CACHE_TTL_SECONDS`       | API         | 120 / 300                                       | Proteção e cache                   |
+| `ENABLE_DOCS`                                       | API         | ligado fora de produção                         | Swagger                            |
+| `API_INTERNAL_URL`                                  | frontend    | `http://localhost:4000`                         | API vista pelo servidor Next       |
+| `NEXT_PUBLIC_SITE_URL`                              | frontend    | `http://localhost:3000`                         | URLs absolutas (SEO)               |
 
 ---
 

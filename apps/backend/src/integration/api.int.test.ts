@@ -248,6 +248,28 @@ describe.skipIf(!url)('API com Postgres', () => {
     expect(body.items.every((i: { stats: unknown }) => i.stats === null)).toBe(true);
   });
 
+  it('/v1/meta/overview: mais fortes, banidos, escolhidos e subiu/caiu vs patch anterior', async () => {
+    const body = (await app.inject('/v1/meta/overview')).json();
+    expect(body.partition).toMatchObject({ patch: '16.21', tier: 'GOLD' });
+    expect(body.previousPatch).toBe('16.20');
+    expect(body.mostBanned[0]).toMatchObject({ champion: { slug: 'Zed' }, role: null });
+    expect(body.strongest[0].champion.slug).toBe('Zed');
+    expect(body.risers[0]).toMatchObject({ champion: { slug: 'Ahri' }, role: 'MIDDLE' });
+    expect(body.risers[0].delta).toBeCloseTo(0.53 - 0.4);
+  });
+
+  it('/v1/meta/status resume a situação dos dados', async () => {
+    const body = (await app.inject('/v1/meta/status')).json();
+    expect(body).toMatchObject({
+      riotKeyConfigured: false,
+      ddragonVersion: '16.21.1',
+      currentPatch: '16.21',
+      champions: 1,
+    });
+    expect(body.matches).toBeGreaterThan(0);
+    expect(body.esportsMatches).toBe(4);
+  });
+
   it('/v1/champions/:slug inexistente → 404', async () => {
     const res = await app.inject('/v1/champions/NaoExiste');
     expect(res.statusCode).toBe(404);

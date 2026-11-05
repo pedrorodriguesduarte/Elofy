@@ -1,6 +1,18 @@
-import { metaFiltersResponseSchema } from '@elofy/shared';
+import { champions, dataFreshness, esportsMatches, matches, patches } from '@elofy/db';
+import {
+  type AppLocale,
+  metaFiltersResponseSchema,
+  overviewQuerySchema,
+  overviewResponseSchema,
+  statusResponseSchema,
+} from '@elofy/shared';
+import { asc, count, eq, max } from 'drizzle-orm';
 import { type FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { type AppDeps, requireDb } from '../../lib/deps';
+import { loadCatalog } from '../stats/catalog';
+import { allPartitions, pickPartition } from '../stats/partition';
+import { getChampionStats } from '../stats/repository';
+import { buildOverview, previousPatchOf } from './overview';
 import { getMetaFilters } from './service';
 
 export const metaRoutes =
@@ -16,5 +28,105 @@ export const metaRoutes =
         },
       },
       async () => deps.cache.wrap('meta:filters', ttl, () => getMetaFilters(requireDb(deps))),
+    );
+
+    app.get(
+      '/v1/meta/overview',
+      {
+        schema: {
+          tags: ['meta'],
+          summary: 'Painel do meta: mais fortes, mais escolhidos, mais banidos, quem subiu e caiu',
+          querystring: overviewQuerySchema,
+          response: { 200: overviewResponseSchema },
+        },
+      },
+      async (request) =>
+        deps.cache.wrap(`meta:overview:${JSON.stringify(request.query)}`, ttl, async () => {
+          const db = requireDb(deps);
+          const q = request.query;
+          const partitions = await allPartitions(db);
+          const current = pickPartition(partitions, q);
+          const empty = {
+            partition: null,
+            previousPatch: null,
+            strongest: [],
+            mostPicked: [],
+            mostBanned: [],
+            byRole: [],
+            risers: [],
+            fallers: [],
+          };
+          if (!current) return empty;
+          const prevPatch = previousPatchOf(
+            current.info.patch,
+            partitions
+              .filter(
+                (p) =>
+                  p.platform === current.info.platform &&
+                  p.queue === current.info.queue &&
+                  p.tier === current.info.tier,
+              )
+              .map((p) => p.patch),
+          );
+          const [rows, prevRows, catalog] = await Promise.all([
+            getChampionStats(db, current.key),
+            prevPatch
+              ? getChampionStats(db, { ...current.key, patch: prevPatch })
+              : Promise.resolve([]),
+            loadCatalog(db, q.locale as AppLocale),
+          ]);
+          return {
+            partition: current.info,
+            previousPatch: prevPatch,
+            ...buildOverview(rows, prevRows, (id) => catalog.champion(id)),
+          };
+        }),
+    );
+
+    app.get(
+      '/v1/meta/status',
+      {
+        schema: {
+          tags: ['meta'],
+          summary: 'Situação dos dados: chave Riot, Data Dragon, partidas coletadas, calendário',
+          response: { 200: statusResponseSchema },
+        },
+      },
+      async () => {
+        const db = requireDb(deps);
+        const iso = (d: Date | string | null | undefined) => (d ? new Date(d).toISOString() : null);
+        const [fresh, patchRow, champs, matchAgg, esportsAgg] = await Promise.all([
+          db.select().from(dataFreshness),
+          db.select({ patch: patches.patch }).from(patches).orderBy(asc(patches.position)).limit(1),
+          db.select({ n: count() }).from(champions).where(eq(champions.locale, 'pt_BR')),
+          db.select({ n: count(), last: max(matches.ingestedAt) }).from(matches),
+          db.select({ n: count() }).from(esportsMatches),
+        ]);
+        const byKey = new Map(fresh.map((f) => [f.key, f]));
+        const ddragon = byKey.get('ddragon:version')?.label ?? null;
+        const aggregations = fresh
+          .filter((f) => f.key.startsWith('stats:'))
+          .map((f) => f.updatedAt.getTime());
+        const champCount = ddragon
+          ? (await db
+              .select({ n: count() })
+              .from(champions)
+              .where(eq(champions.version, ddragon))
+              .then((r) => r[0]?.n ?? 0)) / 3
+          : (champs[0]?.n ?? 0);
+        return {
+          riotKeyConfigured: deps.riotHttp !== null,
+          ddragonVersion: ddragon,
+          currentPatch: patchRow[0]?.patch ?? null,
+          champions: Math.round(champCount),
+          matches: matchAgg[0]?.n ?? 0,
+          lastMatchAt: iso(matchAgg[0]?.last),
+          lastAggregationAt: aggregations.length
+            ? new Date(Math.max(...aggregations)).toISOString()
+            : null,
+          esportsMatches: esportsAgg[0]?.n ?? 0,
+          esportsSyncedAt: iso(byKey.get('esports:sync')?.updatedAt),
+        };
+      },
     );
   };

@@ -1,3 +1,4 @@
+import { LEAGUE_TIERS_WITH_DIVISION } from '@elofy/shared';
 import { RiotApiError } from '@elofy/riot-client';
 import { type Job, Queue, UnrecoverableError, Worker } from 'bullmq';
 import { type Redis } from 'ioredis';
@@ -46,6 +47,8 @@ export function createIngestWorker(connection: Redis, ctx: JobContext, concurren
 }
 
 /** Agendamentos recorrentes (idempotentes: upsert pelo id). */
+const ALL_INGEST_TIERS = LEAGUE_TIERS_WITH_DIVISION;
+
 export async function scheduleRecurringJobs(queue: Queue, ctx: JobContext): Promise<void> {
   const { env } = ctx;
   await queue.upsertJobScheduler(
@@ -64,21 +67,26 @@ export async function scheduleRecurringJobs(queue: Queue, ctx: JobContext): Prom
     { every: env.AGGREGATE_EVERY_MINUTES * 60_000 },
     { name: 'aggregate', data: {} },
   );
-  if (ctx.riot) {
-    await queue.upsertJobScheduler(
-      'seed-players',
-      { every: env.INGEST_EVERY_MINUTES * 60_000 },
-      {
-        name: 'seed-players',
-        data: {
-          queue: env.INGEST_QUEUE,
-          tier: env.INGEST_TIER,
-          division: env.INGEST_DIVISION,
-          playerCap: env.INGEST_PLAYER_CAP,
+  // Um agendamento por elo (INGEST_TIERS); o antigo agendamento único é removido.
+  await queue.removeJobScheduler('seed-players');
+  for (const tier of ALL_INGEST_TIERS) {
+    const id = `seed-players:${tier}`;
+    if (ctx.riot && env.INGEST_TIERS.includes(tier)) {
+      await queue.upsertJobScheduler(
+        id,
+        { every: env.INGEST_EVERY_MINUTES * 60_000 },
+        {
+          name: 'seed-players',
+          data: {
+            queue: env.INGEST_QUEUE,
+            tier,
+            division: env.INGEST_DIVISION,
+            playerCap: env.INGEST_PLAYER_CAP,
+          },
         },
-      },
-    );
-  } else {
-    await queue.removeJobScheduler('seed-players');
+      );
+    } else {
+      await queue.removeJobScheduler(id);
+    }
   }
 }
