@@ -2,14 +2,14 @@
 
 Regra: **uma fase por vez**. Uma fase só está pronta com `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm test:int` verdes.
 
-| Fase  | Escopo                                                                 | Status                                 |
-| ----- | ---------------------------------------------------------------------- | -------------------------------------- |
-| **0** | Monorepo, infra local, CI, design system com a logo, docs de segurança | ✅ Pronta                              |
-| **1** | Cliente Riot + worker + banco + agregação para BR (Ouro IV, Solo/Duo)  | ✅ Pronta (falta rodar com chave real) |
-| **2** | API + páginas de tier list e campeão                                   | ⏳ Próxima                             |
-| **3** | Busca de invocador (Riot ID) e histórico                               | —                                      |
-| **4** | Calendário de campeonatos (adapter Leaguepedia)                        | —                                      |
-| **5** | Diferenciais, um por vez                                               | —                                      |
+| Fase  | Escopo                                                                 | Status                                  |
+| ----- | ---------------------------------------------------------------------- | --------------------------------------- |
+| **0** | Monorepo, infra local, CI, design system com a logo, docs de segurança | ✅ Pronta                               |
+| **1** | Cliente Riot + worker + banco + agregação para BR (Ouro IV, Solo/Duo)  | ✅ Pronta (falta rodar com chave real)  |
+| **2** | API + páginas de tier list e campeão                                   | ✅ Pronta (falta Playwright)            |
+| **3** | Busca de invocador (Riot ID) e histórico                               | ✅ Pronta                               |
+| **4** | Calendário de campeonatos (adapter Leaguepedia)                        | ✅ Pronta (confirmar o schema; ver #12) |
+| **5** | Diferenciais, um por vez                                               | ✅ Pronta                               |
 
 ## Fase 0 — Fundação ✅
 
