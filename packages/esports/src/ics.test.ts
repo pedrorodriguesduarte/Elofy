@@ -42,4 +42,26 @@ describe('ics', () => {
     expect(ics).toContain('UID:leaguepedia:x\\;1@elofy');
     expect(ics.endsWith('END:VCALENDAR\r\n')).toBe(true);
   });
+
+  it.each([
+    [15, 'TRIGGER:-PT15M'],
+    [60, 'TRIGGER:-PT60M'],
+    [1440, 'TRIGGER:-PT1440M'],
+  ])('usa o lembrete de %i min pedido', (reminderMinutes, trigger) => {
+    const ics = buildIcs([match], {
+      name: 'Elofy',
+      attribution: 'Leaguepedia',
+      reminderMinutes,
+      now: new Date('2026-11-01T00:00:00Z'),
+    });
+    expect(ics).toContain(trigger);
+    expect(ics.match(/BEGIN:VALARM/g)).toHaveLength(1);
+  });
+
+  it('cada partida recebe o seu próprio lembrete', () => {
+    const second: EsportsMatch = { ...match, id: 'leaguepedia:y;2' };
+    const ics = buildIcs([match, second], { name: 'Elofy', attribution: 'Leaguepedia' });
+    expect(ics.match(/BEGIN:VALARM/g)).toHaveLength(2);
+    expect(ics.match(/TRIGGER:-PT30M/g)).toHaveLength(2);
+  });
 });

@@ -102,3 +102,16 @@ export function groupByDay<T extends { startsAt: string }>(
   }
   return map;
 }
+
+/** Antecedência do lembrete (minutos) oferecida no .ics. 30 é o padrão da API. */
+export const REMINDER_OPTIONS = [15, 30, 60, 1440] as const;
+export type ReminderMinutes = (typeof REMINDER_OPTIONS)[number];
+export const DEFAULT_REMINDER: ReminderMinutes = 30;
+
+/** Aceita só valores da lista; qualquer outra coisa volta ao padrão (a URL vem do usuário). */
+export function parseReminder(raw: string | undefined): ReminderMinutes {
+  const n = Number(raw);
+  return (REMINDER_OPTIONS as readonly number[]).includes(n)
+    ? (n as ReminderMinutes)
+    : DEFAULT_REMINDER;
+}

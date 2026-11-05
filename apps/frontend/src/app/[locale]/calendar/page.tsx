@@ -14,11 +14,14 @@ import { api, attempt } from '@/lib/api';
 import {
   CALENDAR_VIEWS,
   type CalendarView,
+  DEFAULT_REMINDER,
   dayKey,
   groupByDay,
   navigate,
   parseDayKey,
+  parseReminder,
   rangeFor,
+  REMINDER_OPTIONS,
   safeTimeZone,
 } from '@/lib/calendar';
 import { cn } from '@/lib/cn';
@@ -56,6 +59,7 @@ export default async function CalendarPage({ params, searchParams }: Props) {
   const one = (k: string) => (typeof sp[k] === 'string' ? (sp[k] as string) : undefined);
 
   const tz = safeTimeZone(one('tz'));
+  const reminder = parseReminder(one('reminder'));
   const view: CalendarView = (CALENDAR_VIEWS as readonly string[]).includes(one('view') ?? '')
     ? (one('view') as CalendarView)
     : 'list';
@@ -76,10 +80,15 @@ export default async function CalendarPage({ params, searchParams }: Props) {
   if (!result.ok) return <ApiDown />;
   const byDay = groupByDay(result.data.matches, tz);
 
-  const base = { view, tz, league: league.join(',') || undefined, team };
+  const reminderParam = reminder === DEFAULT_REMINDER ? undefined : reminder;
+  const base = { view, tz, league: league.join(',') || undefined, team, reminder: reminderParam };
   const href = (over: Record<string, string | undefined>) =>
     `/calendar${toQuery({ ...base, date: anchor, ...over })}`;
-  const icsQuery = toQuery({ league: league.join(',') || undefined, team });
+  const icsQuery = toQuery({
+    league: league.join(',') || undefined,
+    team,
+    reminder: reminderParam,
+  });
   const h = await headers();
   const host = h.get('x-forwarded-host') ?? h.get('host') ?? 'localhost:3000';
   const proto = h.get('x-forwarded-proto') ?? (host.startsWith('localhost') ? 'http' : 'https');
@@ -274,6 +283,30 @@ export default async function CalendarPage({ params, searchParams }: Props) {
 
       <Card title={t('export')}>
         <div className="grid gap-3">
+          <div
+            className="flex flex-wrap items-center gap-2"
+            role="group"
+            aria-label={t('reminderLabel')}
+          >
+            <span className="text-sm text-ink-muted">{t('reminderLabel')}:</span>
+            {REMINDER_OPTIONS.map((minutes) => (
+              <Link
+                key={minutes}
+                href={href({
+                  reminder: minutes === DEFAULT_REMINDER ? undefined : String(minutes),
+                })}
+                aria-current={minutes === reminder ? 'true' : undefined}
+                className={cn(
+                  'inline-flex min-h-11 items-center border px-3 text-sm',
+                  minutes === reminder
+                    ? 'border-gold text-gold'
+                    : 'border-line text-ink-muted hover:border-gold hover:text-ink',
+                )}
+              >
+                {t(`reminderOptions.${minutes}`)}
+              </Link>
+            ))}
+          </div>
           <div className="flex flex-wrap gap-2">
             <a
               href={`/api/calendar.ics${icsQuery}`}
@@ -284,7 +317,9 @@ export default async function CalendarPage({ params, searchParams }: Props) {
             </a>
           </div>
           <CopyLink value={webcal} label={t('subscribe')} copied={t('copied')} />
-          <p className="text-xs text-ink-muted">{t('subscribeHint')}</p>
+          <p className="text-xs text-ink-muted">
+            {t('subscribeHint', { when: t(`reminderOptions.${reminder}`) })}
+          </p>
           <p className="text-xs text-ink-faint">{t('reminders')}</p>
         </div>
       </Card>

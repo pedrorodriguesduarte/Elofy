@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   addDays,
+  DEFAULT_REMINDER,
   dayKey,
   groupByDay,
   monthGrid,
   navigate,
   parseDayKey,
+  parseReminder,
   rangeFor,
   safeTimeZone,
   weekDays,
@@ -56,5 +58,22 @@ describe('calendário', () => {
       'America/Sao_Paulo',
     );
     expect([...g.keys()]).toEqual(['2026-11-07', '2026-11-08']);
+  });
+});
+
+describe('parseReminder', () => {
+  it('aceita as opções oferecidas', () => {
+    expect(parseReminder('15')).toBe(15);
+    expect(parseReminder('60')).toBe(60);
+    expect(parseReminder('1440')).toBe(1440);
+  });
+
+  it('volta ao padrão para ausente, inválido ou fora da lista', () => {
+    expect(parseReminder(undefined)).toBe(DEFAULT_REMINDER);
+    expect(parseReminder('')).toBe(DEFAULT_REMINDER);
+    expect(parseReminder('abc')).toBe(DEFAULT_REMINDER);
+    expect(parseReminder('7')).toBe(DEFAULT_REMINDER);
+    expect(parseReminder('-30')).toBe(DEFAULT_REMINDER);
+    expect(parseReminder('99999')).toBe(DEFAULT_REMINDER);
   });
 });
