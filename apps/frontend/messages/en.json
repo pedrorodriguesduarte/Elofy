@@ -283,7 +283,14 @@
     "export": "Export",
     "download": "Download .ics",
     "subscribe": "Subscribe in calendar",
-    "subscribeHint": "Paste this link in Google Calendar, Apple Calendar or Outlook (\"add by URL\"). Each match comes with a reminder 30 min before.",
+    "subscribeHint": "Paste this link in Google Calendar, Apple Calendar or Outlook (\"add by URL\"). Each match comes with a reminder {when} before.",
+    "reminderLabel": "Reminder before the match",
+    "reminderOptions": {
+      "15": "15 min",
+      "30": "30 min",
+      "60": "1 h",
+      "1440": "1 day"
+    },
     "empty": "No matches for this period and filter.",
     "more": "+{count}",
     "bestOf": "Bo{n}",

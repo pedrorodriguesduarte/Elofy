@@ -283,7 +283,14 @@
     "export": "Exportar",
     "download": "Baixar .ics",
     "subscribe": "Assinar no calendário",
-    "subscribeHint": "Cole este link no Google Agenda, Apple Calendário ou Outlook (\"adicionar por URL\"). Cada partida vem com lembrete 30 min antes.",
+    "subscribeHint": "Cole este link no Google Agenda, Apple Calendário ou Outlook (\"adicionar por URL\"). Cada partida vem com lembrete {when} antes.",
+    "reminderLabel": "Lembrete antes da partida",
+    "reminderOptions": {
+      "15": "15 min",
+      "30": "30 min",
+      "60": "1 h",
+      "1440": "1 dia"
+    },
     "empty": "Nenhuma partida nesse período e filtro.",
     "more": "+{count}",
     "bestOf": "MD{n}",
