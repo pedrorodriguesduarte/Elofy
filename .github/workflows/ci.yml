@@ -9,6 +9,12 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# O gitleaks-action lista os commits do PR pela API do GitHub; sem pull-requests: read
+# o GITHUB_TOKEN recebe 403 ("Resource not accessible by integration"). Ver issue #14.
+permissions:
+  contents: read
+  pull-requests: read
+
 jobs:
   quality:
     runs-on: ubuntu-latest
