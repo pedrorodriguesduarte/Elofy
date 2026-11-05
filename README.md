@@ -243,7 +243,7 @@ Erros sempre no formato `{ "error": "...", "message": "...", "details"?: [...] }
 | `pnpm dev`                                   | Frontend, API e worker em modo watch                                       |
 | `pnpm build`                                 | Build dos três apps                                                        |
 | `pnpm lint` · `pnpm typecheck` · `pnpm test` | Verificações de qualidade                                                  |
-| `pnpm test:int`                              | Integração com Postgres real (banco `elofy_test`)                          |
+| `pnpm test:int`                              | Integração com Postgres real (banco `elofy_test`; ver `docs/runbook.md`)   |
 | `pnpm sync:static`                           | Data Dragon: campeões, habilidades, skins, itens, runas, feitiços, patches |
 | `pnpm sync:esports`                          | Calendário de campeonatos (Leaguepedia)                                    |
 | `pnpm db:generate` · `pnpm db:migrate`       | Migrations Drizzle                                                         |
