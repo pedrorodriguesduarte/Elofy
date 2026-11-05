@@ -62,6 +62,21 @@ Monorepo pnpm + Turborepo.
 6. Se algo no código contradisser estes docs, avise em vez de escolher em silêncio.
 7. Ao terminar, diga o que mudou, o que foi testado e o que ficou de fora. Na issue, comente a mesma coisa e troque o rótulo (`a fazer`, `fazendo`, `revisão`, `entregue`). Não feche só com "entregue". Ver `docs/kanban.md`.
 
+## Agentes e perguntas
+
+Os agentes ficam em `.claude/agents/`. Para uma pergunta que ninguém sabe responder sozinho ("já existe?", "dá para usar essa fonte?", "vale a pena?"), use o comando `/elofy-responder`: ele escolhe os especialistas, roda em paralelo, **verifica** as conclusões e devolve a resposta com o nível de evidência.
+
+| Agente                                           | Para quê                                                      |
+| ------------------------------------------------ | ------------------------------------------------------------- |
+| `elofy-pesquisador-mercado`                      | Concorrentes e "isso já existe?" (só leitura, na web)         |
+| `elofy-pesquisador-dados`                        | Fontes de dados, limites, licença e termos                    |
+| `elofy-produto`                                  | Hipóteses, perguntas para jogadores reais, rascunhos de issue |
+| `elofy-verificador`                              | Tenta refutar as afirmações de outros agentes                 |
+| `elofy-frontend`, `elofy-backend`, `elofy-dados` | Trabalho de código em cada área                               |
+| `elofy-revisor`                                  | Revisa uma mudança pronta (só leitura)                        |
+
+Regras: agente nenhum cria issue, comenta, abre PR ou usa a `RIOT_API_KEY` por conta própria. Afirmação sem fonte vira "não verificado". Site que bloqueia a leitura automatizada (403) precisa de um humano no navegador.
+
 ## Backlog atual
 
 Fase 2 em andamento (API, tier list, campeão). Issues abertas vindas de uma simulação de personas (são hipóteses, validar com jogadores reais):
