@@ -44,6 +44,10 @@ export const statusResponseSchema = z.object({
   matches: z.number().int(),
   lastMatchAt: z.string().datetime().nullable(),
   lastAggregationAt: z.string().datetime().nullable(),
+  /** Última agregação de cada patch (a mais recente entre elos e filas), do mais novo ao mais velho. */
+  aggregationsByPatch: z
+    .array(z.object({ patch: z.string(), updatedAt: z.string().datetime() }))
+    .default([]),
   esportsMatches: z.number().int(),
   esportsSyncedAt: z.string().datetime().nullable(),
 });

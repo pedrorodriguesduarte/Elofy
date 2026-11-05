@@ -1,6 +1,7 @@
 import { champions, dataFreshness, esportsMatches, matches, patches } from '@elofy/db';
 import {
   type AppLocale,
+  comparePatchDesc,
   metaFiltersResponseSchema,
   overviewQuerySchema,
   overviewResponseSchema,
@@ -104,9 +105,14 @@ export const metaRoutes =
         ]);
         const byKey = new Map(fresh.map((f) => [f.key, f]));
         const ddragon = byKey.get('ddragon:version')?.label ?? null;
-        const aggregations = fresh
-          .filter((f) => f.key.startsWith('stats:'))
-          .map((f) => f.updatedAt.getTime());
+        // Chave gravada pelo worker: stats:{plataforma}:{fila}:{elo}:{patch}.
+        const stats = fresh.filter((f) => f.key.startsWith('stats:'));
+        const aggregations = stats.map((f) => f.updatedAt.getTime());
+        const byPatch = new Map<string, number>();
+        for (const f of stats) {
+          const patch = f.key.split(':').at(-1) ?? '';
+          byPatch.set(patch, Math.max(byPatch.get(patch) ?? 0, f.updatedAt.getTime()));
+        }
         const champCount = ddragon
           ? (await db
               .select({ n: count() })
@@ -124,6 +130,9 @@ export const metaRoutes =
           lastAggregationAt: aggregations.length
             ? new Date(Math.max(...aggregations)).toISOString()
             : null,
+          aggregationsByPatch: [...byPatch]
+            .sort(([a], [b]) => comparePatchDesc(a, b))
+            .map(([patch, at]) => ({ patch, updatedAt: new Date(at).toISOString() })),
           esportsMatches: esportsAgg[0]?.n ?? 0,
           esportsSyncedAt: iso(byKey.get('esports:sync')?.updatedAt),
         };

@@ -30,6 +30,10 @@ export default async function MethodPage({ params }: Props) {
         <p className="text-sm leading-relaxed text-ink">{t('wilson')}</p>
       </section>
       <section className="grid max-w-3xl gap-2">
+        <h2 className="text-lg font-semibold text-ink">{t('tierTitle')}</h2>
+        <p className="text-sm leading-relaxed text-ink">{t('tier')}</p>
+      </section>
+      <section className="grid max-w-3xl gap-2">
         <h2 className="text-lg font-semibold text-ink">{t('freshTitle')}</h2>
         <p className="text-sm leading-relaxed text-ink">{t('fresh')}</p>
         {status.ok ? (
@@ -41,6 +45,18 @@ export default async function MethodPage({ params }: Props) {
                 : t('noAggregation')}
             </li>
             <li>{t('matches', { n: integer(status.data.matches, locale) })}</li>
+            {status.data.aggregationsByPatch.length > 0 && (
+              <li>
+                {t('byPatch')}
+                <ul className="mt-1 grid gap-0.5 pl-4">
+                  {status.data.aggregationsByPatch.map((a) => (
+                    <li key={a.patch}>
+                      {t('patchUpdated', { patch: a.patch, when: dateTime(a.updatedAt, locale) })}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            )}
           </ul>
         ) : (
           <p className="text-sm text-ink">{t('noAggregation')}</p>

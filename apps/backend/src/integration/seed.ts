@@ -33,7 +33,25 @@ function stat(wins: number, games: number) {
 /** Dados mínimos e previsíveis para testar a API ponta a ponta. */
 export async function seedApiFixtures(db: Database) {
   const version = '16.21.1';
-  await db.insert(dataFreshness).values({ key: 'ddragon:version', label: version });
+  await db.insert(dataFreshness).values([
+    { key: 'ddragon:version', label: version },
+    // Mesma forma que o worker grava ao agregar (stats.repo.ts).
+    {
+      key: 'stats:BR1:420:GOLD:16.21',
+      label: '20 partidas',
+      updatedAt: new Date('2026-11-05T12:00:00Z'),
+    },
+    {
+      key: 'stats:BR1:420:SILVER:16.21',
+      label: '5 partidas',
+      updatedAt: new Date('2026-11-05T12:30:00Z'),
+    },
+    {
+      key: 'stats:BR1:420:GOLD:16.20',
+      label: '8 partidas',
+      updatedAt: new Date('2026-10-22T08:00:00Z'),
+    },
+  ]);
   await db.insert(champions).values([
     {
       version,

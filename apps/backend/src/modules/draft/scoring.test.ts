@@ -107,6 +107,36 @@ describe('scoreItem', () => {
     expect(scoreItem(item, one).reasons).not.toContain('vsCrowdControl');
   });
 
+  it('o draft muda a ordem: feridas graves passam à frente contra time que cura', () => {
+    const neutral = { ...magicEnemy, magic: 0.5, physical: 0.5 };
+    const healing = { ...neutral, healers: 2 };
+    const items = [
+      { itemId: 1, tags: ['Damage'], stats: stat(0.5), pickRate: 0.2 },
+      { itemId: 2, tags: ['Damage'], grievous: true, stats: stat(0.48), pickRate: 0.2 },
+    ];
+    const order = (enemy: typeof neutral) =>
+      items
+        .map((c) => ({ id: c.itemId, ...scoreItem(c, enemy) }))
+        .sort((a, b) => b.score - a.score)
+        .map((x) => x.id);
+    expect(order(neutral)).toEqual([1, 2]);
+    expect(order(healing)).toEqual([2, 1]);
+  });
+
+  it('o draft muda a ordem: tenacidade passa à frente com 3 controles', () => {
+    const neutral = { ...magicEnemy, magic: 0.5, physical: 0.5 };
+    const items = [
+      { itemId: 1, tags: ['Damage'], stats: stat(0.5), pickRate: 0.2 },
+      { itemId: 2, tags: ['Damage'], tenacity: true, stats: stat(0.48), pickRate: 0.2 },
+    ];
+    const first = (enemy: typeof neutral) =>
+      items
+        .map((c) => ({ id: c.itemId, ...scoreItem(c, enemy) }))
+        .sort((a, b) => b.score - a.score)[0]!.id;
+    expect(first({ ...neutral, crowdControl: 2 })).toBe(1);
+    expect(first({ ...neutral, crowdControl: 3 })).toBe(2);
+  });
+
   it('sem draft conhecido, só desempenho', () => {
     const r = scoreItem(
       { itemId: 4, tags: ['SpellBlock'], stats: stat(0.52), pickRate: 0.2 },

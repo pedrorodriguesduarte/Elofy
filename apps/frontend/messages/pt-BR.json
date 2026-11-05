@@ -200,18 +200,20 @@
     "patch": "Patch em uso: {patch}",
     "updated": "Última agregação: {when}",
     "noAggregation": "Ainda não há agregação neste banco.",
-    "matches": "{n} partidas ingeridas."
+    "matches": "{n} partidas ingeridas.",
+    "tierTitle": "Tier list",
+    "tier": "Recebe nota o campeão com pelo menos 20 partidas e 0,5% de escolha na rota; abaixo disso a nota é \"?\". A nota (S, A, B, C, D) sai do limite inferior do intervalo de Wilson: S são os 10% melhores, A os 20% seguintes, B os 40% seguintes, C os 20% seguintes e D o resto (packages/shared/src/tier/grade.ts).",
+    "byPatch": "Última agregação por patch:",
+    "patchUpdated": "Patch {patch}: {when}"
   },
   "whyPage": {
     "title": "Por que o Elofy",
-    "subtitle": "O que o site faz hoje e dá para conferir na própria tela. Não é uma comparação com outros sites: essa leitura ainda não foi fechada.",
+    "subtitle": "Só o que dá para abrir e conferir no site hoje. Não é uma comparação com outros sites.",
     "riot": "O Elofy não é endossado pela Riot Games e não reflete as opiniões da Riot Games.",
-    "sample": "Cada taxa mostra o tamanho da amostra, o selo de confiança e a hora da última atualização.",
-    "why": "A explicação “Por quê?” sai da taxa de escolha, da diferença para a média do campeão e do selo. Não é um texto fixo.",
-    "draft": "A build do draft reordena itens pelo perfil do time inimigo: notas de ataque e magia do Data Dragon, e cura ou controle duro lidos do texto da habilidade.",
-    "gap": "Na página do invocador há o gap para o próximo elo e um plano semanal gerado a partir desse gap.",
-    "br": "A coleta padrão é do servidor BR.",
-    "unverified": "Não afirmamos que OP.GG, U.GG ou Mobalytics deixam de fazer alguma dessas coisas. Páginas desses sites bloquearam leitura automática; a conferência manual está em aberto."
+    "draft": "No Draft, a build muda com o time inimigo e cada item diz o motivo. Exemplo: contra Aatrox, Briar, Vladimir, Sivir e Soraka, a Jinx recebe Lembrete Mortal em 1º, com o motivo “Feridas graves contra cura”.",
+    "method": "A página “Como calculamos” mostra as fontes, a regra do selo de confiança, a regra da tier list e a última agregação de cada patch, lida do banco.",
+    "calendar": "O calendário gera um link de assinatura com lembrete (15 min a 1 dia antes), filtrado por liga e time.",
+    "pending": "Taxas por elo, o “Por quê?” das recomendações e o gap para o próximo elo dependem de partidas coletadas com a chave da Riot. Entram aqui depois de conferidos com dados reais."
   },
   "summoner": {
     "title": "Invocador",

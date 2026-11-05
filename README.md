@@ -39,7 +39,7 @@
 | **Campeões** (`/champions`)                    | Grade com busca que ignora acentos e apóstrofos ("kaisa" encontra "Kai'Sa").                                                                                                                                   |
 | **Campeão** (`/champions/Ahri`)                | Runa principal, páginas de runas, feitiços, itens iniciais, build principal, itens, ordem de habilidades, melhores e piores matchups e um gráfico comparando os elos. Cada recomendação tem um **"Por quê?"**. |
 | **Ficha de matchup** (`/champions/Ahri/sheet`) | Resumo para consultar na seleção de campeões. Exporta em **PDF** (imprimir) ou **PNG**.                                                                                                                        |
-| **Draft** (`/draft`)                           | **Build adaptativa**: você informa os 10 campeões e os itens são reordenados conforme o dano físico/mágico, os tanques e os assassinos do time inimigo.                                                        |
+| **Draft** (`/draft`)                           | **Build adaptativa**: você informa os 10 campeões e os itens são reordenados conforme o dano físico/mágico, os tanques, os assassinos, a cura e o controle do time inimigo.                                    |
 | **Invocador** (`/summoner`)                    | Perfil, ranques, histórico, médias, **gap para o próximo elo** e **plano semanal** com metas checadas nas próximas partidas.                                                                                   |
 | **Calendário** (`/calendar`)                   | CBLOL, LCK, LPL, LEC, LCS, MSI e Worlds em lista, semana ou mês, no seu fuso. Filtros por liga e time, **.ics** e link de assinatura com lembrete.                                                             |
 
@@ -199,18 +199,18 @@ Mais detalhes em [docs/architecture.md](docs/architecture.md).
 
 ## Como os dados são calculados
 
-| Conceito                   | Regra                                                                                                                                                                                        |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Grão**                   | patch + região + fila + elo + função + campeão                                                                                                                                               |
-| **Elo da partida**         | Elo do jogador que trouxe a partida (a Riot não informa o elo por partida).                                                                                                                  |
-| **Remake**                 | Rendição antecipada ou menos de 5 minutos. Fica fora das estatísticas.                                                                                                                       |
-| **Intervalo de confiança** | Wilson, 95%, sobre a taxa de vitória.                                                                                                                                                        |
-| **Selo**                   | **baixa**: n < 30 ou intervalo > 15 p.p. · **média**: n ≥ 30 e intervalo ≤ 15 p.p. · **alta**: n ≥ 200 e intervalo ≤ 6 p.p.                                                                  |
-| **Nota S–D**               | Ordenação pelo limite inferior de Wilson dentro da função. S = top 10%, A = 20%, B = 40%, C = 20%, D = restante. Menos de 20 jogos ou menos de 0,5% de escolha = "?".                        |
-| **Por quê?**               | Compara a opção com a média do campeão: popular, nicho, acima ou abaixo (±2 p.p.) e amostra pequena.                                                                                         |
-| **Build adaptativa**       | Base = limite inferior de Wilson + popularidade. Bônus: resistência mágica contra time mágico (≥ 60%), armadura contra time físico, penetração contra 2+ tanques, vida contra 2+ assassinos. |
-| **Gap para o próximo elo** | Suas médias (CS/min, visão/min, mortes, participação em abates, dano/min) comparadas às do seu elo e do elo acima, na mesma função, nos últimos 30 dias.                                     |
-| **Plano semanal**          | Até 3 metas nas maiores distâncias. A meta fica na metade do caminho até o elo acima. O plano é salvo **só no seu navegador**.                                                               |
+| Conceito                   | Regra                                                                                                                                                                                                                                                                             |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Grão**                   | patch + região + fila + elo + função + campeão                                                                                                                                                                                                                                    |
+| **Elo da partida**         | Elo do jogador que trouxe a partida (a Riot não informa o elo por partida).                                                                                                                                                                                                       |
+| **Remake**                 | Rendição antecipada ou menos de 5 minutos. Fica fora das estatísticas.                                                                                                                                                                                                            |
+| **Intervalo de confiança** | Wilson, 95%, sobre a taxa de vitória.                                                                                                                                                                                                                                             |
+| **Selo**                   | **baixa**: n < 30 ou intervalo > 15 p.p. · **média**: n ≥ 30 e intervalo ≤ 15 p.p. · **alta**: n ≥ 200 e intervalo ≤ 6 p.p.                                                                                                                                                       |
+| **Nota S–D**               | Ordenação pelo limite inferior de Wilson dentro da função. S = top 10%, A = 20%, B = 40%, C = 20%, D = restante. Menos de 20 jogos ou menos de 0,5% de escolha = "?".                                                                                                             |
+| **Por quê?**               | Compara a opção com a média do campeão: popular, nicho, acima ou abaixo (±2 p.p.) e amostra pequena.                                                                                                                                                                              |
+| **Build adaptativa**       | Base = limite inferior de Wilson + popularidade. Bônus: resistência mágica contra time mágico (≥ 60%), armadura contra time físico, penetração contra 2+ tanques, vida contra 2+ assassinos, feridas graves contra 2+ campeões que curam, tenacidade contra 3+ com controle duro. |
+| **Gap para o próximo elo** | Suas médias (CS/min, visão/min, mortes, participação em abates, dano/min) comparadas às do seu elo e do elo acima, na mesma função, nos últimos 30 dias.                                                                                                                          |
+| **Plano semanal**          | Até 3 metas nas maiores distâncias. A meta fica na metade do caminho até o elo acima. O plano é salvo **só no seu navegador**.                                                                                                                                                    |
 
 O Elofy **não mostra MMR oculto**: a Riot não expõe esse valor.
 
@@ -320,7 +320,7 @@ Próximos passos em [docs/plan.md](docs/plan.md).
 
 - **Itens a conferir com dados reais** estão marcados no código como `TODO(riot-doc)` e `TODO(leaguepedia-schema)`. Exemplos: os valores de `teamPosition` e os campos da tabela `MatchSchedule`.
 - **Elo por partida** é o do jogador que trouxe a partida.
-- **Build adaptativa:** dano pelas notas de ataque/magia do Data Dragon. Cura e controle duro vêm do texto da habilidade; desaceleração não conta. A posição do item na ordem de compra ainda não entra (ADR 0007).
+- **Build adaptativa:** dano pelas notas de ataque/magia do Data Dragon. Cura e controle duro vêm do texto das habilidades em inglês (o mesmo para qualquer idioma da página); desaceleração não conta. Feridas graves pelo texto completo do item ("Wounds") e tenacidade pela tag `Tenacity`. É leitura de texto: um campeão pode ficar de fora se a Riot usar outra palavra. A posição do item na ordem de compra ainda não entra (ADR 0007).
 - **Lembretes** do calendário saem pelo arquivo .ics. E-mail e push exigem conta de usuário.
 - **Worker** deve rodar em uma única réplica até o rate limit ficar no Redis.
 

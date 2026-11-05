@@ -200,18 +200,20 @@
     "patch": "Parche en uso: {patch}",
     "updated": "Última agregación: {when}",
     "noAggregation": "Esta base todavía no tiene agregación.",
-    "matches": "{n} partidas ingeridas."
+    "matches": "{n} partidas ingeridas.",
+    "tierTitle": "Tier list",
+    "tier": "Recibe nota el campeón con al menos 20 partidas y un 0,5% de selección en la línea; por debajo, la nota es \"?\". La nota (S, A, B, C, D) sale del límite inferior del intervalo de Wilson: S es el 10% mejor, A el 20% siguiente, B el 40% siguiente, C el 20% siguiente y D el resto (packages/shared/src/tier/grade.ts).",
+    "byPatch": "Última agregación por parche:",
+    "patchUpdated": "Parche {patch}: {when}"
   },
   "whyPage": {
     "title": "Por qué Elofy",
-    "subtitle": "Lo que el sitio hace hoy y se puede comprobar en la propia pantalla. No es una comparación con otros sitios: esa lectura sigue abierta.",
+    "subtitle": "Solo lo que se puede abrir y comprobar hoy en el sitio. No es una comparación con otros sitios.",
     "riot": "Elofy no está respaldado por Riot Games y no refleja las opiniones de Riot Games.",
-    "sample": "Cada tasa muestra el tamaño de la muestra, el sello de confianza y la hora de la última actualización.",
-    "why": "La explicación “Por qué?” sale de la tasa de elección, de la diferencia con el promedio del campeón y del sello. No es un texto fijo.",
-    "draft": "La build del draft reordena objetos según el perfil enemigo: notas de ataque y magia de Data Dragon, y curación o control duro leídos del texto de la habilidad.",
-    "gap": "En la página del invocador está la distancia al siguiente elo y un plan semanal generado a partir de esa distancia.",
-    "br": "La recolección predeterminada es el servidor BR.",
-    "unverified": "No afirmamos que OP.GG, U.GG o Mobalytics dejen de hacer alguna de estas cosas. Esas páginas bloquearon la lectura automática; la revisión manual sigue abierta."
+    "draft": "En el Draft, la build cambia con el equipo enemigo y cada objeto dice el motivo. Ejemplo: contra Aatrox, Briar, Vladimir, Sivir y Soraka, Jinx recibe Recordatorio letal primero, con el motivo “Heridas graves contra curación”.",
+    "method": "La página “Cómo calculamos” muestra las fuentes, la regla del sello de confianza, la regla de la tier list y la última agregación de cada parche, leída de la base.",
+    "calendar": "El calendario genera un enlace de suscripción con recordatorio (de 15 min a 1 día antes), filtrado por liga y equipo.",
+    "pending": "Las tasas por elo, el “Por qué?” de las recomendaciones y la distancia al siguiente elo dependen de partidas recogidas con la clave de Riot. Entrarán aquí cuando se comprueben con datos reales."
   },
   "summoner": {
     "title": "Invocador",

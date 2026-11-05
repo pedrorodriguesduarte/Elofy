@@ -1,24 +1,68 @@
 import { describe, expect, it } from 'vitest';
 import { itemAnswers, utilityFromText } from './utility';
 
+// Frases copiadas do Data Dragon (en_US) do patch sincronizado em 2026-11-05.
 describe('utilityFromText', () => {
-  it('marca cura e controle duro, e ignora desaceleração', () => {
-    expect(utilityFromText('Soraka cura o aliado.', 'pt-BR')).toEqual({ heal: true, cc: false });
-    expect(utilityFromText('Leona atordoa o alvo.', 'pt-BR')).toEqual({ heal: false, cc: true });
-    expect(utilityFromText('Ashe desacelera o alvo.', 'pt-BR')).toEqual({
+  it('reconhece cura nas formas que o Data Dragon usa', () => {
+    expect(utilityFromText('Passively, Aatrox heals when damaging enemy champions.').heal).toBe(
+      true,
+    );
+    expect(
+      utilityFromText('Morgana drains spirit from her enemies, healing as she deals damage.').heal,
+    ).toBe(true);
+    expect(
+      utilityFromText('When fully charged he heals himself all nearby allied champions.'),
+    ).toMatchObject({ heal: true });
+  });
+
+  it('não conta cura de outra pessoa nem redução de cura', () => {
+    expect(
+      utilityFromText(
+        'When Lucian is healed or shielded by an ally, his next 2 basic attacks deal bonus damage.',
+      ).heal,
+    ).toBe(false);
+    expect(
+      utilityFromText('Desecrated ground slows enemies and reduces their self healing.').heal,
+    ).toBe(false);
+  });
+
+  it('reconhece controle duro e deslocamento, e ignora desaceleração', () => {
+    expect(utilityFromText('dealing bonus magic damage and stunning the target.').cc).toBe(true);
+    expect(utilityFromText('Flame Chompers will bite enemy champions, rooting them.').cc).toBe(
+      true,
+    );
+    expect(utilityFromText('damaging enemies and knocking them into the air.').cc).toBe(true);
+    expect(utilityFromText('causing nearby enemies to flee in terror.').cc).toBe(true);
+    expect(utilityFromText("Ashe's attacks slow their target.").cc).toBe(false);
+  });
+
+  it('campeão sem cura nem controle no texto fica falso', () => {
+    expect(utilityFromText('Zed throws his shuriken, dealing physical damage.')).toEqual({
       heal: false,
       cc: false,
     });
-    expect(utilityFromText('Heals an ally and stuns.', 'en')).toEqual({ heal: true, cc: true });
-    expect(utilityFromText('A palavra escura não conta.', 'pt-BR').heal).toBe(false);
   });
 });
 
 describe('itemAnswers', () => {
-  it('reconhece feridas graves e tenacidade nos três idiomas', () => {
-    expect(itemAnswers('Inflige Grievous Wounds.')).toEqual({ grievous: true, tenacity: false });
-    expect(itemAnswers('Aplica feridas graves.')).toMatchObject({ grievous: true });
-    expect(itemAnswers('Concede tenacidade.')).toEqual({ grievous: false, tenacity: true });
-    expect(itemAnswers(null)).toEqual({ grievous: false, tenacity: false });
+  it('feridas graves pelo texto completo e tenacidade pela tag', () => {
+    expect(
+      itemAnswers({
+        tags: ['SpellDamage', 'Health'],
+        details:
+          'Grievous Wounds Dealing magic damage to champions applies 40% Wounds for 3 seconds.',
+      }),
+    ).toEqual({ grievous: true, tenacity: false });
+    expect(
+      itemAnswers({
+        tags: ['Armor'],
+        details: 'Thorns When struck by an Attack, apply 40% Wounds for 3 seconds.',
+      }).grievous,
+    ).toBe(true);
+    expect(itemAnswers({ tags: ['Boots', 'SpellBlock', 'Tenacity'], details: '' })).toEqual({
+      grievous: false,
+      tenacity: true,
+    });
+    expect(itemAnswers({ tags: [], details: '' })).toEqual({ grievous: false, tenacity: false });
   });
 });

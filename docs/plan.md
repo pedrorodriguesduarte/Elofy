@@ -2,14 +2,14 @@
 
 Regra: **uma fase por vez**. Uma fase só está pronta com `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm test:int` verdes.
 
-| Fase  | Escopo                                                                 | Status                                  |
-| ----- | ---------------------------------------------------------------------- | --------------------------------------- |
-| **0** | Monorepo, infra local, CI, design system com a logo, docs de segurança | ✅ Pronta                               |
-| **1** | Cliente Riot + worker + banco + agregação para BR (Ouro IV, Solo/Duo)  | ✅ Pronta (falta rodar com chave real)  |
-| **2** | API + páginas de tier list e campeão                                   | ✅ Pronta (falta Playwright)            |
-| **3** | Busca de invocador (Riot ID) e histórico                               | ✅ Pronta                               |
-| **4** | Calendário de campeonatos (adapter Leaguepedia)                        | ✅ Pronta (confirmar o schema; ver #12) |
-| **5** | Diferenciais, um por vez                                               | ✅ Pronta                               |
+| Fase  | Escopo                                                                               | Status                                  |
+| ----- | ------------------------------------------------------------------------------------ | --------------------------------------- |
+| **0** | Monorepo, infra local, CI, design system com a logo, docs de segurança               | ✅ Pronta                               |
+| **1** | Cliente Riot + worker + banco + agregação para BR (Solo/Duo, elos em `INGEST_TIERS`) | ✅ Pronta (falta rodar com chave real)  |
+| **2** | API + páginas de tier list e campeão                                                 | ✅ Pronta (falta Playwright)            |
+| **3** | Busca de invocador (Riot ID) e histórico                                             | ✅ Pronta                               |
+| **4** | Calendário de campeonatos (adapter Leaguepedia)                                      | ✅ Pronta (confirmar o schema; ver #12) |
+| **5** | Diferenciais, um por vez                                                             | ✅ Pronta                               |
 
 ## Fase 0 — Fundação ✅
 
@@ -23,10 +23,10 @@ Regra: **uma fase por vez**. Uma fase só está pronta com `pnpm lint`, `pnpm ty
 Entregue:
 
 - `@elofy/riot-client`: allowlist de hosts, limitador por host (aplicação) e por método, `Retry-After` em 429, backoff exponencial em 5xx/rede, timeout, schemas Zod tolerantes.
-- `@elofy/db`: schema completo ([data-model.md](data-model.md)) e migration `0000_init`.
-- `apps/worker`: fila BullMQ com 5 jobs (ver [architecture.md](architecture.md#pipeline-de-ingestão)).
+- `@elofy/db`: schema completo ([data-model.md](data-model.md)) e migrations `0000_init` a `0005_champion_positions` (`packages/db/drizzle/`).
+- `apps/worker`: fila BullMQ com 6 jobs: `sync-ddragon`, `seed-players`, `player-matches`, `ingest-match`, `sync-esports`, `aggregate` (`apps/worker/src/jobs/handlers.ts`; ver [architecture.md](architecture.md#pipeline-de-ingestão)).
 - Agregação por patch + plataforma + fila + elo + função + campeão, com Wilson e selo.
-- Testes: 30 unitários no worker, 16 no cliente Riot, 4 de integração com Postgres real.
+- Testes: unitários no worker e no cliente Riot, e integração com Postgres real (`pnpm test:int`: worker e backend). A contagem atual sai do próprio `pnpm test`; não fica fixa aqui.
 
 Pendente para fechar a validação com dados reais:
 
@@ -34,7 +34,7 @@ Pendente para fechar a validação com dados reais:
 
 ## Fase 2 — API + tier list + campeão
 
-- Rotas Fastify com Zod + OpenAPI: `GET /v1/tier-list`, `GET /v1/champions/:id`, `GET /v1/meta/filters`.
+- Rotas Fastify com Zod + OpenAPI: `GET /v1/tier-list`, `GET /v1/champions/:slug`, `GET /v1/meta/filters`.
 - `/ready` da API checando Postgres e Redis; cache Redis por resposta.
 - Next.js: tier list (tabela densa com coluna fixa) e página de campeão (SSR/ISR), filtros por região, elo, função e patch.
 - Selo de confiança, tamanho da amostra e "atualizado em" visíveis em todo número.
@@ -43,7 +43,7 @@ Pendente para fechar a validação com dados reais:
 ## Fase 3 — Invocador
 
 - `account-v1` → `summoner-v4` → `league-v4 by-puuid` → `match-v5`, sob demanda, com cache e limite por IP.
-- Histórico paginado. Sem "MMR oculto".
+- Histórico das últimas partidas (`count` de 1 a 20, padrão 10). **Ainda sem paginação** (não há `start`). Sem "MMR oculto".
 
 ## Fase 4 — Calendário
 

@@ -200,18 +200,20 @@
     "patch": "Patch in use: {patch}",
     "updated": "Last aggregation: {when}",
     "noAggregation": "This database has no aggregation yet.",
-    "matches": "{n} matches ingested."
+    "matches": "{n} matches ingested.",
+    "tierTitle": "Tier list",
+    "tier": "A champion gets a grade with at least 20 games and a 0.5% pick rate in the role; below that the grade is \"?\". The grade (S, A, B, C, D) comes from the lower bound of the Wilson interval: S is the top 10%, A the next 20%, B the next 40%, C the next 20% and D the rest (packages/shared/src/tier/grade.ts).",
+    "byPatch": "Last aggregation per patch:",
+    "patchUpdated": "Patch {patch}: {when}"
   },
   "whyPage": {
     "title": "Why Elofy",
-    "subtitle": "What the site does today and you can check on the page itself. This is not a comparison with other sites: that check is still open.",
+    "subtitle": "Only what you can open and check on the site today. This is not a comparison with other sites.",
     "riot": "Elofy is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games.",
-    "sample": "Each rate shows the sample size, the confidence seal and the time of the last update.",
-    "why": "The “Why?” text comes from pick rate, the gap to the champion's average and the seal. It is not a fixed sentence.",
-    "draft": "The draft build reorders items from the enemy profile: Data Dragon attack and magic ratings, plus healing or hard crowd control read from the ability text.",
-    "gap": "The summoner page has the gap to the next rank and a weekly plan built from that gap.",
-    "br": "The default collection is the BR server.",
-    "unverified": "We do not claim that OP.GG, U.GG or Mobalytics lack any of this. Those sites blocked automated reading; the manual check is still open."
+    "draft": "In Draft, the build changes with the enemy team and each item states why. Example: against Aatrox, Briar, Vladimir, Sivir and Soraka, Jinx gets Mortal Reminder first, with the reason “Grievous wounds vs healing”.",
+    "method": "The “How we calculate” page shows the sources, the confidence seal rule, the tier list rule and the last aggregation of each patch, read from the database.",
+    "calendar": "The calendar builds a subscription link with a reminder (15 min to 1 day before), filtered by league and team.",
+    "pending": "Rates per rank, the “Why?” behind recommendations and the gap to the next rank depend on matches collected with a Riot key. They will be listed here once checked against real data."
   },
   "summoner": {
     "title": "Summoner",

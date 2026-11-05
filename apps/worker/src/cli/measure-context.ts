@@ -54,6 +54,8 @@ async function main() {
     console.log(
       JSON.stringify(
         {
+          // Com 0 partidas não há distribuição: a resposta é "não medido", nunca um número estimado.
+          result: (totals?.matches ?? 0) === 0 ? 'não medido: banco vazio' : 'medido',
           grain: 'campeão × rota × patch',
           finerGrain:
             'composição × confronto × posição do item não calculado: faixas ainda são hipótese (ADR 0007)',

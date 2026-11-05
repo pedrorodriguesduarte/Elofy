@@ -66,7 +66,8 @@ export function TierTable({
             {header('winRate', t('stats.winRate'))}
             {!broadcast && header('pickRate', t('stats.pickRate'))}
             {!broadcast && header('banRate', t('stats.banRate'))}
-            {!broadcast && header('games', t('stats.games'))}
+            {/* A amostra fica visível também na transmissão: todo número mostra o seu n. */}
+            {header('games', t('stats.games'))}
             <th scope="col" className="px-3 py-2 text-right font-medium">
               {t('stats.confidence')}
             </th>
@@ -102,11 +103,9 @@ export function TierTable({
               {!broadcast && (
                 <td className="tabular px-3 py-1.5 text-right">{percent(row.banRate, locale)}</td>
               )}
-              {!broadcast && (
-                <td className="tabular px-3 py-1.5 text-right text-ink">
-                  {integer(row.stats.games, locale)}
-                </td>
-              )}
+              <td className="tabular px-3 py-1.5 text-right text-ink">
+                {integer(row.stats.games, locale)}
+              </td>
               <td className="px-3 py-1.5 text-right">
                 <ConfidenceBadge seal={row.stats.seal} games={row.stats.games} />
               </td>
