@@ -39,6 +39,8 @@ export const DRAFT_REASONS = [
   'vsPhysical',
   'vsTanks',
   'vsBurst',
+  'vsHeal',
+  'vsCrowdControl',
   'lowSample',
   'fitsChampion',
 ] as const;
@@ -50,6 +52,10 @@ export const damageProfileSchema = z.object({
   magic: z.number(),
   tanks: z.number().int(),
   assassins: z.number().int(),
+  /** Campeões com cura no texto da habilidade (Data Dragon, locale da consulta). */
+  healers: z.number().int(),
+  /** Campeões com controle duro no texto da habilidade. Desaceleração não conta. */
+  crowdControl: z.number().int(),
   known: z.number().int(),
 });
 export type DamageProfile = z.infer<typeof damageProfileSchema>;

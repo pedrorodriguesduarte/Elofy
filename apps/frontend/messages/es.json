@@ -103,7 +103,9 @@
     "emptyHint": "El worker agrega partidas por parche, elo y rol. Prueba otro elo o parche, o espera la próxima recolección.",
     "method": "Cómo se calcula la nota",
     "methodText": "Ordenamos los campeones de cada rol por el límite inferior del intervalo de Wilson (95%) de su tasa de victoria. S = top 10%, A = siguiente 20%, B = 40%, C = 20%, D = el resto. Con menos de 20 partidas o menos de 0,5% de selección, la nota es “?”.",
-    "sortBy": "Ordenar por {column}"
+    "sortBy": "Ordenar por {column}",
+    "broadcast": "Modo transmisión",
+    "broadcastOff": "Tabla completa"
   },
   "champions": {
     "title": "Campeones",
@@ -154,6 +156,8 @@
     "legal": "Elofy is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.",
     "legalPt": "",
     "privacy": "Privacidad",
+    "method": "Cómo calculamos",
+    "whyElofy": "Por qué Elofy",
     "data": "Datos: API oficial de Riot Games y Data Dragon.",
     "noMmr": "Elofy no muestra MMR oculto: Riot no lo expone."
   },
@@ -180,7 +184,36 @@
     "download": "Descargar imagen (PNG)",
     "generated": "Generado {date} · Elofy",
     "vs": "Contra",
-    "pickOpponent": "Elige el oponente"
+    "pickOpponent": "Elige el oponente",
+    "broadcast": "Modo transmisión",
+    "broadcastOff": "Ficha completa"
+  },
+  "calc": {
+    "title": "Cómo calculamos",
+    "subtitle": "De dónde sale cada número, qué muestra cuenta y cuándo se actualizaron los datos.",
+    "sourcesTitle": "Fuentes",
+    "sources": "Partidas e invocador: API oficial de Riot. Campeones, objetos, runas y textos de habilidad: Data Dragon. Calendario: Leaguepedia (lol.fandom.com), licencia CC BY-SA. El navegador no habla con Riot.",
+    "wilsonTitle": "Intervalo y sello",
+    "wilson": "Tasa de victoria con intervalo de Wilson del 95% (z = 1,96), en packages/shared/src/confidence/wilson.ts. Sello bajo: menos de 30 partidas o intervalo más ancho que 15 puntos. Medio: 30 o más y ancho de hasta 15. Alto: 200 o más y ancho de hasta 6.",
+    "freshTitle": "Cuándo se actualiza",
+    "fresh": "El worker reagrega los dos parches más recientes cada AGGREGATE_EVERY_MINUTES (predeterminado 30 minutos). El calendario se sincroniza cada 6 horas. La hora de abajo es la de esta base, no una promesa si el worker está parado.",
+    "patch": "Parche en uso: {patch}",
+    "updated": "Última agregación: {when}",
+    "noAggregation": "Esta base todavía no tiene agregación.",
+    "matches": "{n} partidas ingeridas.",
+    "tierTitle": "Tier list",
+    "tier": "Recibe nota el campeón con al menos 20 partidas y un 0,5% de selección en la línea; por debajo, la nota es \"?\". La nota (S, A, B, C, D) sale del límite inferior del intervalo de Wilson: S es el 10% mejor, A el 20% siguiente, B el 40% siguiente, C el 20% siguiente y D el resto (packages/shared/src/tier/grade.ts).",
+    "byPatch": "Última agregación por parche:",
+    "patchUpdated": "Parche {patch}: {when}"
+  },
+  "whyPage": {
+    "title": "Por qué Elofy",
+    "subtitle": "Solo lo que se puede abrir y comprobar hoy en el sitio. No es una comparación con otros sitios.",
+    "riot": "Elofy no está respaldado por Riot Games y no refleja las opiniones de Riot Games.",
+    "draft": "En el Draft, la build cambia con el equipo enemigo y cada objeto dice el motivo. Ejemplo: contra Aatrox, Briar, Vladimir, Sivir y Soraka, Jinx recibe Recordatorio letal primero, con el motivo “Heridas graves contra curación”.",
+    "method": "La página “Cómo calculamos” muestra las fuentes, la regla del sello de confianza, la regla de la tier list y la última agregación de cada parche, leída de la base.",
+    "calendar": "El calendario genera un enlace de suscripción con recordatorio (de 15 min a 1 día antes), filtrado por liga y equipo.",
+    "pending": "Las tasas por elo, el “Por qué?” de las recomendaciones y la distancia al siguiente elo dependen de partidas recogidas con la clave de Riot. Entrarán aquí cuando se comprueben con datos reales."
   },
   "summoner": {
     "title": "Invocador",
@@ -317,10 +350,12 @@
     "magic": "Mágico",
     "tanks": "Tanques: {n}",
     "assassins": "Asesinos: {n}",
+    "healers": "Curación: {n}",
+    "crowdControl": "Control: {n}",
     "items": "Objetos recomendados",
     "empty": "Sin datos de objetos para este campeón/rol con el filtro actual.",
     "notFound": "No se encontró algún campeón. Revisa los nombres.",
-    "limits": "Daño estimado con las notas de ataque/magia de Data Dragon. Curación y control de masas aún no entran en el cálculo (no hay dato oficial por campeón).",
+    "limits": "Daño: notas de ataque y magia de Data Dragon. Curación y control duro: el texto de la habilidad en este idioma (la ralentización no cuenta). Heridas graves desde 2 campeones que curan; tenacidad desde 3 con control.",
     "reasons": {
       "popular": "Muy construido",
       "strong": "Gana por encima del 50% con confianza",
@@ -328,6 +363,8 @@
       "vsPhysical": "Armadura contra equipo físico",
       "vsTanks": "Penetración contra tanques",
       "vsBurst": "Vida contra asesinos",
+      "vsHeal": "Heridas graves contra curación",
+      "vsCrowdControl": "Tenacidad contra control",
       "lowSample": "Muestra pequeña",
       "fitsChampion": "Encaja con el campeón"
     },

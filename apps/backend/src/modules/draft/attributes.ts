@@ -1,6 +1,6 @@
 import { type DamageProfile, type DraftReason } from '@elofy/shared';
 import { type ChampionInfo } from '../stats/catalog';
-import { HEAVY_SHARE, TANKS_THRESHOLD } from './scoring';
+import { draftMatchReasons, HEAVY_SHARE } from './scoring';
 
 export type Archetype = 'mage' | 'marksman' | 'assassin' | 'fighter' | 'tank' | 'support';
 
@@ -76,10 +76,20 @@ export function isFinalItem(i: ItemCandidate): boolean {
   );
 }
 
+const ATTR_BONUS: Partial<Record<DraftReason, number>> = {
+  vsMagic: 1.5,
+  vsPhysical: 1.5,
+  vsTanks: 1.5,
+  vsBurst: 1,
+  vsHeal: 1.5,
+  vsCrowdControl: 1.5,
+};
+
 export function scoreByAttributes(
   item: ItemCandidate,
   archetype: Archetype,
   enemy: DamageProfile,
+  answers: { grievous?: boolean; tenacity?: boolean } = {},
 ): { score: number; reasons: DraftReason[] } {
   const wants = WANTS[archetype];
   let fit = item.tags.reduce((s, tag) => s + (wants[tag] ?? 0), 0);
@@ -97,26 +107,9 @@ export function scoreByAttributes(
 
   const reasons: DraftReason[] = fit > 0 ? ['fitsChampion'] : [];
   let score = fit;
-  if (enemy.known > 0) {
-    if (enemy.magic >= HEAVY_SHARE && item.tags.includes('SpellBlock')) {
-      score += 1.5;
-      reasons.push('vsMagic');
-    }
-    if (enemy.physical >= HEAVY_SHARE && item.tags.includes('Armor')) {
-      score += 1.5;
-      reasons.push('vsPhysical');
-    }
-    if (
-      enemy.tanks >= TANKS_THRESHOLD &&
-      (item.tags.includes('ArmorPenetration') || item.tags.includes('MagicPenetration'))
-    ) {
-      score += 1.5;
-      reasons.push('vsTanks');
-    }
-    if (enemy.assassins >= 2 && item.tags.includes('Health')) {
-      score += 1;
-      reasons.push('vsBurst');
-    }
+  for (const reason of draftMatchReasons(enemy, { tags: item.tags, ...answers })) {
+    score += ATTR_BONUS[reason] ?? 0;
+    reasons.push(reason);
   }
   return { score, reasons };
 }

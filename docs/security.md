@@ -53,4 +53,4 @@ Checklist alinhado a OWASP Top 10 e ASVS. Itens marcados com a fase em que entra
 ## Testes de segurança no CI
 
 - [x] Lint + audit + gitleaks + build
-- [ ] Fase 2+: testes de validação de entrada inválida nas rotas. **Parcial:** há teste para `esports`, `draft`, `champions/:slug` e `summoner`; faltam `tier-list`, `meta` e `static`
+- [ ] Fase 2+: testes de validação de entrada inválida nas rotas. **Parcial:** há teste de 400 para `tier-list` e `champions/:slug` (`apps/backend/src/app.test.ts`), `summoner` (`modules/summoner/routes.test.ts`), `esports`, `esports/calendar.ics` e `draft` (`integration/api.int.test.ts`); faltam `meta/overview` e `static`

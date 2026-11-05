@@ -176,6 +176,17 @@ describe.skipIf(!url)('API com Postgres', () => {
     expect(res.body).not.toContain('T1 vs');
   });
 
+  it('/v1/esports/calendar.ics filtra por time e usa o lembrete pedido', async () => {
+    const res = await app.inject('/v1/esports/calendar.ics?team=t1&reminder=60');
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toContain('SUMMARY:[LCK] T1 vs Gen.G');
+    expect(res.body).not.toContain('LOUD');
+    expect(res.body).not.toContain('DRX');
+    expect(res.body.match(/BEGIN:VALARM/g)).toHaveLength(1);
+    expect(res.body).toContain('TRIGGER:-PT60M');
+    expect((await app.inject('/v1/esports/calendar.ics?reminder=5000')).statusCode).toBe(400);
+  });
+
   it('/v1/draft reordena itens contra time físico', async () => {
     const neutral = (await app.inject('/v1/draft?champion=Ahri&role=MIDDLE')).json();
     expect(neutral.items.map((i: { item: { id: number } }) => i.item.id)).toEqual([6655, 3157]);
@@ -268,6 +279,12 @@ describe.skipIf(!url)('API com Postgres', () => {
     });
     expect(body.matches).toBeGreaterThan(0);
     expect(body.esportsMatches).toBe(4);
+    // Página "Como calculamos": última agregação de cada patch, a mais recente entre os elos.
+    expect(body.aggregationsByPatch).toEqual([
+      { patch: '16.21', updatedAt: '2026-11-05T12:30:00.000Z' },
+      { patch: '16.20', updatedAt: '2026-10-22T08:00:00.000Z' },
+    ]);
+    expect(body.lastAggregationAt).toBe('2026-11-05T12:30:00.000Z');
   });
 
   it('/v1/champions/:slug inexistente → 404', async () => {

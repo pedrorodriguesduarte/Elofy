@@ -1,7 +1,13 @@
 import { type DamageProfile, type DraftReason, type Stat } from '@elofy/shared';
 import { type ChampionInfo } from '../stats/catalog';
 
-export type ProfileInput = { info: ChampionInfo | null; tags: string[] };
+export type ProfileInput = {
+  info: ChampionInfo | null;
+  tags: string[];
+  /** Cura no texto da habilidade. Sem texto sincronizado, fica falso (não inventamos). */
+  heal?: boolean;
+  cc?: boolean;
+};
 
 /**
  * Perfil de dano de um time a partir do Data Dragon (info.attack × info.magic).
@@ -16,6 +22,8 @@ export function damageProfile(team: ProfileInput[]): DamageProfile {
     magic,
     tanks: team.filter((c) => c.tags.includes('Tank') || (c.info?.defense ?? 0) >= 7).length,
     assassins: team.filter((c) => c.tags.includes('Assassin')).length,
+    healers: team.filter((c) => c.heal).length,
+    crowdControl: team.filter((c) => c.cc).length,
     known: known.length,
   };
 }
@@ -23,8 +31,38 @@ export function damageProfile(team: ProfileInput[]): DamageProfile {
 /** Limiar para dizer que um time é "majoritariamente" de um tipo de dano. */
 export const HEAVY_SHARE = 0.6;
 export const TANKS_THRESHOLD = 2;
+/** Dois ou mais campeões com cura no texto da habilidade. */
+export const HEALERS_THRESHOLD = 2;
+/** Três ou mais campeões com controle duro. Desaceleração não entra. */
+export const CC_THRESHOLD = 3;
 
-export type Candidate = { itemId: number; tags: string[]; stats: Stat; pickRate: number };
+export type ItemFlags = { tags: string[]; grievous?: boolean; tenacity?: boolean };
+
+/** Razões em que o item responde ao draft. Os pesos ficam em cada pontuador. */
+export function draftMatchReasons(enemy: DamageProfile, item: ItemFlags): DraftReason[] {
+  if (enemy.known <= 0) return [];
+  const has = (...tags: string[]) => tags.some((tag) => item.tags.includes(tag));
+  const reasons: DraftReason[] = [];
+  if (enemy.magic >= HEAVY_SHARE && has('SpellBlock')) reasons.push('vsMagic');
+  if (enemy.physical >= HEAVY_SHARE && has('Armor')) reasons.push('vsPhysical');
+  if (enemy.tanks >= TANKS_THRESHOLD && has('ArmorPenetration', 'MagicPenetration'))
+    reasons.push('vsTanks');
+  if (enemy.assassins >= 2 && has('Health')) reasons.push('vsBurst');
+  if (enemy.healers >= HEALERS_THRESHOLD && item.grievous) reasons.push('vsHeal');
+  if (enemy.crowdControl >= CC_THRESHOLD && item.tenacity) reasons.push('vsCrowdControl');
+  return reasons;
+}
+
+const STAT_BONUS: Partial<Record<DraftReason, number>> = {
+  vsMagic: 0.05,
+  vsPhysical: 0.05,
+  vsTanks: 0.04,
+  vsBurst: 0.02,
+  vsHeal: 0.04,
+  vsCrowdControl: 0.04,
+};
+
+export type Candidate = ItemFlags & { itemId: number; stats: Stat; pickRate: number };
 
 /**
  * Pontuação da build adaptativa (regra documentada em docs/data-model.md):
@@ -41,24 +79,9 @@ export function scoreItem(
   if (c.stats.seal !== 'baixa' && c.stats.winRateLow >= 0.5) reasons.push('strong');
   if (c.stats.seal === 'baixa') reasons.push('lowSample');
 
-  const has = (...tags: string[]) => tags.some((t) => c.tags.includes(t));
-  if (enemy.known > 0) {
-    if (enemy.magic >= HEAVY_SHARE && has('SpellBlock')) {
-      score += 0.05;
-      reasons.push('vsMagic');
-    }
-    if (enemy.physical >= HEAVY_SHARE && has('Armor')) {
-      score += 0.05;
-      reasons.push('vsPhysical');
-    }
-    if (enemy.tanks >= TANKS_THRESHOLD && has('ArmorPenetration', 'MagicPenetration')) {
-      score += 0.04;
-      reasons.push('vsTanks');
-    }
-    if (enemy.assassins >= 2 && has('Health')) {
-      score += 0.02;
-      reasons.push('vsBurst');
-    }
+  for (const reason of draftMatchReasons(enemy, c)) {
+    score += STAT_BONUS[reason] ?? 0;
+    reasons.push(reason);
   }
   return { score, reasons };
 }

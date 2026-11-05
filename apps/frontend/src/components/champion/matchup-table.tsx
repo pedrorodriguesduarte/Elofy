@@ -23,7 +23,7 @@ export function MatchupTable({
         <p className="text-sm text-ink-muted">{t('champion.noBuildData')}</p>
       ) : (
         <table className="w-full text-sm">
-          <thead className="text-xs text-ink-muted uppercase">
+          <thead className="text-xs text-ink uppercase">
             <tr>
               <th scope="col" className="py-1 text-left font-medium">
                 {t('champion.opponent')}
@@ -50,7 +50,7 @@ export function MatchupTable({
                     <WinRate stats={m.stats} compact />
                   </div>
                 </td>
-                <td className="tabular py-1 text-right text-ink-muted">
+                <td className="tabular py-1 text-right text-ink">
                   {integer(m.stats.games, locale)}
                 </td>
                 <td className="py-1 text-right">

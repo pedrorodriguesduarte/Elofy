@@ -9,7 +9,7 @@ import {
   matchupStats,
   staticAssets,
 } from '@elofy/db';
-import { and, desc, eq, max, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, max, sql } from 'drizzle-orm';
 
 export type PartitionKey = { patch: string; platform: string; queueId: number; tier: string };
 
@@ -146,6 +146,28 @@ export async function pingDatabase(db: Database): Promise<boolean> {
     () => true,
     () => false,
   );
+}
+
+export async function getAbilityTexts(
+  db: Database,
+  version: string,
+  locale: string,
+  championIds: number[],
+) {
+  if (championIds.length === 0) return [];
+  return db
+    .select({
+      championId: championDetails.championId,
+      abilities: championDetails.abilities,
+    })
+    .from(championDetails)
+    .where(
+      and(
+        eq(championDetails.version, version),
+        eq(championDetails.locale, locale),
+        inArray(championDetails.championId, championIds),
+      ),
+    );
 }
 
 export async function getChampionDetails(

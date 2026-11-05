@@ -103,7 +103,9 @@
     "emptyHint": "O worker agrega as partidas por patch, elo e função. Tente outro elo ou patch, ou aguarde a próxima coleta.",
     "method": "Como a nota é calculada",
     "methodText": "Ordenamos os campeões de cada função pelo limite inferior do intervalo de Wilson (95%) da taxa de vitória. S = top 10%, A = próximos 20%, B = 40%, C = 20%, D = resto. Campeões com menos de 20 partidas ou menos de 0,5% de escolha ficam com “?”.",
-    "sortBy": "Ordenar por {column}"
+    "sortBy": "Ordenar por {column}",
+    "broadcast": "Modo transmissão",
+    "broadcastOff": "Tabela completa"
   },
   "champions": {
     "title": "Campeões",
@@ -154,6 +156,8 @@
     "legal": "Elofy is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.",
     "legalPt": "O Elofy não é endossado pela Riot Games e não reflete as opiniões da Riot Games ou de qualquer pessoa oficialmente envolvida na produção ou gestão das propriedades da Riot Games.",
     "privacy": "Privacidade",
+    "method": "Como calculamos",
+    "whyElofy": "Por que o Elofy",
     "data": "Dados: API oficial da Riot Games e Data Dragon.",
     "noMmr": "O Elofy não mostra MMR oculto: a Riot não o expõe."
   },
@@ -180,7 +184,36 @@
     "download": "Baixar imagem (PNG)",
     "generated": "Gerado em {date} · Elofy",
     "vs": "Contra",
-    "pickOpponent": "Escolha o oponente"
+    "pickOpponent": "Escolha o oponente",
+    "broadcast": "Modo transmissão",
+    "broadcastOff": "Ficha completa"
+  },
+  "calc": {
+    "title": "Como calculamos",
+    "subtitle": "De onde vem cada número, qual amostra conta e quando os dados foram atualizados.",
+    "sourcesTitle": "Fontes",
+    "sources": "Partidas e invocador: API oficial da Riot. Campeões, itens, runas e textos de habilidade: Data Dragon. Calendário: Leaguepedia (lol.fandom.com), licença CC BY-SA. O navegador não fala com a Riot.",
+    "wilsonTitle": "Intervalo e selo",
+    "wilson": "Taxa de vitória com intervalo de Wilson de 95% (z = 1,96), em packages/shared/src/confidence/wilson.ts. Selo baixa: menos de 30 partidas ou intervalo mais largo que 15 pontos percentuais. Média: 30 ou mais e largura de até 15. Alta: 200 ou mais e largura de até 6.",
+    "freshTitle": "Quando atualiza",
+    "fresh": "O worker reagrega os dois patches mais recentes a cada AGGREGATE_EVERY_MINUTES (padrão 30 minutos). O calendário sincroniza a cada 6 horas. O horário abaixo é o deste banco, não uma promessa se o worker estiver parado.",
+    "patch": "Patch em uso: {patch}",
+    "updated": "Última agregação: {when}",
+    "noAggregation": "Ainda não há agregação neste banco.",
+    "matches": "{n} partidas ingeridas.",
+    "tierTitle": "Tier list",
+    "tier": "Recebe nota o campeão com pelo menos 20 partidas e 0,5% de escolha na rota; abaixo disso a nota é \"?\". A nota (S, A, B, C, D) sai do limite inferior do intervalo de Wilson: S são os 10% melhores, A os 20% seguintes, B os 40% seguintes, C os 20% seguintes e D o resto (packages/shared/src/tier/grade.ts).",
+    "byPatch": "Última agregação por patch:",
+    "patchUpdated": "Patch {patch}: {when}"
+  },
+  "whyPage": {
+    "title": "Por que o Elofy",
+    "subtitle": "Só o que dá para abrir e conferir no site hoje. Não é uma comparação com outros sites.",
+    "riot": "O Elofy não é endossado pela Riot Games e não reflete as opiniões da Riot Games.",
+    "draft": "No Draft, a build muda com o time inimigo e cada item diz o motivo. Exemplo: contra Aatrox, Briar, Vladimir, Sivir e Soraka, a Jinx recebe Lembrete Mortal em 1º, com o motivo “Feridas graves contra cura”.",
+    "method": "A página “Como calculamos” mostra as fontes, a regra do selo de confiança, a regra da tier list e a última agregação de cada patch, lida do banco.",
+    "calendar": "O calendário gera um link de assinatura com lembrete (15 min a 1 dia antes), filtrado por liga e time.",
+    "pending": "Taxas por elo, o “Por quê?” das recomendações e o gap para o próximo elo dependem de partidas coletadas com a chave da Riot. Entram aqui depois de conferidos com dados reais."
   },
   "summoner": {
     "title": "Invocador",
@@ -317,10 +350,12 @@
     "magic": "Mágico",
     "tanks": "Tanques: {n}",
     "assassins": "Assassinos: {n}",
+    "healers": "Cura: {n}",
+    "crowdControl": "Controle: {n}",
     "items": "Itens recomendados",
     "empty": "Sem dados de itens para esse campeão/função no filtro atual.",
     "notFound": "Algum campeão não foi encontrado. Confira os nomes.",
-    "limits": "Estimativa de dano pelas notas de ataque/magia do Data Dragon. Cura e controle de grupo ainda não entram no cálculo (não há dado oficial por campeão).",
+    "limits": "Dano: notas de ataque e magia do Data Dragon. Cura e controle duro: texto da habilidade nesse idioma (desaceleração não conta). Feridas graves a partir de 2 campeões com cura; tenacidade a partir de 3 com controle.",
     "reasons": {
       "popular": "Muito construído",
       "strong": "Vence acima de 50% com confiança",
@@ -328,6 +363,8 @@
       "vsPhysical": "Armadura contra time físico",
       "vsTanks": "Penetração contra tanques",
       "vsBurst": "Vida contra assassinos",
+      "vsHeal": "Feridas graves contra cura",
+      "vsCrowdControl": "Tenacidade contra controle",
       "lowSample": "Amostra pequena",
       "fitsChampion": "Combina com o campeão"
     },

@@ -12,7 +12,15 @@ import { cn } from '@/lib/cn';
 import { integer, percent } from '@/lib/format';
 import { type SortKey, sortRows } from '@/lib/tier-sort';
 
-export function TierTable({ rows, query }: { rows: TierListRow[]; query: Record<string, string> }) {
+export function TierTable({
+  rows,
+  query,
+  broadcast = false,
+}: {
+  rows: TierListRow[];
+  query: Record<string, string>;
+  broadcast?: boolean;
+}) {
   const t = useTranslations();
   const locale = useLocale();
   const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: 'grade', desc: true });
@@ -37,8 +45,13 @@ export function TierTable({ rows, query }: { rows: TierListRow[]; query: Record<
 
   return (
     <div className="overflow-x-auto border border-line">
-      <table className="w-full min-w-[860px] border-collapse text-sm">
-        <thead className="bg-surface text-xs text-ink-muted uppercase">
+      <table
+        className={cn(
+          'w-full border-collapse text-ink',
+          broadcast ? 'min-w-0 text-lg' : 'min-w-[860px] text-sm',
+        )}
+      >
+        <thead className="bg-surface text-xs text-ink uppercase">
           <tr>
             <th scope="col" className="w-10 px-3 py-2 text-left font-medium">
               {t('tierList.rank')}
@@ -51,8 +64,9 @@ export function TierTable({ rows, query }: { rows: TierListRow[]; query: Record<
             </th>
             {header('grade', t('stats.grade'))}
             {header('winRate', t('stats.winRate'))}
-            {header('pickRate', t('stats.pickRate'))}
-            {header('banRate', t('stats.banRate'))}
+            {!broadcast && header('pickRate', t('stats.pickRate'))}
+            {!broadcast && header('banRate', t('stats.banRate'))}
+            {/* A amostra fica visível também na transmissão: todo número mostra o seu n. */}
             {header('games', t('stats.games'))}
             <th scope="col" className="px-3 py-2 text-right font-medium">
               {t('stats.confidence')}
@@ -65,11 +79,11 @@ export function TierTable({ rows, query }: { rows: TierListRow[]; query: Record<
               key={`${row.role}-${row.champion.id}`}
               className="border-t border-line hover:bg-white/[0.03]"
             >
-              <td className="tabular px-3 py-1.5 text-ink-muted">{i + 1}</td>
+              <td className="tabular px-3 py-1.5 text-ink">{i + 1}</td>
               <td className="sticky-col px-3 py-1.5">
                 <ChampionLink champion={row.champion} query={{ ...query, role: row.role }} />
               </td>
-              <td className="px-3 py-1.5 text-ink-muted">
+              <td className="px-3 py-1.5 text-ink">
                 <span className="inline-flex items-center gap-2" title={t(`roles.${row.role}`)}>
                   <RoleIcon role={row.role} size={18} />
                   <span className="tablet:sr-only">{t(`roles.${row.role}`)}</span>
@@ -83,9 +97,13 @@ export function TierTable({ rows, query }: { rows: TierListRow[]; query: Record<
                   <WinRate stats={row.stats} />
                 </div>
               </td>
-              <td className="tabular px-3 py-1.5 text-right">{percent(row.pickRate, locale)}</td>
-              <td className="tabular px-3 py-1.5 text-right">{percent(row.banRate, locale)}</td>
-              <td className="tabular px-3 py-1.5 text-right text-ink-muted">
+              {!broadcast && (
+                <td className="tabular px-3 py-1.5 text-right">{percent(row.pickRate, locale)}</td>
+              )}
+              {!broadcast && (
+                <td className="tabular px-3 py-1.5 text-right">{percent(row.banRate, locale)}</td>
+              )}
+              <td className="tabular px-3 py-1.5 text-right text-ink">
                 {integer(row.stats.games, locale)}
               </td>
               <td className="px-3 py-1.5 text-right">

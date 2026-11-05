@@ -10,7 +10,8 @@ import { HttpError, notFound } from '../../lib/errors';
 import { toStat } from '../champions/builds';
 import { type Catalog, loadCatalog } from '../stats/catalog';
 import { allPartitions, pickPartition } from '../stats/partition';
-import { getBuildOptions } from '../stats/repository';
+import { getAbilityTexts, getBuildOptions } from '../stats/repository';
+import { itemAnswers, UTILITY_TEXT_LOCALE, utilityFromText } from './utility';
 import {
   archetypeOf,
   isFinalItem,
@@ -40,8 +41,23 @@ export async function getDraft(db: Database, q: Query): Promise<DraftResponse> {
   if (new Set(ids).size !== ids.length)
     throw new HttpError(400, 'bad_request', 'Campeão repetido no draft');
 
+  const utility = await loadUtility(db, catalog.version, ids);
+  // Itens também pelo texto em inglês (o pt-BR diz "Ferimento", o es diz "heridas graves").
+  const english = q.locale === 'en' ? catalog : await loadCatalog(db, 'en');
+  const answersOf = new Map(
+    english
+      .list('item')
+      .map((i) => [i.id, itemAnswers({ tags: i.tags, details: String(i.meta.details ?? '') })]),
+  );
   const profile = (list: typeof enemies) =>
-    damageProfile(list.map((c) => ({ info: catalog.info(c.id), tags: c.tags })));
+    damageProfile(
+      list.map((c) => ({
+        info: catalog.info(c.id),
+        tags: c.tags,
+        heal: utility.get(c.id)?.heal ?? false,
+        cc: utility.get(c.id)?.cc ?? false,
+      })),
+    );
   const ref = (c: typeof me) => ({ id: c.id, slug: c.slug, name: c.name, image: c.image });
 
   const partition = pickPartition(await allPartitions(db), q);
@@ -60,7 +76,8 @@ export async function getDraft(db: Database, q: Query): Promise<DraftResponse> {
     : [];
 
   // Sem partidas coletadas: recomenda pelos atributos reais do Data Dragon.
-  if (options.length === 0) return { ...base, ...attributeBuild(catalog, me, enemyProfile) };
+  if (options.length === 0)
+    return { ...base, ...attributeBuild(catalog, me, enemyProfile, answersOf) };
 
   const items = options
     .map((o) => {
@@ -68,6 +85,7 @@ export async function getDraft(db: Database, q: Query): Promise<DraftResponse> {
       const candidate = {
         itemId,
         tags: catalog.tags('item', itemId),
+        ...answersOf.get(itemId),
         stats: toStat(o),
         pickRate: o.pickRate,
       };
@@ -85,6 +103,17 @@ export async function getDraft(db: Database, q: Query): Promise<DraftResponse> {
   return { ...base, source: 'stats' as const, boots: null, items };
 }
 
+/** Cura e controle lidos sempre do texto em inglês: o resultado não muda com o idioma da página. */
+async function loadUtility(db: Database, version: string | null, ids: number[]) {
+  const map = new Map<number, { heal: boolean; cc: boolean }>();
+  if (!version) return map;
+  const rows = await getAbilityTexts(db, version, UTILITY_TEXT_LOCALE, ids);
+  for (const row of rows) {
+    map.set(row.championId, utilityFromText(row.abilities.map((a) => a.description).join('\n')));
+  }
+  return map;
+}
+
 function toCandidate(i: ReturnType<Catalog['list']>[number]): ItemCandidate {
   const m = i.meta;
   return {
@@ -94,7 +123,9 @@ function toCandidate(i: ReturnType<Catalog['list']>[number]): ItemCandidate {
     into: Array.isArray(m.into) ? (m.into as number[]) : [],
     depth: typeof m.depth === 'number' ? m.depth : 1,
     purchasable: m.purchasable === true && m.inStore !== false && !m.requiredChampion,
-    summonersRift: m.summonersRift === true,
+    // O Data Dragon marca como "Summoner's Rift" variantes de outros modos com id de 6 dígitos
+    // (32xxxx, 66xxxx: Demon King's Crown, The Collector duplicado...). Os itens da loja têm id < 10000.
+    summonersRift: m.summonersRift === true && i.id < 10_000,
   };
 }
 
@@ -103,6 +134,7 @@ function attributeBuild(
   catalog: Catalog,
   me: { id: number; tags: string[] },
   enemy: DamageProfile,
+  answersOf: Map<number, { grievous: boolean; tenacity: boolean }>,
 ) {
   const archetype = archetypeOf(me.tags, catalog.info(me.id));
   const all = catalog.list('item');
@@ -110,7 +142,7 @@ function attributeBuild(
   const seen = new Set<string>();
   const items = candidates
     .filter(isFinalItem)
-    .map((c) => ({ c, ...scoreByAttributes(c, archetype, enemy) }))
+    .map((c) => ({ c, ...scoreByAttributes(c, archetype, enemy, answersOf.get(c.id)) }))
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score || (b.c.goldTotal ?? 0) - (a.c.goldTotal ?? 0))
     .filter((x) => {
