@@ -1,6 +1,7 @@
 import { type Database } from '@elofy/db';
 import {
   type AppLocale,
+  DDRAGON_LOCALE,
   type DamageProfile,
   type DraftResponse,
   type draftQuerySchema,
@@ -10,7 +11,8 @@ import { HttpError, notFound } from '../../lib/errors';
 import { toStat } from '../champions/builds';
 import { type Catalog, loadCatalog } from '../stats/catalog';
 import { allPartitions, pickPartition } from '../stats/partition';
-import { getBuildOptions } from '../stats/repository';
+import { getAbilityTexts, getBuildOptions } from '../stats/repository';
+import { itemAnswers, utilityFromText } from './utility';
 import {
   archetypeOf,
   isFinalItem,
@@ -40,8 +42,17 @@ export async function getDraft(db: Database, q: Query): Promise<DraftResponse> {
   if (new Set(ids).size !== ids.length)
     throw new HttpError(400, 'bad_request', 'Campeão repetido no draft');
 
+  const utility = await loadUtility(db, catalog.version, q.locale as AppLocale, ids);
+  const answersOf = new Map(catalog.list('item').map((i) => [i.id, itemAnswers(i.description)]));
   const profile = (list: typeof enemies) =>
-    damageProfile(list.map((c) => ({ info: catalog.info(c.id), tags: c.tags })));
+    damageProfile(
+      list.map((c) => ({
+        info: catalog.info(c.id),
+        tags: c.tags,
+        heal: utility.get(c.id)?.heal ?? false,
+        cc: utility.get(c.id)?.cc ?? false,
+      })),
+    );
   const ref = (c: typeof me) => ({ id: c.id, slug: c.slug, name: c.name, image: c.image });
 
   const partition = pickPartition(await allPartitions(db), q);
@@ -60,7 +71,8 @@ export async function getDraft(db: Database, q: Query): Promise<DraftResponse> {
     : [];
 
   // Sem partidas coletadas: recomenda pelos atributos reais do Data Dragon.
-  if (options.length === 0) return { ...base, ...attributeBuild(catalog, me, enemyProfile) };
+  if (options.length === 0)
+    return { ...base, ...attributeBuild(catalog, me, enemyProfile, answersOf) };
 
   const items = options
     .map((o) => {
@@ -68,6 +80,7 @@ export async function getDraft(db: Database, q: Query): Promise<DraftResponse> {
       const candidate = {
         itemId,
         tags: catalog.tags('item', itemId),
+        ...answersOf.get(itemId),
         stats: toStat(o),
         pickRate: o.pickRate,
       };
@@ -83,6 +96,19 @@ export async function getDraft(db: Database, q: Query): Promise<DraftResponse> {
     .sort((a, b) => b.score - a.score)
     .slice(0, 12);
   return { ...base, source: 'stats' as const, boots: null, items };
+}
+
+async function loadUtility(db: Database, version: string | null, locale: AppLocale, ids: number[]) {
+  const map = new Map<number, { heal: boolean; cc: boolean }>();
+  if (!version) return map;
+  const rows = await getAbilityTexts(db, version, DDRAGON_LOCALE[locale], ids);
+  for (const row of rows) {
+    map.set(
+      row.championId,
+      utilityFromText(row.abilities.map((a) => a.description).join('\n'), locale),
+    );
+  }
+  return map;
 }
 
 function toCandidate(i: ReturnType<Catalog['list']>[number]): ItemCandidate {
@@ -103,6 +129,7 @@ function attributeBuild(
   catalog: Catalog,
   me: { id: number; tags: string[] },
   enemy: DamageProfile,
+  answersOf: Map<number, { grievous: boolean; tenacity: boolean }>,
 ) {
   const archetype = archetypeOf(me.tags, catalog.info(me.id));
   const all = catalog.list('item');
@@ -110,7 +137,7 @@ function attributeBuild(
   const seen = new Set<string>();
   const items = candidates
     .filter(isFinalItem)
-    .map((c) => ({ c, ...scoreByAttributes(c, archetype, enemy) }))
+    .map((c) => ({ c, ...scoreByAttributes(c, archetype, enemy, answersOf.get(c.id)) }))
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score || (b.c.goldTotal ?? 0) - (a.c.goldTotal ?? 0))
     .filter((x) => {

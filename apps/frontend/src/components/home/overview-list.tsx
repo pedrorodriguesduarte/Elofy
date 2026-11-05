@@ -66,13 +66,13 @@ export function OverviewList({
                   ? r.stats.winRate
                   : r[metric];
             return (
-              <li key={`${r.champion.id}-${r.role ?? 'x'}`}>
+              <li key={`${r.champion.id}-${r.role ?? 'x'}`} className="flex items-center gap-2">
                 <Link
                   href={{
                     pathname: `/champions/${r.champion.slug}`,
                     query: r.role ? { role: r.role } : {},
                   }}
-                  className="group grid grid-cols-[18px_32px_1fr_auto] items-center gap-2.5 py-0.5 text-ink hover:text-gold"
+                  className="group grid min-w-0 flex-1 grid-cols-[18px_32px_1fr_auto] items-center gap-2.5 py-0.5 text-ink hover:text-gold"
                 >
                   <span className="tabular text-xs text-ink-faint">{i + 1}</span>
                   <AssetIcon
@@ -103,12 +103,12 @@ export function OverviewList({
                     <span className={cn('tabular text-sm font-semibold', text)}>
                       {value(r, metric, locale)}
                     </span>
-                    <span className="flex items-center gap-1 text-[10px] text-ink-faint">
+                    <span className="text-[10px] text-ink-faint">
                       {t('dash.games', { n: integer(r.stats.games, locale) })}
-                      <ConfidenceBadge seal={r.stats.seal} games={r.stats.games} />
                     </span>
                   </span>
                 </Link>
+                <ConfidenceBadge seal={r.stats.seal} games={r.stats.games} />
               </li>
             );
           })}

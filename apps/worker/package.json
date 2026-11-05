@@ -13,7 +13,8 @@
     "test:int": "vitest run --config vitest.int.config.ts",
     "sync:static": "tsx src/cli/sync.ts static",
     "sync:esports": "tsx src/cli/sync.ts esports",
-    "sync:roles": "tsx src/cli/sync.ts roles"
+    "sync:roles": "tsx src/cli/sync.ts roles",
+    "measure:context": "tsx src/cli/measure-context.ts"
   },
   "dependencies": {
     "@elofy/db": "workspace:*",

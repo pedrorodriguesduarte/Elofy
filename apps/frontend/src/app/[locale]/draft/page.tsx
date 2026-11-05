@@ -57,7 +57,8 @@ function ProfileBar({
         </span>
       </div>
       <span className="text-xs text-ink-muted">
-        {t('tanks', { n: profile.tanks })} · {t('assassins', { n: profile.assassins })}
+        {t('tanks', { n: profile.tanks })} · {t('assassins', { n: profile.assassins })} ·{' '}
+        {t('healers', { n: profile.healers })} · {t('crowdControl', { n: profile.crowdControl })}
       </span>
     </div>
   );

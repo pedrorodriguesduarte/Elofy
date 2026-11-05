@@ -13,12 +13,26 @@ export async function SiteFooter() {
         <p className="text-xs text-ink-faint">
           {t('data')} {t('noMmr')}
         </p>
-        <Link
-          href="/legal/privacy"
-          className="inline-flex min-h-11 w-fit items-center text-sm text-arc hover:text-gold"
-        >
-          {t('privacy')}
-        </Link>
+        <div className="flex flex-wrap gap-4">
+          <Link
+            href="/method"
+            className="inline-flex min-h-11 items-center text-sm text-arc hover:text-gold"
+          >
+            {t('method')}
+          </Link>
+          <Link
+            href="/why"
+            className="inline-flex min-h-11 items-center text-sm text-arc hover:text-gold"
+          >
+            {t('whyElofy')}
+          </Link>
+          <Link
+            href="/legal/privacy"
+            className="inline-flex min-h-11 items-center text-sm text-arc hover:text-gold"
+          >
+            {t('privacy')}
+          </Link>
+        </div>
       </div>
     </footer>
   );

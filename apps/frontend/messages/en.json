@@ -103,7 +103,9 @@
     "emptyHint": "The worker aggregates matches by patch, rank and role. Try another rank or patch, or wait for the next collection.",
     "method": "How grades work",
     "methodText": "Champions in each role are ranked by the lower bound of the 95% Wilson interval of their win rate. S = top 10%, A = next 20%, B = 40%, C = 20%, D = the rest. Champions with fewer than 20 games or under 0.5% pick rate get “?”.",
-    "sortBy": "Sort by {column}"
+    "sortBy": "Sort by {column}",
+    "broadcast": "Broadcast mode",
+    "broadcastOff": "Full table"
   },
   "champions": {
     "title": "Champions",
@@ -154,6 +156,8 @@
     "legal": "Elofy is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.",
     "legalPt": "",
     "privacy": "Privacy",
+    "method": "How we calculate",
+    "whyElofy": "Why Elofy",
     "data": "Data: official Riot Games API and Data Dragon.",
     "noMmr": "Elofy does not show hidden MMR: Riot does not expose it."
   },
@@ -180,7 +184,34 @@
     "download": "Download image (PNG)",
     "generated": "Generated {date} · Elofy",
     "vs": "Versus",
-    "pickOpponent": "Choose the opponent"
+    "pickOpponent": "Choose the opponent",
+    "broadcast": "Broadcast mode",
+    "broadcastOff": "Full sheet"
+  },
+  "calc": {
+    "title": "How we calculate",
+    "subtitle": "Where each number comes from, which sample counts, and when the data was updated.",
+    "sourcesTitle": "Sources",
+    "sources": "Matches and summoner: official Riot API. Champions, items, runes and ability text: Data Dragon. Calendar: Leaguepedia (lol.fandom.com), CC BY-SA. The browser never talks to Riot.",
+    "wilsonTitle": "Interval and seal",
+    "wilson": "Win rate with a 95% Wilson interval (z = 1.96), in packages/shared/src/confidence/wilson.ts. Low seal: fewer than 30 games or an interval wider than 15 percentage points. Medium: 30 or more and width up to 15. High: 200 or more and width up to 6.",
+    "freshTitle": "When it updates",
+    "fresh": "The worker re-aggregates the two newest patches every AGGREGATE_EVERY_MINUTES (default 30 minutes). The calendar syncs every 6 hours. The time below is this database, not a promise if the worker is stopped.",
+    "patch": "Patch in use: {patch}",
+    "updated": "Last aggregation: {when}",
+    "noAggregation": "This database has no aggregation yet.",
+    "matches": "{n} matches ingested."
+  },
+  "whyPage": {
+    "title": "Why Elofy",
+    "subtitle": "What the site does today and you can check on the page itself. This is not a comparison with other sites: that check is still open.",
+    "riot": "Elofy is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games.",
+    "sample": "Each rate shows the sample size, the confidence seal and the time of the last update.",
+    "why": "The “Why?” text comes from pick rate, the gap to the champion's average and the seal. It is not a fixed sentence.",
+    "draft": "The draft build reorders items from the enemy profile: Data Dragon attack and magic ratings, plus healing or hard crowd control read from the ability text.",
+    "gap": "The summoner page has the gap to the next rank and a weekly plan built from that gap.",
+    "br": "The default collection is the BR server.",
+    "unverified": "We do not claim that OP.GG, U.GG or Mobalytics lack any of this. Those sites blocked automated reading; the manual check is still open."
   },
   "summoner": {
     "title": "Summoner",
@@ -317,10 +348,12 @@
     "magic": "Magic",
     "tanks": "Tanks: {n}",
     "assassins": "Assassins: {n}",
+    "healers": "Healing: {n}",
+    "crowdControl": "Crowd control: {n}",
     "items": "Recommended items",
     "empty": "No item data for this champion/role with the current filter.",
     "notFound": "A champion was not found. Check the names.",
-    "limits": "Damage estimated from Data Dragon attack/magic ratings. Healing and crowd control are not part of the calculation yet (no official per-champion data).",
+    "limits": "Damage: Data Dragon attack and magic ratings. Healing and hard crowd control: the ability text in this language (slows do not count). Grievous wounds from 2 healing champions; tenacity from 3 with crowd control.",
     "reasons": {
       "popular": "Built often",
       "strong": "Wins above 50% with confidence",
@@ -328,6 +361,8 @@
       "vsPhysical": "Armor vs physical team",
       "vsTanks": "Penetration vs tanks",
       "vsBurst": "Health vs assassins",
+      "vsHeal": "Grievous wounds vs healing",
+      "vsCrowdControl": "Tenacity vs crowd control",
       "lowSample": "Small sample",
       "fitsChampion": "Fits the champion"
     },

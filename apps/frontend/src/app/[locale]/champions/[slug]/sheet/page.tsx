@@ -7,6 +7,7 @@ import { ConfidenceBadge } from '@/components/stats/confidence-badge';
 import { WinRate } from '@/components/stats/win-rate';
 import { ApiDown } from '@/components/ui/api-down';
 import { PageShell } from '@/components/ui/page-header';
+import { Link } from '@/i18n/navigation';
 import { PrintButton } from '@/components/ui/print-button';
 import { api, attempt } from '@/lib/api';
 import { dateTime, percent, toQuery } from '@/lib/format';
@@ -22,6 +23,7 @@ export default async function SheetPage({ params, searchParams }: Props) {
   setRequestLocale(locale);
   if (!/^[A-Za-z0-9]{1,40}$/.test(slug)) notFound();
   const raw = await searchParams;
+  const broadcast = raw.view === 'broadcast';
   const filters = parseFilters(championQuerySchema, raw);
   const opponent =
     typeof raw.opponent === 'string' && /^[A-Za-z0-9]{1,40}$/.test(raw.opponent)
@@ -81,6 +83,22 @@ export default async function SheetPage({ params, searchParams }: Props) {
           </button>
         </form>
         <div className="flex gap-2">
+          <Link
+            href={{
+              pathname: `/champions/${slug}/sheet`,
+              query: {
+                ...(filters.role ? { role: filters.role } : {}),
+                ...(filters.tier ? { tier: filters.tier } : {}),
+                ...(filters.patch ? { patch: filters.patch } : {}),
+                ...(filters.queue ? { queue: String(filters.queue) } : {}),
+                ...(opponent ? { opponent } : {}),
+                ...(broadcast ? {} : { view: 'broadcast' }),
+              },
+            }}
+            className="inline-flex min-h-11 items-center border border-line px-4 text-sm text-ink hover:border-gold"
+          >
+            {broadcast ? t('sheet.broadcastOff') : t('sheet.broadcast')}
+          </Link>
           <PrintButton label={t('sheet.print')} />
           <a
             href={`/api/sheet/${result.data.champion.slug}${pngQuery}`}
@@ -92,7 +110,13 @@ export default async function SheetPage({ params, searchParams }: Props) {
         </div>
       </div>
 
-      <article className="mx-auto w-full max-w-3xl border border-gold/30 bg-surface-raised p-8 mobile:p-4">
+      <article
+        className={
+          broadcast
+            ? 'mx-auto w-full max-w-3xl border border-gold/30 bg-surface-raised p-8 text-lg text-ink mobile:p-4'
+            : 'mx-auto w-full max-w-3xl border border-gold/30 bg-surface-raised p-8 text-ink mobile:p-4'
+        }
+      >
         <header className="flex items-center gap-4">
           <AssetIcon asset={s.champion} size={72} />
           <div className="flex-1">

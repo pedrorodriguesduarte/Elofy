@@ -17,7 +17,15 @@ const item = (id: number, tags: string[], over: Partial<ItemCandidate> = {}): It
   summonersRift: true,
   ...over,
 });
-const none = { physical: 0.5, magic: 0.5, tanks: 0, assassins: 0, known: 0 };
+const none = {
+  physical: 0.5,
+  magic: 0.5,
+  tanks: 0,
+  assassins: 0,
+  healers: 0,
+  crowdControl: 0,
+  known: 0,
+};
 
 describe('archetypeOf', () => {
   it('usa tags e notas do Data Dragon', () => {
@@ -40,7 +48,15 @@ describe('scoreByAttributes', () => {
   });
 
   it('time inimigo físico valoriza armadura', () => {
-    const enemy = { physical: 0.8, magic: 0.2, tanks: 0, assassins: 0, known: 5 };
+    const enemy = {
+      physical: 0.8,
+      magic: 0.2,
+      tanks: 0,
+      assassins: 0,
+      healers: 0,
+      crowdControl: 0,
+      known: 5,
+    };
     const r = scoreByAttributes(item(3, ['SpellDamage', 'Armor']), 'mage', enemy);
     expect(r.reasons).toContain('vsPhysical');
   });
@@ -61,14 +77,12 @@ describe('isFinalItem / pickBoots', () => {
       item(3111, ['Boots', 'SpellBlock', 'Tenacity'], { depth: 2 }),
       item(3020, ['Boots', 'MagicPenetration'], { depth: 2 }),
     ];
-    expect(
-      pickBoots(boots, 'fighter', { physical: 0.8, magic: 0.2, tanks: 0, assassins: 0, known: 5 })
-        ?.id,
-    ).toBe(3047);
-    expect(
-      pickBoots(boots, 'fighter', { physical: 0.2, magic: 0.8, tanks: 0, assassins: 0, known: 5 })
-        ?.id,
-    ).toBe(3111);
+    expect(pickBoots(boots, 'fighter', { ...none, physical: 0.8, magic: 0.2, known: 5 })?.id).toBe(
+      3047,
+    );
+    expect(pickBoots(boots, 'fighter', { ...none, physical: 0.2, magic: 0.8, known: 5 })?.id).toBe(
+      3111,
+    );
     expect(pickBoots(boots, 'mage', none)?.id).toBe(3020);
     expect(pickBoots(boots, 'marksman', none)?.id).toBe(3006);
   });

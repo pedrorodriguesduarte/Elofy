@@ -8,6 +8,7 @@ import { TierTable } from '@/components/tier-list/tier-table';
 import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { PageHeader, PageShell } from '@/components/ui/page-header';
+import { Link } from '@/i18n/navigation';
 import { api, attempt } from '@/lib/api';
 import { parseFilters, type SearchParams } from '@/lib/search-params';
 import { ApiDown } from '@/components/ui/api-down';
@@ -24,7 +25,9 @@ export default async function TierListPage({ params, searchParams }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations();
-  const filters = parseFilters(tierListQuerySchema, await searchParams);
+  const raw = await searchParams;
+  const broadcast = raw.view === 'broadcast';
+  const filters = parseFilters(tierListQuerySchema, raw);
 
   const [list, meta] = await Promise.all([
     attempt(api.getTierList({ ...filters, locale: locale as typeof filters.locale })),
@@ -58,6 +61,21 @@ export default async function TierListPage({ params, searchParams }: Props) {
       />
       <div className="flex flex-wrap items-end gap-4">
         <RoleTabs current={filters.role} />
+        <Link
+          href={{
+            pathname: '/tier-list',
+            query: {
+              ...(filters.role ? { role: filters.role } : {}),
+              ...(filters.tier ? { tier: filters.tier } : {}),
+              ...(filters.patch ? { patch: filters.patch } : {}),
+              ...(filters.queue ? { queue: String(filters.queue) } : {}),
+              ...(broadcast ? {} : { view: 'broadcast' }),
+            },
+          }}
+          className="inline-flex min-h-11 items-center border border-line px-3 text-sm text-ink hover:border-gold"
+        >
+          {broadcast ? t('tierList.broadcastOff') : t('tierList.broadcast')}
+        </Link>
         <FilterBar
           partitions={meta.ok ? meta.data.partitions : []}
           realPatches={meta.ok ? meta.data.patches : []}
@@ -73,7 +91,7 @@ export default async function TierListPage({ params, searchParams }: Props) {
       {rows.length === 0 ? (
         <EmptyState title={t('tierList.empty')}>{t('tierList.emptyHint')}</EmptyState>
       ) : (
-        <TierTable rows={rows} query={query} />
+        <TierTable rows={rows} query={query} broadcast={broadcast} />
       )}
       <Card title={t('tierList.method')}>
         <p className="max-w-4xl text-sm leading-relaxed text-ink-muted">

@@ -320,7 +320,7 @@ Próximos passos em [docs/plan.md](docs/plan.md).
 
 - **Itens a conferir com dados reais** estão marcados no código como `TODO(riot-doc)` e `TODO(leaguepedia-schema)`. Exemplos: os valores de `teamPosition` e os campos da tabela `MatchSchedule`.
 - **Elo por partida** é o do jogador que trouxe a partida.
-- **Build adaptativa:** usa as notas de ataque/magia do Data Dragon. Cura e controle de grupo ainda não entram no cálculo.
+- **Build adaptativa:** dano pelas notas de ataque/magia do Data Dragon. Cura e controle duro vêm do texto da habilidade; desaceleração não conta. A posição do item na ordem de compra ainda não entra (ADR 0007).
 - **Lembretes** do calendário saem pelo arquivo .ics. E-mail e push exigem conta de usuário.
 - **Worker** deve rodar em uma única réplica até o rate limit ficar no Redis.
 
