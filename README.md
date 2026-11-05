@@ -74,6 +74,8 @@ pnpm sync:roles                 # rotas de cada campeão (reserva até chegarem 
 pnpm dev                        # site :3000 · API :4000 · worker :4001
 ```
 
+> **Já tem um PostgreSQL na porta 5432?** (comum no Windows) Defina `POSTGRES_PORT=5433` no `.env` e use a mesma porta em `DATABASE_URL` e `TEST_DATABASE_URL`. O Postgres e o Redis do Docker só escutam em `127.0.0.1`.
+
 Abra **http://localhost:3000**.
 
 - Sem rodar nada além do `sync:static`, já funcionam: **campeões** (todos, com habilidades e skins), **itens**, **runas**, **feitiços**, **draft** e os **patches reais** nos filtros.
@@ -241,7 +243,7 @@ Erros sempre no formato `{ "error": "...", "message": "...", "details"?: [...] }
 | `pnpm dev`                                   | Frontend, API e worker em modo watch                                       |
 | `pnpm build`                                 | Build dos três apps                                                        |
 | `pnpm lint` · `pnpm typecheck` · `pnpm test` | Verificações de qualidade                                                  |
-| `pnpm test:int`                              | Integração com Postgres real (banco `elofy_test`)                          |
+| `pnpm test:int`                              | Integração com Postgres real (banco `elofy_test`; ver `docs/runbook.md`)   |
 | `pnpm sync:static`                           | Data Dragon: campeões, habilidades, skins, itens, runas, feitiços, patches |
 | `pnpm sync:esports`                          | Calendário de campeonatos (Leaguepedia)                                    |
 | `pnpm db:generate` · `pnpm db:migrate`       | Migrations Drizzle                                                         |
