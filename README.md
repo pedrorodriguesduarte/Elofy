@@ -74,6 +74,8 @@ pnpm sync:roles                 # rotas de cada campeão (reserva até chegarem 
 pnpm dev                        # site :3000 · API :4000 · worker :4001
 ```
 
+> **Já tem um PostgreSQL na porta 5432?** (comum no Windows) Defina `POSTGRES_PORT=5433` no `.env` e use a mesma porta em `DATABASE_URL` e `TEST_DATABASE_URL`. O Postgres e o Redis do Docker só escutam em `127.0.0.1`.
+
 Abra **http://localhost:3000**.
 
 - Sem rodar nada além do `sync:static`, já funcionam: **campeões** (todos, com habilidades e skins), **itens**, **runas**, **feitiços**, **draft** e os **patches reais** nos filtros.
