@@ -6,6 +6,7 @@ import {
   buildGap,
   mainRole,
   nextTier,
+  presentMatch,
   summarizeMatch,
   toRankEntries,
 } from './summarize';
@@ -44,6 +45,25 @@ describe('summarizeMatch', () => {
 
   it('null se o jogador não está na partida', () => {
     expect(summarizeMatch(fakeMatch('BR1_1'), 'outro', catalog)).toBeNull();
+  });
+});
+
+describe('presentMatch', () => {
+  it('lista os dois times e marca quem pediu, sem devolver o puuid', () => {
+    const detail = presentMatch(fakeMatch('BR1_9'), 'puuid-0', catalog);
+    expect(detail.players).toHaveLength(10);
+    expect(detail.players[0]).toMatchObject({ you: true, teamId: 100, cs: 160, win: true });
+    expect(detail.players[0]?.items.map((item) => item?.id ?? 0)).toEqual([
+      3006, 3031, 0, 6672, 0, 0,
+    ]);
+    expect(detail.players[0]?.trinket?.id).toBe(3340);
+    expect(detail.players[0]?.primaryStyle?.id).toBe(8000);
+    expect(detail.players[0]?.secondaryStyle?.id).toBe(8300);
+    expect(detail.players[0]?.runes.map((rune) => rune.id)).toEqual([
+      8008, 9111, 9104, 8014, 8345, 8304,
+    ]);
+    expect(detail.players[5]).toMatchObject({ you: false, teamId: 200, win: false });
+    expect(JSON.stringify(detail)).not.toContain('puuid');
   });
 });
 

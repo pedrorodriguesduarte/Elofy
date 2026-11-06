@@ -3,8 +3,10 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { AssetIcon } from '@/components/champion/asset-icon';
 import { SkillKey } from '@/components/champion/build-option-list';
+import { ProGames } from '@/components/champion/pro-games';
 import { ConfidenceBadge } from '@/components/stats/confidence-badge';
 import { WinRate } from '@/components/stats/win-rate';
+import { FilterBar } from '@/components/filters/filter-bar';
 import { ApiDown } from '@/components/ui/api-down';
 import { PageShell } from '@/components/ui/page-header';
 import { Link } from '@/i18n/navigation';
@@ -30,11 +32,21 @@ export default async function SheetPage({ params, searchParams }: Props) {
       ? raw.opponent
       : undefined;
   const t = await getTranslations();
-  const result = await attempt(
-    api.getChampion(slug, { ...filters, locale: locale as typeof filters.locale }),
-  );
+  const [result, meta, roster] = await Promise.all([
+    attempt(api.getChampion(slug, { ...filters, locale: locale as typeof filters.locale })),
+    attempt(api.getMetaFilters()),
+    attempt(api.getChampions(locale)),
+  ]);
   if (!result.ok) return result.status === 404 ? notFound() : <ApiDown />;
   const s = buildSheet(result.data, opponent);
+  const pro = await attempt(
+    api.getProGames(slug, { role: s.role ?? filters.role ?? undefined, locale }),
+  );
+  const picked =
+    s.vs?.opponent ??
+    (roster.ok
+      ? roster.data.champions.find((item) => item.slug.toLowerCase() === opponent?.toLowerCase())
+      : undefined);
   const pngQuery = toQuery({ ...filters, locale, opponent });
 
   const row = (label: string, content: React.ReactNode) => (
@@ -52,41 +64,37 @@ export default async function SheetPage({ params, searchParams }: Props) {
 
   return (
     <PageShell>
-      <div className="no-print flex flex-wrap items-center justify-between gap-3">
-        <form method="get" className="flex items-end gap-2">
-          {Object.entries({
-            role: s.role ?? '',
-            tier: filters.tier ?? '',
-            patch: filters.patch ?? '',
+      <div className="no-print flex flex-wrap items-end justify-between gap-3">
+        <FilterBar
+          partitions={meta.ok ? meta.data.partitions : []}
+          realPatches={meta.ok ? meta.data.patches : []}
+          fields={['platform', 'role', 'tier', 'patch']}
+          allowAllRoles={false}
+          values={{
+            platform: filters.platform,
+            role: s.role ?? filters.role ?? undefined,
+            tier: filters.tier,
+            patch: filters.patch,
             queue: filters.queue,
-          }).map(([k, v]) => (v ? <input key={k} type="hidden" name={k} value={v} /> : null))}
-          <label className="grid gap-1 text-xs text-ink-muted">
-            {t('sheet.pickOpponent')}
-            <select
-              name="opponent"
-              defaultValue={opponent ?? ''}
-              className="min-h-11 min-w-48 border border-line bg-surface px-3 text-sm text-ink"
-            >
-              <option value="">—</option>
-              {result.data.matchups.map((m) => (
-                <option key={m.opponent.id} value={m.opponent.slug}>
-                  {m.opponent.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button
-            type="submit"
-            className="min-h-11 border border-line px-4 text-sm text-ink hover:border-gold"
-          >
-            {t('filters.apply')}
-          </button>
-        </form>
+            opponent,
+          }}
+          opponents={
+            roster.ok
+              ? roster.data.champions.map((item) => ({
+                  slug: item.slug,
+                  name: item.name,
+                  image: item.image,
+                }))
+              : []
+          }
+          hidden={broadcast ? { view: 'broadcast' } : undefined}
+        />
         <div className="flex gap-2">
           <Link
             href={{
               pathname: `/champions/${slug}/sheet`,
               query: {
+                ...(filters.platform ? { platform: filters.platform } : {}),
                 ...(filters.role ? { role: filters.role } : {}),
                 ...(filters.tier ? { tier: filters.tier } : {}),
                 ...(filters.patch ? { patch: filters.patch } : {}),
@@ -127,7 +135,7 @@ export default async function SheetPage({ params, searchParams }: Props) {
             {s.partition && (
               <p className="text-sm text-ink-muted">
                 {t(`tiers.${s.partition.tier}` as 'tiers.GOLD')} · patch {s.partition.patch} ·{' '}
-                {s.partition.platform}
+                {t(`filters.platforms.${s.partition.platform}` as 'filters.platforms.BR1')}
               </p>
             )}
           </div>
@@ -139,7 +147,7 @@ export default async function SheetPage({ params, searchParams }: Props) {
           )}
         </header>
 
-        {s.vs && (
+        {s.vs ? (
           <div className="mt-6 flex items-center gap-3 border border-arc/40 bg-arc/5 p-3">
             <span className="text-xs text-ink-muted uppercase">{t('sheet.vs')}</span>
             <AssetIcon asset={s.vs.opponent} size={36} />
@@ -149,45 +157,63 @@ export default async function SheetPage({ params, searchParams }: Props) {
               <ConfidenceBadge seal={s.vs.stats.seal} games={s.vs.stats.games} />
             </span>
           </div>
+        ) : (
+          picked && (
+            <div className="mt-6 flex flex-wrap items-center gap-3 border border-line p-3">
+              <span className="text-xs text-ink-muted uppercase">{t('sheet.vs')}</span>
+              <AssetIcon asset={picked} size={36} />
+              <span className="font-medium">{picked.name}</span>
+              <span className="text-sm text-ink-muted">{t('sheet.noSample')}</span>
+            </div>
+          )
         )}
 
-        <dl className="mt-6">
-          {row(t('champion.keystone'), icons(s.keystone?.parts))}
-          {row(t('champion.runePages'), icons(s.runePage?.parts))}
-          {row(t('champion.spells'), icons(s.spells?.parts))}
-          {row(t('champion.startItems'), icons(s.startItems?.parts))}
-          {row(t('champion.coreBuild'), icons(s.coreBuild?.parts))}
-          {row(
-            t('champion.skillMax'),
-            s.skillMax ? (
-              <SkillKey value={s.skillMax.key} />
-            ) : (
-              <span className="text-sm text-ink-faint">—</span>
-            ),
-          )}
-          {row(
-            t('champion.best'),
-            s.best.map((m) => (
-              <span key={m.opponent.id} className="inline-flex items-center gap-1 text-sm">
-                <AssetIcon asset={m.opponent} size={28} /> {percent(m.stats.winRate, locale)}
-              </span>
-            )),
-          )}
-          {row(
-            t('champion.worst'),
-            s.worst.map((m) => (
-              <span key={m.opponent.id} className="inline-flex items-center gap-1 text-sm">
-                <AssetIcon asset={m.opponent} size={28} /> {percent(m.stats.winRate, locale)}
-              </span>
-            )),
-          )}
-        </dl>
+        {s.summary ? (
+          <dl className="mt-6">
+            {row(t('champion.keystone'), icons(s.keystone?.parts))}
+            {row(t('champion.runePages'), icons(s.runePage?.parts))}
+            {row(t('champion.spells'), icons(s.spells?.parts))}
+            {row(t('champion.startItems'), icons(s.startItems?.parts))}
+            {row(t('champion.coreBuild'), icons(s.coreBuild?.parts))}
+            {row(
+              t('champion.skillMax'),
+              s.skillMax ? (
+                <SkillKey value={s.skillMax.key} />
+              ) : (
+                <span className="text-sm text-ink-faint">—</span>
+              ),
+            )}
+            {row(
+              t('champion.best'),
+              s.best.map((m) => (
+                <span key={m.opponent.id} className="inline-flex items-center gap-1 text-sm">
+                  <AssetIcon asset={m.opponent} size={28} /> {percent(m.stats.winRate, locale)}
+                </span>
+              )),
+            )}
+            {row(
+              t('champion.worst'),
+              s.worst.map((m) => (
+                <span key={m.opponent.id} className="inline-flex items-center gap-1 text-sm">
+                  <AssetIcon asset={m.opponent} size={28} /> {percent(m.stats.winRate, locale)}
+                </span>
+              )),
+            )}
+          </dl>
+        ) : (
+          <p className="mt-6 text-sm text-ink-muted">{t('sheet.noPartition')}</p>
+        )}
         <footer className="mt-6 text-xs text-ink-faint">
           {t('sheet.generated', { date: dateTime(new Date().toISOString(), locale) })}
           {s.partition?.updatedAt &&
             ` · ${t('stats.updatedAt', { date: dateTime(s.partition.updatedAt, locale) })}`}
         </footer>
       </article>
+      {pro.ok && (
+        <div className="no-print mx-auto w-full max-w-3xl">
+          <ProGames data={pro.data} locale={locale} />
+        </div>
+      )}
     </PageShell>
   );
 }

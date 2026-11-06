@@ -1,5 +1,7 @@
 import { z } from 'zod';
+import { roleSchema } from '../constants/riot';
 import { ESPORTS_LEAGUE_CODES } from '../constants/esports';
+import { localeSchema, statSchema } from './api';
 
 /** "CBLOL,LCK" → ["CBLOL","LCK"]; vazio = todas as ligas. */
 const leagueList = z
@@ -71,3 +73,45 @@ export const esportsResponseSchema = z.object({
   attribution: z.string().nullable(),
 });
 export type EsportsResponse = z.infer<typeof esportsResponseSchema>;
+
+const proIconSchema = z.object({
+  name: z.string(),
+  image: z.string().nullable(),
+});
+
+export const proGamesQuerySchema = z.object({
+  role: roleSchema.optional(),
+  locale: localeSchema,
+});
+export type ProGamesQuery = z.input<typeof proGamesQuerySchema>;
+
+export const proGameSchema = z.object({
+  id: z.string(),
+  player: z.string(),
+  team: z.string(),
+  opponentTeam: z.string().nullable(),
+  league: z.string().nullable(),
+  region: z.string().nullable(),
+  role: roleSchema,
+  playedAt: z.string().datetime(),
+  lengthSeconds: z.number().int().nullable(),
+  kills: z.number().int(),
+  deaths: z.number().int(),
+  assists: z.number().int(),
+  win: z.boolean().nullable(),
+  keystone: proIconSchema.nullable(),
+  items: z.array(proIconSchema),
+  opponent: proIconSchema.extend({ slug: z.string().nullable() }).nullable(),
+});
+
+export const proGamesResponseSchema = z.object({
+  sample: z.number().int(),
+  stats: statSchema,
+  kda: z.number(),
+  keystone: proIconSchema.nullable(),
+  commonItems: z.array(proIconSchema),
+  games: z.array(proGameSchema),
+  updatedAt: z.string().datetime().nullable(),
+  attribution: z.string(),
+});
+export type ProGamesResponse = z.infer<typeof proGamesResponseSchema>;

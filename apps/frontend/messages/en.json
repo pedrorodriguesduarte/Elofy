@@ -17,7 +17,8 @@
     "runes": "Runes",
     "patch": "Patch {patch}",
     "patchNotes": "Official patch notes",
-    "searchPlaceholder": "Search summoner (Name#TAG)"
+    "searchPlaceholder": "Search summoner (Name#TAG)",
+    "searchShort": "Summoner (Name#TAG)"
   },
   "home": {
     "eyebrow": "BR server · official Riot data",
@@ -39,16 +40,42 @@
   },
   "filters": {
     "platform": "Region",
+    "platforms": {
+      "BR1": "Brazil",
+      "LA1": "LAN",
+      "LA2": "LAS",
+      "NA1": "North America",
+      "EUW1": "Europe West",
+      "EUN1": "Europe Nordic & East",
+      "KR": "Korea",
+      "JP1": "Japan",
+      "OC1": "Oceania",
+      "TR1": "Turkey",
+      "RU": "Russia",
+      "PH2": "Philippines",
+      "SG2": "Singapore",
+      "TH2": "Thailand",
+      "TW2": "Taiwan",
+      "VN2": "Vietnam"
+    },
     "queue": "Queue",
     "tier": "Rank",
     "role": "Role",
     "patch": "Patch",
+    "opponent": "Opponent",
+    "opponentPick": "Choose",
+    "opponentSearch": "Search opponent",
+    "opponentPlaceholder": "Champion name",
+    "opponentNone": "Clear",
+    "opponentEmpty": "No champion found.",
     "auto": "Automatic",
     "apply": "Apply",
     "queues": {
       "RANKED_SOLO_5x5": "Solo/Duo",
       "RANKED_FLEX_SR": "Flex"
-    }
+    },
+    "hasData": "has sample",
+    "clearChoice": "Clear {name}"
   },
   "roles": {
     "ALL": "All",
@@ -141,6 +168,18 @@
     "notFound": "Champion not found.",
     "minGames": "Min. {count} games"
   },
+  "pro": {
+    "title": "Pro players",
+    "subtitle": "Recent public pro games on this champion. The rune and items are the final ones, not the purchase order.",
+    "empty": "No pro games for this champion in this role yet.",
+    "unavailable": "The pro list did not load just now.",
+    "winRate": "Win rate",
+    "record": "{wins}W / {losses}L",
+    "kda": "KDA",
+    "keystone": "Most used keystone",
+    "items": "Most frequent items",
+    "vs": "vs"
+  },
   "common": {
     "loading": "Loading…",
     "error": "Something went wrong",
@@ -185,6 +224,8 @@
     "generated": "Generated {date} · Elofy",
     "vs": "Versus",
     "pickOpponent": "Choose the opponent",
+    "noSample": "No games against this opponent in this rank, patch and role yet. The runes stay the ones for this filter.",
+    "noPartition": "This champion has no games in this rank, patch and region yet. A dot marks the ranks that already have a sample.",
     "broadcast": "Broadcast mode",
     "broadcastOff": "Full sheet"
   },
@@ -264,6 +305,7 @@
       "current": "{tier}",
       "next": "{tier}",
       "noData": "Not enough sample for your rank/role yet.",
+      "youOnly": "Your averages are in the You column. {tier} does not have 30 player-games yet, so that average stays unpublished.",
       "noRank": "Play ranked Solo/Duo games to see the comparison.",
       "apex": "You are at the top; we compare against your own rank.",
       "metrics": {
@@ -293,7 +335,8 @@
       },
       "since": "Plan created {date}",
       "waiting": "Play ranked games to measure the goals.",
-      "stored": "The plan is saved only in this browser."
+      "stored": "The plan is saved only in this browser.",
+      "compared": "You are at {you}. {tier} is at {ref}."
     },
     "older": "Older matches",
     "newer": "More recent",
@@ -328,6 +371,7 @@
       "1440": "1 day"
     },
     "empty": "No matches for this period and filter.",
+    "unavailable": "The schedule has not arrived yet. Leaguepedia is limiting the query, so the calendar does not invent matches.",
     "more": "+{count}",
     "bestOf": "Bo{n}",
     "tbd": "TBD",
@@ -406,12 +450,27 @@
       "basic": "Basic"
     }
   },
+  "match": {
+    "title": "Match",
+    "blue": "Blue team",
+    "red": "Red team",
+    "you": "You",
+    "back": "Back to profile",
+    "stats": "CS {cs} · gold {gold} · damage {damage} · vision {vision}",
+    "items": "Items",
+    "runes": "Runes"
+  },
   "runes": {
     "title": "Runes",
+    "pick": "Champion",
+    "applied": "{champion} at {role}: the most played runes in this sample are marked.",
+    "noBuild": "No aggregated runes yet for this champion in this role, region and filter. Nothing is marked rather than guessing.",
     "subtitle": "Rune trees for the current patch. The first row of each tree holds the keystones.",
     "keystones": "Keystones",
     "empty": "Runes not synced yet. Run pnpm sync:static.",
-    "spells": "Summoner spells"
+    "spells": "Summoner spells",
+    "pickPlaceholder": "Type a champion name",
+    "noOpponent": "Runes per opponent are not aggregated yet: the marks use all of the champion’s games in this role."
   },
   "abilities": {
     "title": "Abilities",
@@ -492,5 +551,11 @@
       "howTo": "How to get the key",
       "waiting": "Key ok, waiting for the first games (10–30 min)."
     }
+  },
+  "noSample": {
+    "region": "No matches collected from {region} in this queue yet.",
+    "tier": "{tier} in {region} has no sample yet.",
+    "patch": "Patch {patch} has no sample in {region} for this filter yet.",
+    "hint": "Collection covers every region and rank; numbers show up once the first matches of this slice are aggregated. We never fill gaps with another region or rank."
   }
 }

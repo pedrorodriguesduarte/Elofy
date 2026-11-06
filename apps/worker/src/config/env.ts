@@ -1,9 +1,4 @@
-import {
-  LEAGUE_DIVISIONS,
-  LEAGUE_QUEUE_TYPES,
-  LEAGUE_TIERS_WITH_DIVISION,
-  RIOT_PLATFORMS,
-} from '@elofy/shared';
+import { ALL_TIERS, LEAGUE_DIVISIONS, LEAGUE_QUEUE_TYPES, RIOT_PLATFORMS } from '@elofy/shared';
 import { z } from 'zod';
 
 const bool = z
@@ -22,21 +17,35 @@ const envSchema = z.object({
   /** Sem chave, o worker só sincroniza Data Dragon e agrega o que já existe. */
   RIOT_API_KEY: z.string().optional(),
   RIOT_PLATFORM: z.enum(RIOT_PLATFORMS).default('BR1'),
+  /**
+   * Regiões coletadas (vírgula). Padrão: todas as plataformas da Riot, com o BR1 primeiro.
+   * Cada região tem o próprio limite na Riot e vira a própria partição de estatísticas.
+   */
+  INGEST_PLATFORMS: z
+    .string()
+    .default(RIOT_PLATFORMS.join(','))
+    .transform((v) =>
+      v
+        .split(',')
+        .map((p) => p.trim().toUpperCase())
+        .filter(Boolean),
+    )
+    .pipe(z.array(z.enum(RIOT_PLATFORMS)).min(1)),
   /** Limite de aplicação no formato da Riot (max:segundos). Padrão = chave pessoal/dev. */
   RIOT_APP_RATE_LIMIT: z.string().default('20:1,100:120'),
 
   INGEST_QUEUE: z.enum(LEAGUE_QUEUE_TYPES).default('RANKED_SOLO_5x5'),
-  /** Elos coletados (vírgula). Cada elo vira uma partição de estatísticas. */
+  /** Elos coletados (vírgula). Cada elo vira uma partição. Padrão: do Ferro ao Desafiante. */
   INGEST_TIERS: z
     .string()
-    .default('SILVER,GOLD,PLATINUM,EMERALD')
+    .default(ALL_TIERS.join(','))
     .transform((v) =>
       v
         .split(',')
         .map((t) => t.trim().toUpperCase())
         .filter(Boolean),
     )
-    .pipe(z.array(z.enum(LEAGUE_TIERS_WITH_DIVISION)).min(1)),
+    .pipe(z.array(z.enum(ALL_TIERS)).min(1)),
   INGEST_DIVISION: z.enum(LEAGUE_DIVISIONS).default('IV'),
   INGEST_PLAYER_CAP: z.coerce.number().int().positive().default(20),
   INGEST_MATCHES_PER_PLAYER: z.coerce.number().int().min(1).max(100).default(20),

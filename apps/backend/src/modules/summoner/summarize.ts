@@ -2,6 +2,7 @@ import { type LeagueEntryDto, type MatchDto } from '@elofy/riot-client';
 import {
   ALL_TIERS,
   type Gap,
+  type MatchDetail,
   type MatchSummary,
   MATCH_QUEUE_IDS,
   type Metrics,
@@ -58,6 +59,65 @@ export function summarizeMatch(
     items,
     spells: [me.summoner1Id, me.summoner2Id].map((id) => catalog.asset('spell', id)),
     keystone: keystoneId ? catalog.asset('rune', keystoneId) : null,
+  };
+}
+
+/** Os dez jogadores da partida, sem PUUID. `you` marca quem pediu o detalhe. */
+export function presentMatch(match: MatchDto, puuid: string | null, catalog: Catalog): MatchDetail {
+  return {
+    matchId: match.metadata.matchId,
+    queueId: match.info.queueId,
+    startedAt: new Date(match.info.gameCreation).toISOString(),
+    durationSec: durationSec(match.info),
+    platform: match.info.platformId,
+    players: match.info.participants.map((player) => {
+      const champion = catalog.champion(player.championId);
+      const primary = player.perks.styles[0];
+      const secondary = player.perks.styles[1];
+      const keystoneId = primary?.selections[0]?.perk;
+      const slot = (id: number) => (id > 0 ? catalog.asset('item', id) : null);
+      const name =
+        player.riotIdGameName && player.riotIdTagline
+          ? `${player.riotIdGameName}#${player.riotIdTagline}`
+          : null;
+      return {
+        teamId: player.teamId,
+        you: puuid !== null && player.puuid === puuid,
+        name,
+        champion: {
+          id: champion.id,
+          slug: champion.slug,
+          name: champion.name,
+          image: champion.image,
+        },
+        role: parseRole(player.teamPosition),
+        win: player.win,
+        kills: player.kills,
+        deaths: player.deaths,
+        assists: player.assists,
+        cs: (player.totalMinionsKilled ?? 0) + (player.neutralMinionsKilled ?? 0),
+        visionScore: player.visionScore ?? 0,
+        goldEarned: player.goldEarned ?? 0,
+        damageToChampions: player.totalDamageDealtToChampions ?? 0,
+        level: player.champLevel ?? null,
+        items: [
+          player.item0,
+          player.item1,
+          player.item2,
+          player.item3,
+          player.item4,
+          player.item5,
+        ].map(slot),
+        trinket: slot(player.item6),
+        spells: [player.summoner1Id, player.summoner2Id].map((id) => catalog.asset('spell', id)),
+        keystone: keystoneId ? catalog.asset('rune', keystoneId) : null,
+        primaryStyle: primary ? catalog.asset('rune_style', primary.style) : null,
+        secondaryStyle: secondary ? catalog.asset('rune_style', secondary.style) : null,
+        runes: [...(primary?.selections ?? []), ...(secondary?.selections ?? [])].map((perk) =>
+          catalog.asset('rune', perk.perk),
+        ),
+      };
+    }),
   };
 }
 

@@ -60,6 +60,52 @@ export const matchSummarySchema = z.object({
 });
 export type MatchSummary = z.infer<typeof matchSummarySchema>;
 
+export const matchPlayerSchema = z.object({
+  teamId: z.number().int(),
+  you: z.boolean(),
+  name: z.string().nullable(),
+  champion: championRefSchema,
+  role: roleSchema.nullable(),
+  win: z.boolean(),
+  kills: z.number().int(),
+  deaths: z.number().int(),
+  assists: z.number().int(),
+  cs: z.number().int(),
+  visionScore: z.number(),
+  goldEarned: z.number().int(),
+  damageToChampions: z.number().int(),
+  level: z.number().int().nullable(),
+  /** Seis slots na ordem da partida. Null é slot vazio, para a fileira não entortar. */
+  items: z.array(assetSchema.nullable()),
+  trinket: assetSchema.nullable(),
+  spells: z.array(assetSchema),
+  keystone: assetSchema.nullable(),
+  /** Árvore primária e secundária (o estilo, não as runas). */
+  primaryStyle: assetSchema.nullable(),
+  secondaryStyle: assetSchema.nullable(),
+  /** Runas na ordem: quatro da primária e duas da secundária. */
+  runes: z.array(assetSchema),
+});
+export type MatchPlayer = z.infer<typeof matchPlayerSchema>;
+
+export const matchDetailSchema = z.object({
+  matchId: z.string(),
+  queueId: z.number().int(),
+  startedAt: z.string().datetime(),
+  durationSec: z.number().int(),
+  platform: z.string(),
+  players: z.array(matchPlayerSchema),
+});
+export type MatchDetail = z.infer<typeof matchDetailSchema>;
+
+export const matchDetailQuerySchema = z.object({
+  platform: riotPlatformSchema.default('BR1'),
+  /** Marca o jogador na partida. O PUUID não volta na resposta. */
+  riotId: riotIdSchema.optional(),
+  locale: localeSchema,
+});
+export type MatchDetailQuery = z.input<typeof matchDetailQuerySchema>;
+
 export const PERFORMANCE_METRICS = [
   'csPerMin',
   'visionPerMin',

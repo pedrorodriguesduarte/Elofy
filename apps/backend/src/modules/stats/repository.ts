@@ -87,6 +87,21 @@ export async function getChampionStats(
     .orderBy(desc(championStats.games));
 }
 
+/** Em quais partições (e funções) o campeão tem jogos. Usado no modo automático. */
+export async function getChampionPartitions(db: Database, championId: number) {
+  return db
+    .select({
+      patch: championStats.patch,
+      platform: championStats.platform,
+      queueId: championStats.queueId,
+      tier: championStats.tier,
+      role: championStats.role,
+      games: championStats.games,
+    })
+    .from(championStats)
+    .where(eq(championStats.championId, championId));
+}
+
 export async function getBuildOptions(
   db: Database,
   p: PartitionKey,

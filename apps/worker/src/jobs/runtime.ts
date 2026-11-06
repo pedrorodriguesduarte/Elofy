@@ -1,4 +1,4 @@
-import { LEAGUE_TIERS_WITH_DIVISION } from '@elofy/shared';
+import { LEAGUE_APEX_TIERS, LEAGUE_TIERS_WITH_DIVISION, RIOT_PLATFORMS } from '@elofy/shared';
 import { RiotApiError } from '@elofy/riot-client';
 import { type Job, Queue, UnrecoverableError, Worker } from 'bullmq';
 import { type Redis } from 'ioredis';
@@ -47,7 +47,8 @@ export function createIngestWorker(connection: Redis, ctx: JobContext, concurren
 }
 
 /** Agendamentos recorrentes (idempotentes: upsert pelo id). */
-const ALL_INGEST_TIERS = LEAGUE_TIERS_WITH_DIVISION;
+const ALL_INGEST_TIERS = [...LEAGUE_TIERS_WITH_DIVISION, ...LEAGUE_APEX_TIERS];
+const APEX = new Set<string>(LEAGUE_APEX_TIERS);
 
 export async function scheduleRecurringJobs(queue: Queue, ctx: JobContext): Promise<void> {
   const { env } = ctx;
@@ -63,30 +64,43 @@ export async function scheduleRecurringJobs(queue: Queue, ctx: JobContext): Prom
     { name: 'sync-esports', data: {} },
   );
   await queue.upsertJobScheduler(
+    'sync-pro-games',
+    { every: 6 * 3600_000 },
+    { name: 'sync-pro-games', data: {} },
+  );
+  await queue.upsertJobScheduler(
     'aggregate',
     { every: env.AGGREGATE_EVERY_MINUTES * 60_000 },
     { name: 'aggregate', data: {} },
   );
-  // Um agendamento por elo (INGEST_TIERS); o antigo agendamento único é removido.
+  // Um agendamento por região × elo. Ids antigos (só elo, ou com ":") são removidos.
   await queue.removeJobScheduler('seed-players');
   for (const tier of ALL_INGEST_TIERS) {
-    const id = `seed-players:${tier}`;
-    if (ctx.riot && env.INGEST_TIERS.includes(tier)) {
-      await queue.upsertJobScheduler(
-        id,
-        { every: env.INGEST_EVERY_MINUTES * 60_000 },
-        {
-          name: 'seed-players',
-          data: {
-            queue: env.INGEST_QUEUE,
-            tier,
-            division: env.INGEST_DIVISION,
-            playerCap: env.INGEST_PLAYER_CAP,
+    const division = APEX.has(tier) ? 'I' : env.INGEST_DIVISION;
+    await queue.removeJobScheduler(`seed-players:${tier}`);
+    await queue.removeJobScheduler(`seed-players-${tier}-${division}`);
+    for (const platform of RIOT_PLATFORMS) {
+      const wanted =
+        ctx.riot && env.INGEST_TIERS.includes(tier) && env.INGEST_PLATFORMS.includes(platform);
+      const id = `seed-players-${platform}-${tier}-${division}`;
+      if (wanted) {
+        await queue.upsertJobScheduler(
+          id,
+          { every: env.INGEST_EVERY_MINUTES * 60_000 },
+          {
+            name: 'seed-players',
+            data: {
+              queue: env.INGEST_QUEUE,
+              tier,
+              division,
+              playerCap: env.INGEST_PLAYER_CAP,
+              platform,
+            },
           },
-        },
-      );
-    } else {
-      await queue.removeJobScheduler(id);
+        );
+      } else {
+        await queue.removeJobScheduler(id);
+      }
     }
   }
 }

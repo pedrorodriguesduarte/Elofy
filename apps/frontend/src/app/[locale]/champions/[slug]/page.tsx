@@ -1,13 +1,14 @@
 import { championQuerySchema, type ChampionResponse } from '@elofy/shared';
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { AbilityList } from '@/components/champion/ability-list';
 import { AssetIcon } from '@/components/champion/asset-icon';
+import { ChampionStage } from '@/components/champion/champion-stage';
 import { BuildOptionList, SkillKey } from '@/components/champion/build-option-list';
 import { ByTierChart } from '@/components/champion/by-tier-chart';
 import { MatchupTable } from '@/components/champion/matchup-table';
+import { ProGames } from '@/components/champion/pro-games';
 import { SkinGallery } from '@/components/champion/skin-gallery';
 import { FilterBar } from '@/components/filters/filter-bar';
 import { RoleTabs } from '@/components/filters/role-tabs';
@@ -85,16 +86,30 @@ export default async function ChampionPage({ params, searchParams }: Props) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
   const t = await getTranslations();
-  const [{ filters, result }, meta] = await Promise.all([
-    load(slug, locale, await searchParams),
+  const raw = await searchParams;
+  const opponentSlug =
+    typeof raw.opponent === 'string' && /^[A-Za-z0-9]{1,40}$/.test(raw.opponent)
+      ? raw.opponent
+      : undefined;
+  const [{ filters, result }, meta, roster] = await Promise.all([
+    load(slug, locale, raw),
     attempt(api.getMetaFilters()),
+    attempt(api.getChampions(locale)),
   ]);
   if (!result.ok) return <ApiDown />;
   const data: ChampionResponse = result.data;
   const { champion, summary, builds, partition, role, details } = data;
-  const query: Record<string, string> = partition
-    ? { tier: partition.tier, patch: partition.patch, queue: partition.queue }
-    : {};
+  const pro = await attempt(
+    api.getProGames(champion.slug, {
+      role: role ?? filters.role ?? undefined,
+      locale,
+    }),
+  );
+  const query: Record<string, string> = {
+    platform: partition?.platform ?? filters.platform ?? 'BR1',
+    queue: partition?.queue ?? filters.queue,
+    ...(partition ? { tier: partition.tier, patch: partition.patch } : {}),
+  };
   const { best, worst } = splitMatchups(data.matchups, MATCHUP_MIN_GAMES);
   const explain =
     (kind: Parameters<typeof explainOption>[1]) => (o: Parameters<typeof explainOption>[2]) =>
@@ -103,101 +118,79 @@ export default async function ChampionPage({ params, searchParams }: Props) {
 
   return (
     <div className="grid gap-8 pb-10">
-      {/* Hero com a splash art oficial */}
-      <section className="relative isolate overflow-hidden border-b border-line">
-        {details && (
-          <Image
-            src={details.splash}
-            alt=""
-            fill
-            priority
-            unoptimized
-            sizes="100vw"
-            className="-z-10 object-cover object-[50%_20%] opacity-45"
-          />
-        )}
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-background via-background/80 to-background/20" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-transparent to-transparent" />
-        <div className="mx-auto grid w-full max-w-[1440px] grid-cols-[auto_1fr_auto] items-end gap-8 px-8 pt-16 pb-10 tablet:grid-cols-[auto_1fr] tablet:px-5 mobile:gap-4 mobile:px-4 mobile:pt-10">
-          <AssetIcon
-            asset={champion}
-            size={112}
-            className="border-2 border-gold/60 shadow-[0_0_40px_rgb(240_192_72/25%)] mobile:h-20 mobile:w-20"
-          />
-          <div className="grid gap-3">
-            <div className="flex flex-wrap gap-2">
-              {champion.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="border border-gold/40 bg-background/60 px-2 py-0.5 text-[11px] tracking-wider text-gold uppercase"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-            <h1 className="text-5xl font-bold text-ink mobile:text-3xl">{champion.name}</h1>
-            {champion.title && (
-              <p className="text-lg text-ink-muted capitalize">{champion.title}</p>
-            )}
-            {data.roles.length > 0 && (
-              <nav aria-label={t('champion.roles')} className="flex flex-wrap gap-2">
-                {data.roles.map((r) => (
-                  <Link
-                    key={r.role}
-                    href={{
-                      pathname: `/champions/${champion.slug}`,
-                      query: { ...query, role: r.role },
-                    }}
-                    aria-current={r.role === role ? 'page' : undefined}
-                    className={`inline-flex min-h-11 items-center gap-2 border bg-background/60 px-3 text-sm ${r.role === role ? 'border-gold text-gold' : 'border-line text-ink-muted hover:text-ink'}`}
-                  >
-                    <RoleIcon role={r.role} size={18} />
-                    {t(`roles.${r.role}`)}{' '}
-                    <span className="tabular text-xs">{percent(r.pickRate, locale)}</span>
-                  </Link>
-                ))}
-              </nav>
-            )}
+      <ChampionStage
+        championName={champion.name}
+        portrait={champion}
+        skins={details?.skins ?? []}
+        fallbackSplash={details?.splash ?? null}
+      >
+        <div className="grid gap-3">
+          <div className="flex flex-wrap gap-2">
+            {champion.tags.map((tag) => (
+              <span
+                key={tag}
+                className="border border-gold/40 bg-background/60 px-2 py-0.5 text-[11px] tracking-wider text-gold uppercase"
+              >
+                {tag}
+              </span>
+            ))}
           </div>
-          {summary && (
-            <dl className="grid grid-cols-5 gap-6 border border-line bg-background/70 p-4 backdrop-blur tablet:col-span-2 mobile:grid-cols-3 mobile:gap-3">
-              <div className="grid justify-items-start gap-1">
-                <dt className="text-xs text-ink-muted">{t('stats.grade')}</dt>
-                <dd>
-                  <GradeBadge grade={summary.grade} size="lg" />
-                </dd>
-              </div>
-              <div className="grid gap-1">
-                <dt className="text-xs text-ink-muted">{t('stats.winRate')}</dt>
-                <dd className="text-xl">
-                  <WinRate stats={summary.stats} />
-                </dd>
-              </div>
-              <div className="grid gap-1">
-                <dt className="text-xs text-ink-muted">{t('stats.pickRate')}</dt>
-                <dd className="tabular text-xl font-semibold">
-                  {percent(summary.pickRate, locale)}
-                </dd>
-              </div>
-              <div className="grid gap-1">
-                <dt className="text-xs text-ink-muted">{t('stats.banRate')}</dt>
-                <dd className="tabular text-xl font-semibold">
-                  {percent(summary.banRate, locale)}
-                </dd>
-              </div>
-              <div className="grid gap-1">
-                <dt className="text-xs text-ink-muted">{t('stats.sample')}</dt>
-                <dd className="grid gap-1">
-                  <span className="tabular text-xl font-semibold">
-                    {integer(summary.stats.games, locale)}
-                  </span>
-                  <ConfidenceBadge seal={summary.stats.seal} games={summary.stats.games} />
-                </dd>
-              </div>
-            </dl>
+          <h1 className="text-5xl font-bold text-ink mobile:text-3xl">{champion.name}</h1>
+          {champion.title && <p className="text-lg text-ink-muted capitalize">{champion.title}</p>}
+          {data.roles.length > 0 && (
+            <nav aria-label={t('champion.roles')} className="flex flex-wrap gap-2">
+              {data.roles.map((r) => (
+                <Link
+                  key={r.role}
+                  href={{
+                    pathname: `/champions/${champion.slug}`,
+                    query: { ...query, role: r.role },
+                  }}
+                  aria-current={r.role === role ? 'page' : undefined}
+                  className={`inline-flex min-h-11 items-center gap-2 border bg-background/60 px-3 text-sm ${r.role === role ? 'border-gold text-gold' : 'border-line text-ink-muted hover:text-ink'}`}
+                >
+                  <RoleIcon role={r.role} size={18} />
+                  {t(`roles.${r.role}`)}{' '}
+                  <span className="tabular text-xs">{percent(r.pickRate, locale)}</span>
+                </Link>
+              ))}
+            </nav>
           )}
         </div>
-      </section>
+        {summary && (
+          <dl className="grid grid-cols-5 gap-6 border border-line bg-background/70 p-4 mobile:grid-cols-3 mobile:gap-3">
+            <div className="grid justify-items-start gap-1">
+              <dt className="text-xs text-ink-muted">{t('stats.grade')}</dt>
+              <dd>
+                <GradeBadge grade={summary.grade} size="lg" />
+              </dd>
+            </div>
+            <div className="grid gap-1">
+              <dt className="text-xs text-ink-muted">{t('stats.winRate')}</dt>
+              <dd className="text-xl">
+                <WinRate stats={summary.stats} />
+              </dd>
+            </div>
+            <div className="grid gap-1">
+              <dt className="text-xs text-ink-muted">{t('stats.pickRate')}</dt>
+              <dd className="tabular text-xl font-semibold">{percent(summary.pickRate, locale)}</dd>
+            </div>
+            <div className="grid gap-1">
+              <dt className="text-xs text-ink-muted">{t('stats.banRate')}</dt>
+              <dd className="tabular text-xl font-semibold">{percent(summary.banRate, locale)}</dd>
+            </div>
+            <div className="grid gap-1">
+              <dt className="text-xs text-ink-muted">{t('stats.sample')}</dt>
+              <dd className="grid gap-1">
+                <span className="tabular text-xl font-semibold">
+                  {integer(summary.stats.games, locale)}
+                </span>
+                <ConfidenceBadge seal={summary.stats.seal} games={summary.stats.games} />
+              </dd>
+            </div>
+          </dl>
+        )}
+      </ChampionStage>
 
       <div className="mx-auto grid w-full max-w-[1440px] gap-6 px-8 tablet:px-5 mobile:px-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
@@ -207,12 +200,23 @@ export default async function ChampionPage({ params, searchParams }: Props) {
               partitions={meta.ok ? meta.data.partitions : []}
               realPatches={meta.ok ? meta.data.patches : []}
               values={{
+                platform: filters.platform,
                 role: filters.role ?? role ?? undefined,
                 tier: filters.tier,
                 patch: filters.patch,
                 queue: filters.queue,
+                opponent: opponentSlug,
               }}
-              fields={['tier', 'patch', 'queue']}
+              opponents={
+                roster.ok
+                  ? roster.data.champions.map((item) => ({
+                      slug: item.slug,
+                      name: item.name,
+                      image: item.image,
+                    }))
+                  : []
+              }
+              fields={['platform', 'tier', 'patch', 'queue']}
             />
           </div>
           <div className="flex items-center gap-4">
@@ -227,6 +231,36 @@ export default async function ChampionPage({ params, searchParams }: Props) {
             )}
           </div>
         </div>
+
+        {opponentSlug &&
+          (() => {
+            const matchup = data.matchups.find(
+              (item) => item.opponent.slug.toLowerCase() === opponentSlug.toLowerCase(),
+            );
+            const named =
+              matchup?.opponent ??
+              (roster.ok
+                ? roster.data.champions.find(
+                    (item) => item.slug.toLowerCase() === opponentSlug.toLowerCase(),
+                  )
+                : undefined);
+            if (!named) return null;
+            return (
+              <div className="flex flex-wrap items-center gap-3 border border-arc/40 bg-arc/5 p-3">
+                <span className="text-xs text-ink-muted uppercase">{t('sheet.vs')}</span>
+                <AssetIcon asset={named} size={36} />
+                <span className="font-medium">{named.name}</span>
+                {matchup ? (
+                  <span className="ml-auto flex items-center gap-3">
+                    <WinRate stats={matchup.stats} compact />
+                    <ConfidenceBadge seal={matchup.stats.seal} games={matchup.stats.games} />
+                  </span>
+                ) : (
+                  <span className="text-sm text-ink-muted">{t('sheet.noSample')}</span>
+                )}
+              </div>
+            );
+          })()}
 
         {summary ? (
           <div className="grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-6 tablet:grid-cols-1">
@@ -301,6 +335,14 @@ export default async function ChampionPage({ params, searchParams }: Props) {
         ) : (
           <p className="border border-dashed border-line p-5 text-sm text-ink-muted">
             {ta('noStats')}
+          </p>
+        )}
+
+        {pro.ok ? (
+          <ProGames data={pro.data} locale={locale} />
+        ) : (
+          <p className="border border-dashed border-line p-5 text-sm text-ink-muted">
+            {t('pro.unavailable')}
           </p>
         )}
 

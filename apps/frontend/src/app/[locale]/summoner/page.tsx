@@ -59,7 +59,10 @@ export default async function SummonerPage({ params, searchParams }: Props) {
   }
 
   const result = await attempt(
-    api.getSummoner({ riotId: riotIdRaw, platform, start, locale }, { cache: 'no-store' }),
+    api.getSummoner(
+      { riotId: riotIdRaw, platform, start, count: 20, locale },
+      { cache: 'no-store' },
+    ),
   );
   if (!result.ok) {
     const message =
@@ -158,7 +161,7 @@ export default async function SummonerPage({ params, searchParams }: Props) {
                 {t('summoner.olderPage', { from: s.page.start + 1 })}
               </p>
             )}
-            <MatchList matches={s.matches} />
+            <MatchList matches={s.matches} platform={platform} riotId={riotIdRaw} />
             {(s.page.start > 0 || canGoNext) && (
               <nav
                 aria-label={t('summoner.history')}

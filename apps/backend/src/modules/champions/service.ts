@@ -14,11 +14,12 @@ import {
 } from '@elofy/shared';
 import { notFound } from '../../lib/errors';
 import { loadCatalog } from '../stats/catalog';
-import { allPartitions, pickPartition } from '../stats/partition';
+import { allPartitions, pickPartition, pickPartitionForChampion } from '../stats/partition';
 import {
   getBuildOptions,
   getChampionByTier,
   getChampionDetails,
+  getChampionPartitions,
   getChampionStats,
   getMatchups,
 } from '../stats/repository';
@@ -35,7 +36,14 @@ export async function getChampion(db: Database, slug: string, q: Query): Promise
   const champion = { ...entry };
   const details = await loadDetails(db, catalog, q.locale as AppLocale, champion.id, champion.slug);
 
-  const partition = pickPartition(await allPartitions(db), q);
+  const partitions = await allPartitions(db);
+  // Modo automático (sem elo ou sem patch): usa a partição mais recente em que ESTE campeão
+  // tem jogos. Sem nenhuma, cai na partição geral e a resposta vem sem amostra do campeão.
+  const auto = !q.tier || !q.patch;
+  const partition =
+    (auto
+      ? pickPartitionForChampion(partitions, await getChampionPartitions(db, champion.id), q)
+      : null) ?? pickPartition(partitions, q);
   const empty: ChampionResponse = {
     partition: partition?.info ?? null,
     champion,

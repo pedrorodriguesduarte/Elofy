@@ -210,7 +210,7 @@ export default async function CalendarPage({ params, searchParams }: Props) {
 
       {view === 'list' &&
         (result.data.matches.length === 0 ? (
-          <EmptyState title={t('empty')} />
+          <EmptyState title={result.data.syncedAt ? t('empty') : t('unavailable')} />
         ) : (
           <div className="grid gap-6">
             {days

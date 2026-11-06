@@ -17,7 +17,8 @@
     "runes": "Runas",
     "patch": "Patch {patch}",
     "patchNotes": "Notas de atualização oficiais",
-    "searchPlaceholder": "Buscar invocador (Nome#TAG)"
+    "searchPlaceholder": "Buscar invocador (Nome#TAG)",
+    "searchShort": "Invocador (Nome#TAG)"
   },
   "home": {
     "eyebrow": "Servidor BR · dados oficiais da Riot",
@@ -39,16 +40,42 @@
   },
   "filters": {
     "platform": "Região",
+    "platforms": {
+      "BR1": "Brasil",
+      "LA1": "LAN",
+      "LA2": "LAS",
+      "NA1": "América do Norte",
+      "EUW1": "Europa Oeste",
+      "EUN1": "Europa Nórdica e Leste",
+      "KR": "Coreia",
+      "JP1": "Japão",
+      "OC1": "Oceania",
+      "TR1": "Turquia",
+      "RU": "Rússia",
+      "PH2": "Filipinas",
+      "SG2": "Singapura",
+      "TH2": "Tailândia",
+      "TW2": "Taiwan",
+      "VN2": "Vietnã"
+    },
     "queue": "Fila",
     "tier": "Elo",
     "role": "Função",
     "patch": "Patch",
+    "opponent": "Adversário",
+    "opponentPick": "Escolher",
+    "opponentSearch": "Buscar adversário",
+    "opponentPlaceholder": "Nome do campeão",
+    "opponentNone": "Limpar",
+    "opponentEmpty": "Nenhum campeão encontrado.",
     "auto": "Automático",
     "apply": "Aplicar",
     "queues": {
       "RANKED_SOLO_5x5": "Solo/Duo",
       "RANKED_FLEX_SR": "Flexível"
-    }
+    },
+    "hasData": "com amostra",
+    "clearChoice": "Limpar {name}"
   },
   "roles": {
     "ALL": "Todas",
@@ -141,6 +168,18 @@
     "notFound": "Campeão não encontrado.",
     "minGames": "Mín. {count} partidas"
   },
+  "pro": {
+    "title": "Profissionais",
+    "subtitle": "Jogos públicos recentes com este campeão. A runa e os itens são os finais da partida, não a ordem de compra.",
+    "empty": "Ainda não há jogos profissionais deste campeão nessa função.",
+    "unavailable": "A lista de profissionais não carregou agora.",
+    "winRate": "Vitória",
+    "record": "{wins}V / {losses}D",
+    "kda": "KDA",
+    "keystone": "Runa mais usada",
+    "items": "Itens mais frequentes",
+    "vs": "vs"
+  },
   "common": {
     "loading": "Carregando…",
     "error": "Algo deu errado",
@@ -185,6 +224,8 @@
     "generated": "Gerado em {date} · Elofy",
     "vs": "Contra",
     "pickOpponent": "Escolha o oponente",
+    "noSample": "Neste elo, patch e função ainda não há partidas contra esse adversário. As runas continuam as deste filtro.",
+    "noPartition": "Neste elo, patch e região ainda não há partidas deste campeão. O ponto ao lado do elo marca onde já existe amostra.",
     "broadcast": "Modo transmissão",
     "broadcastOff": "Ficha completa"
   },
@@ -264,6 +305,7 @@
       "current": "{tier}",
       "next": "{tier}",
       "noData": "Ainda não há amostra suficiente do seu elo/função para comparar.",
+      "youOnly": "Suas médias estão na coluna Você. A média de {tier} ainda não chega a 30 jogadores-partida, então não publicamos o número.",
       "noRank": "Jogue partidas ranqueadas Solo/Duo para ver o comparativo.",
       "apex": "Você já está no topo; comparamos com a média do seu elo.",
       "metrics": {
@@ -293,7 +335,8 @@
       },
       "since": "Plano criado em {date}",
       "waiting": "Jogue partidas ranqueadas para medir as metas.",
-      "stored": "O plano fica salvo só neste navegador."
+      "stored": "O plano fica salvo só neste navegador.",
+      "compared": "Você está em {you}. {tier} está em {ref}."
     },
     "older": "Partidas anteriores",
     "newer": "Mais recentes",
@@ -328,6 +371,7 @@
       "1440": "1 dia"
     },
     "empty": "Nenhuma partida nesse período e filtro.",
+    "unavailable": "A agenda ainda não chegou. A Leaguepedia está limitando a consulta, então o calendário não inventa jogo.",
     "more": "+{count}",
     "bestOf": "MD{n}",
     "tbd": "A definir",
@@ -406,12 +450,27 @@
       "basic": "Básicos"
     }
   },
+  "match": {
+    "title": "Partida",
+    "blue": "Time azul",
+    "red": "Time vermelho",
+    "you": "Você",
+    "back": "Voltar ao perfil",
+    "stats": "CS {cs} · ouro {gold} · dano {damage} · visão {vision}",
+    "items": "Itens",
+    "runes": "Runas"
+  },
   "runes": {
     "title": "Runas",
+    "pick": "Campeão",
+    "applied": "{champion} no {role}: as runas mais jogadas desta amostra estão marcadas.",
+    "noBuild": "Ainda não há runa agregada deste campeão nessa função, região e filtro. Nada foi marcado para não inventar.",
     "subtitle": "Árvores de runas do patch atual. A primeira linha de cada árvore são as runas principais (keystones).",
     "keystones": "Runas principais",
     "empty": "Runas ainda não sincronizadas. Rode pnpm sync:static.",
-    "spells": "Feitiços de invocador"
+    "spells": "Feitiços de invocador",
+    "pickPlaceholder": "Digite o nome do campeão",
+    "noOpponent": "Runas por adversário ainda não são agregadas: a marcação usa todas as partidas do campeão nessa função."
   },
   "abilities": {
     "title": "Habilidades",
@@ -492,5 +551,11 @@
       "howTo": "Como pegar a chave",
       "waiting": "Chave ok, aguardando as primeiras partidas (10–30 min)."
     }
+  },
+  "noSample": {
+    "region": "Ainda não há partidas coletadas de {region} nesta fila.",
+    "tier": "{tier} em {region} ainda não tem amostra.",
+    "patch": "O patch {patch} ainda não tem amostra em {region} nesse filtro.",
+    "hint": "A coleta inclui todas as regiões e elos; os números aparecem quando as primeiras partidas desse recorte forem agregadas. Não usamos dados de outra região ou de outro elo para preencher."
   }
 }

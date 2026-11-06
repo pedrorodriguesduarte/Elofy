@@ -58,6 +58,10 @@ A agregação apaga e regrava a partição numa transação, então a leitura nu
 
 `data_freshness(key, label, updated_at)`: última agregação por partição. A UI usa para mostrar "atualizado em".
 
+## Profissionais (`schema/esports.ts`)
+
+`pro_player_games`: uma linha por jogador em uma partida pública da Leaguepedia (ScoreboardPlayers + duração de ScoreboardGames). Campeão, rota, KDA, runa principal, itens finais (lista, sem ordem de compra) e o campeão adversário da mesma rota quando os dois lados vieram na mesma coleta. Não guarda conta da Riot.
+
 ## Selo de confiança
 
 Wilson 95% sobre a taxa de vitória (`packages/shared/src/confidence/wilson.ts`):

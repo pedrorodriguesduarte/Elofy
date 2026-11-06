@@ -1,4 +1,4 @@
-import { MATCH_QUEUE_IDS } from '@elofy/shared';
+import { MATCH_QUEUE_IDS, type RiotPlatform } from '@elofy/shared';
 import { UnrecoverableError } from 'bullmq';
 import { maskPuuid } from '../lib/mask';
 import { aggregatePartition } from '../pipeline/aggregate';
@@ -20,7 +20,7 @@ import {
   matchExists,
   saveMatch,
 } from '../repositories/matches.repo';
-import { saveEsportsMatches } from '../repositories/esports.repo';
+import { saveEsportsMatches, saveProPlayerGames } from '../repositories/esports.repo';
 import { saveLeagueEntries } from '../repositories/players.repo';
 import { replacePartitionStats } from '../repositories/stats.repo';
 import { type JobContext } from './context';
@@ -28,9 +28,15 @@ import { type JobMap, type JobName } from './definitions';
 
 const DDRAGON_LOCALES = ['pt_BR', 'en_US', 'es_ES'];
 
-function requireRiot(ctx: JobContext) {
-  if (!ctx.riot) throw new UnrecoverableError('RIOT_API_KEY não configurada');
-  return ctx.riot;
+function requireRiot(ctx: JobContext, platform?: RiotPlatform) {
+  const riot =
+    platform && ctx.riotFor
+      ? ctx.riotFor(platform)
+      : platform && ctx.riot?.platform !== platform
+        ? null
+        : ctx.riot;
+  if (!riot) throw new UnrecoverableError(`RIOT_API_KEY não configurada (${platform ?? 'padrão'})`);
+  return riot;
 }
 
 export const handlers: { [N in JobName]: (ctx: JobContext, data: JobMap[N]) => Promise<unknown> } =
@@ -94,13 +100,21 @@ export const handlers: { [N in JobName]: (ctx: JobContext, data: JobMap[N]) => P
       };
     },
 
-    /** 1. Jogadores do elo/divisão (league-v4 em BR1). */
+    /** 1. Jogadores do elo/divisão (league-v4 na plataforma do job). */
     async 'seed-players'(ctx, data) {
-      const riot = requireRiot(ctx);
-      const entries = (await riot.leagueEntries(data.queue, data.tier, data.division, 1)).slice(
-        0,
-        data.playerCap,
-      );
+      const riot = requireRiot(ctx, data.platform);
+      const apex =
+        data.tier === 'MASTER' || data.tier === 'GRANDMASTER' || data.tier === 'CHALLENGER'
+          ? data.tier
+          : null;
+      const entries = apex
+        ? ((await riot.apexLeague(apex, data.queue))?.entries
+            .slice(0, data.playerCap)
+            .map((entry) => ({ ...entry, queueType: data.queue, tier: data.tier })) ?? [])
+        : (await riot.leagueEntries(data.queue, data.tier, data.division, 1)).slice(
+            0,
+            data.playerCap,
+          );
       await saveLeagueEntries(ctx.db, riot.platform, entries);
       const queueId = MATCH_QUEUE_IDS[data.queue as keyof typeof MATCH_QUEUE_IDS];
       if (queueId === undefined)
@@ -109,16 +123,22 @@ export const handlers: { [N in JobName]: (ctx: JobContext, data: JobMap[N]) => P
       for (const e of entries) {
         await ctx.enqueue(
           'player-matches',
-          { puuid: e.puuid, tier: data.tier, queueId, count: ctx.env.INGEST_MATCHES_PER_PLAYER },
+          {
+            puuid: e.puuid,
+            tier: data.tier,
+            queueId,
+            count: ctx.env.INGEST_MATCHES_PER_PLAYER,
+            platform: riot.platform,
+          },
           `pm:${e.puuid}:${hour}`,
         );
       }
       return { players: entries.length };
     },
 
-    /** 2a. IDs de partidas ranqueadas do jogador (match-v5 em AMERICAS). */
+    /** 2a. IDs de partidas ranqueadas do jogador (match-v5 no cluster da plataforma). */
     async 'player-matches'(ctx, data) {
-      const riot = requireRiot(ctx);
+      const riot = requireRiot(ctx, data.platform);
       const ids = await riot.matchIdsByPuuid(data.puuid, {
         queue: data.queueId,
         type: 'ranked',
@@ -135,6 +155,7 @@ export const handlers: { [N in JobName]: (ctx: JobContext, data: JobMap[N]) => P
             tier: data.tier,
             queueId: data.queueId,
             withTimeline: ctx.env.INGEST_FETCH_TIMELINE,
+            platform: riot.platform,
           },
           `match:${matchId}`,
         );
@@ -149,7 +170,7 @@ export const handlers: { [N in JobName]: (ctx: JobContext, data: JobMap[N]) => P
 
     /** 2b. Detalhe (+ timeline opcional) → normaliza → grava de forma idempotente. */
     async 'ingest-match'(ctx, data) {
-      const riot = requireRiot(ctx);
+      const riot = requireRiot(ctx, data.platform);
       if (await matchExists(ctx.db, data.matchId)) return { skipped: 'exists' };
       const match = await riot.match(data.matchId);
       if (!match) return { skipped: 'not_found' };
@@ -186,9 +207,37 @@ export const handlers: { [N in JobName]: (ctx: JobContext, data: JobMap[N]) => P
       return { source: ctx.esports.name, saved };
     },
 
+    /**
+     * Jogos recentes de profissionais. Se a fonte falhar, o placar já salvo fica.
+     * Não apaga linhas antigas: uma janela curta não significa que o campeão sumiu.
+     */
+    async 'sync-pro-games'(ctx, data) {
+      if (!ctx.esports.fetchProGames) return { saved: 0, skipped: 'fonte sem placar' };
+      const day = 86_400_000;
+      const now = Date.now();
+      const range = {
+        from: new Date(now - (data.daysBack ?? 45) * day),
+        to: new Date(now + day),
+      };
+      let games;
+      try {
+        games = await ctx.esports.fetchProGames(range);
+      } catch (error) {
+        const retryable = (error as { retryable?: boolean }).retryable === true;
+        ctx.logger.warn(
+          { source: ctx.esports.name, err: (error as Error).message },
+          'profissionais: fonte indisponível, mantendo o placar salvo',
+        );
+        if (!retryable) throw new UnrecoverableError((error as Error).message);
+        throw error;
+      }
+      const saved = await saveProPlayerGames(ctx.db, games, ctx.esports.attribution);
+      return { source: ctx.esports.name, saved };
+    },
+
     /** 3 + 4. Agrega e grava as tabelas de leitura. */
     async aggregate(ctx, data) {
-      const partitions = data.partition ? [data.partition] : await listRecentPartitions(ctx.db);
+      const partitions = data.partition ? [data.partition] : await listRecentPartitions(ctx.db, 40);
       const summary = [];
       for (const partition of partitions) {
         const matches = await loadPartition(ctx.db, partition);

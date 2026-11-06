@@ -60,3 +60,58 @@ export function pickPartition(
     },
   };
 }
+
+export type ChampionSample = {
+  patch: string;
+  platform: string;
+  queueId: number;
+  tier: string;
+  role: string;
+  games: number;
+};
+
+/**
+ * Modo automático para um campeão: entre as partições que o filtro permite (região e fila
+ * fixas; elo e patch só se a pessoa escolheu), fica com a mais recente em que ESTE campeão
+ * tem jogos (na função pedida, se houver). Nunca troca de região nem de fila.
+ * Sem nenhuma, devolve null e a tela diz que não há amostra.
+ */
+export function pickPartitionForChampion(
+  partitions: PartitionInfo[],
+  samples: ChampionSample[],
+  q: {
+    platform: string;
+    queue: RankedQueue;
+    tier?: string | undefined;
+    patch?: string | undefined;
+    role?: string | undefined;
+  },
+): ResolvedPartition | null {
+  const queueId = MATCH_QUEUE_IDS[q.queue];
+  const games = new Map<string, number>();
+  for (const s of samples) {
+    if (s.games <= 0 || s.platform !== q.platform || s.queueId !== queueId) continue;
+    if (q.role && s.role !== q.role) continue;
+    const key = `${s.patch}|${s.tier}`;
+    games.set(key, (games.get(key) ?? 0) + s.games);
+  }
+  const chosen = partitions
+    .filter(
+      (p) =>
+        p.platform === q.platform &&
+        p.queue === q.queue &&
+        (!q.tier || p.tier === q.tier) &&
+        (!q.patch || p.patch === q.patch) &&
+        games.has(`${p.patch}|${p.tier}`),
+    )
+    .sort(
+      (a, b) =>
+        comparePatchDesc(a.patch, b.patch) ||
+        (games.get(`${b.patch}|${b.tier}`) ?? 0) - (games.get(`${a.patch}|${a.tier}`) ?? 0),
+    )[0];
+  if (!chosen) return null;
+  return {
+    info: chosen,
+    key: { patch: chosen.patch, platform: chosen.platform, queueId, tier: chosen.tier },
+  };
+}

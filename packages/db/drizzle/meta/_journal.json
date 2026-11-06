@@ -43,6 +43,13 @@
       "when": 1793835015916,
       "tag": "0005_champion_positions",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793981491333,
+      "tag": "0006_pro_player_games",
+      "breakpoints": true
     }
   ]
 }
