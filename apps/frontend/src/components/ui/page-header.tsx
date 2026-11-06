@@ -22,7 +22,9 @@ export function PageHeader({
 
 export function PageShell({ children }: { children: ReactNode }) {
   return (
-    <div className="mx-auto grid w-full max-w-[1440px] gap-6 px-8 py-10 tablet:px-5 mobile:gap-4 mobile:px-4 mobile:py-6">
+    // minmax(0, 1fr): sem isso, uma tabela larga (ex.: tier list, 860px) alarga a coluna do grid
+    // e a página inteira rola para o lado, em vez de só a tabela rolar no próprio contêiner.
+    <div className="mx-auto grid w-full max-w-[1440px] grid-cols-[minmax(0,1fr)] gap-6 px-8 py-10 tablet:px-5 mobile:gap-4 mobile:px-4 mobile:py-6">
       {children}
     </div>
   );

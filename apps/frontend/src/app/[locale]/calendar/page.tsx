@@ -234,7 +234,7 @@ export default async function CalendarPage({ params, searchParams }: Props) {
         ))}
 
       {view !== 'list' && (
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <div className="grid min-w-[840px] grid-cols-7 border-t border-l border-line">
             {days.slice(0, 7).map((d) => (
               <div

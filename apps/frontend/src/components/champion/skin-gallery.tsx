@@ -31,7 +31,7 @@ export function SkinGallery({
           {label(current.name)}
         </span>
       </div>
-      <ul className="flex gap-2 overflow-x-auto pb-1">
+      <ul className="relative flex gap-2 overflow-x-auto pb-1">
         {skins.map((s, i) => (
           <li key={s.num} className="shrink-0">
             <button

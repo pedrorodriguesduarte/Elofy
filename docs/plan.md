@@ -6,7 +6,7 @@ Regra: **uma fase por vez**. Uma fase só está pronta com `pnpm lint`, `pnpm ty
 | ----- | ------------------------------------------------------------------------------------ | --------------------------------------- |
 | **0** | Monorepo, infra local, CI, design system com a logo, docs de segurança               | ✅ Pronta                               |
 | **1** | Cliente Riot + worker + banco + agregação para BR (Solo/Duo, elos em `INGEST_TIERS`) | ✅ Pronta (falta rodar com chave real)  |
-| **2** | API + páginas de tier list e campeão                                                 | ✅ Pronta (falta Playwright)            |
+| **2** | API + páginas de tier list e campeão                                                 | ✅ Pronta                               |
 | **3** | Busca de invocador (Riot ID) e histórico                                             | ✅ Pronta                               |
 | **4** | Calendário de campeonatos (adapter Leaguepedia)                                      | ✅ Pronta (confirmar o schema; ver #12) |
 | **5** | Diferenciais, um por vez                                                             | ✅ Pronta                               |
@@ -57,6 +57,6 @@ Pendente para fechar a validação com dados reais:
 
 - [ ] Rodar com `RIOT_API_KEY` real e resolver os `TODO(riot-doc)` / `TODO(leaguepedia-schema)`.
 - [x] Limitador de rate limit em Redis (`packages/riot-client/src/redis-rate-limiter.ts`).
-- [ ] Testes E2E Playwright em 1440 / 768 / 390 no CI.
+- [x] Testes E2E Playwright em 1440 / 768 / 390 no CI (`apps/frontend/e2e/`, `pnpm test:e2e`).
 - [ ] Pedir chave de produção à Riot antes de publicar.
 - [ ] Contas de usuário (lembretes por e-mail/push, plano semanal sincronizado).
