@@ -1,12 +1,20 @@
-import { parseRateLimitSpec, RiotHttp } from '@elofy/riot-client';
+import {
+  parseRateLimitSpec,
+  type RedisEval,
+  RedisRiotRateLimiter,
+  RiotHttp,
+} from '@elofy/riot-client';
 import { type BackendEnv } from '../config/env';
 
 /** A API usa a Riot só sob demanda (busca de invocador). Sem chave → null (rota responde 503). */
-export function createRiotHttpFromEnv(env: BackendEnv): RiotHttp | null {
+export function createRiotHttpFromEnv(env: BackendEnv, redis?: RedisEval | null): RiotHttp | null {
   if (!env.RIOT_API_KEY) return null;
+  const appLimits = parseRateLimitSpec(env.RIOT_APP_RATE_LIMIT);
   return new RiotHttp({
     apiKey: env.RIOT_API_KEY,
-    appLimits: parseRateLimitSpec(env.RIOT_APP_RATE_LIMIT),
+    appLimits,
+    // Com Redis, a API divide o limite da chave com o worker (mesma chave da Riot).
+    ...(redis ? { limiter: new RedisRiotRateLimiter(redis, appLimits) } : {}),
     // Requisição do usuário: não segurar a resposta por muito tempo.
     maxRetries: 1,
     timeoutMs: 8_000,

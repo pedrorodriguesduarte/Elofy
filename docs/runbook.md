@@ -68,4 +68,4 @@ A chave de desenvolvimento **expira a cada 24 h**: gere outra no portal e reinic
 
 ## Produção
 
-Não publicar com development key. Registrar o produto no Developer Portal e manter o aviso legal no rodapé. Rodar **uma réplica** do worker até haver limitador em Redis.
+Não publicar com development key. Registrar o produto no Developer Portal e manter o aviso legal no rodapé. O limite da Riot fica no Redis e vale para todas as réplicas do worker e para a API.
