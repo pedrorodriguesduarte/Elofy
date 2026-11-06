@@ -1,0 +1,5 @@
+# Falsos positivos (regra generic-api-key): nomes de método da Riot num teste do limitador,
+# não chaves. O código foi trocado depois; estes são os achados do commit antigo. Issue #35.
+eb891940b2d3ace8d65172b23ef9a0cbf93e6b5f:apps/worker/src/integration/redis-limiter.int.test.ts:generic-api-key:49
+eb891940b2d3ace8d65172b23ef9a0cbf93e6b5f:apps/worker/src/integration/redis-limiter.int.test.ts:generic-api-key:52
+eb891940b2d3ace8d65172b23ef9a0cbf93e6b5f:apps/worker/src/integration/redis-limiter.int.test.ts:generic-api-key:66
