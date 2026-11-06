@@ -43,7 +43,7 @@ Pendente para fechar a validação com dados reais:
 ## Fase 3 — Invocador
 
 - `account-v1` → `summoner-v4` → `league-v4 by-puuid` → `match-v5`, sob demanda, com cache e limite por IP.
-- Histórico das últimas partidas (`count` de 1 a 20, padrão 10). **Ainda sem paginação** (não há `start`). Sem "MMR oculto".
+- Histórico paginado: `count` de 1 a 20 e `start` de 0 a 200; botões "Partidas anteriores" e "Mais recentes". Médias, gap e plano usam só a primeira página. Sem "MMR oculto".
 
 ## Fase 4 — Calendário
 

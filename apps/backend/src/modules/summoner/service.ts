@@ -23,6 +23,7 @@ type Input = {
   platform: RiotPlatform;
   riotId: { gameName: string; tagLine: string };
   count: number;
+  start: number;
   locale: AppLocale;
 };
 
@@ -63,7 +64,7 @@ export async function getSummoner(
     const [summoner, entries, ids] = await Promise.all([
       riot.summonerByPuuid(account.puuid),
       riot.leagueEntriesByPuuid(account.puuid),
-      riot.matchIdsByPuuid(account.puuid, { start: 0, count: input.count }),
+      riot.matchIdsByPuuid(account.puuid, { start: input.start, count: input.count }),
     ]);
     if (!summoner) throw notFound('Conta sem invocador de LoL nessa região.');
 
@@ -101,8 +102,10 @@ export async function getSummoner(
     // Gap para o próximo elo (diferencial 4): compara com a amostra do banco.
     const solo = ranks.find((r) => r.queue === 'RANKED_SOLO_5x5');
     const role = mainRole(summaries);
+    // Médias e gap descrevem o jogador agora: só na primeira página (partidas mais recentes).
+    const firstPage = input.start === 0;
     let gap: SummonerResponse['gap'] = null;
-    if (deps.db && solo && role) {
+    if (firstPage && deps.db && solo && role) {
       const tiers = [solo.tier, nextTier(solo.tier)].filter((t): t is string => t !== null);
       const bench = await loadBenchmarks(deps.db, input.platform, tiers, role);
       gap = buildGap(summaries, ranks, (tier) => bench.get(tier) ?? { metrics: null, sample: 0 });
@@ -123,8 +126,10 @@ export async function getSummoner(
       },
       ranks,
       matches: summaries,
-      averages: averageMetrics(summaries),
+      averages: firstPage ? averageMetrics(summaries) : null,
       gap,
+      // A Riot devolve até `count` ids; página cheia indica que pode haver mais.
+      page: { start: input.start, count: input.count, hasMore: ids.length === input.count },
       fetchedAt: new Date().toISOString(),
     };
   } catch (error) {
