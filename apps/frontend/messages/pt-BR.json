@@ -448,7 +448,8 @@
       "matches": "Rotas vindas das partidas reais coletadas da Riot.",
       "community": "Rotas da Meraki Analytics (dados da comunidade) até chegarem partidas suas da Riot. Com RIOT_API_KEY, o Elofy passa a usar as partidas reais.",
       "none": "Rotas ainda não sincronizadas: rode pnpm sync:roles. A busca por nome funciona normalmente."
-    }
+    },
+    "unknownRole": "rota ainda desconhecida"
   },
   "home2": {
     "patch": "Patch {patch}",

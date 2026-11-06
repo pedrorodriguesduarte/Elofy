@@ -448,7 +448,8 @@
       "matches": "Líneas de partidas reales recogidas de Riot.",
       "community": "Líneas de Meraki Analytics (datos de la comunidad) hasta que lleguen tus partidas de Riot. Con RIOT_API_KEY, Elofy pasa a usar partidas reales.",
       "none": "Líneas aún no sincronizadas: ejecuta pnpm sync:roles. La búsqueda por nombre funciona normalmente."
-    }
+    },
+    "unknownRole": "línea aún desconocida"
   },
   "home2": {
     "patch": "Parche {patch}",

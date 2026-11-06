@@ -8,6 +8,7 @@ import {
 import { type FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { type AppDeps, requireDb } from '../../lib/deps';
 import { loadCatalog } from '../stats/catalog';
+import { isRiftShopItem } from '../stats/items';
 
 const num = (v: unknown) => (typeof v === 'number' ? v : null);
 const nums = (v: unknown) =>
@@ -32,13 +33,7 @@ export const staticRoutes =
         const catalog = await loadCatalog(requireDb(deps), request.query.locale as AppLocale);
         const items = catalog
           .list('item')
-          .filter(
-            (i) =>
-              i.meta.summonersRift === true &&
-              i.meta.purchasable === true &&
-              i.meta.inStore !== false &&
-              !i.meta.requiredChampion,
-          )
+          .filter((i) => isRiftShopItem(i.id, i.meta))
           .map((i) => ({
             id: i.id,
             name: i.name,
