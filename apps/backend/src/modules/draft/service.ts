@@ -10,6 +10,7 @@ import { HttpError, notFound } from '../../lib/errors';
 import { toStat } from '../champions/builds';
 import { type Catalog, loadCatalog } from '../stats/catalog';
 import { allPartitions, pickPartition } from '../stats/partition';
+import { isRiftShopItem } from '../stats/items';
 import { getAbilityTexts, getBuildOptions } from '../stats/repository';
 import { itemAnswers, UTILITY_TEXT_LOCALE, utilityFromText } from './utility';
 import {
@@ -123,9 +124,8 @@ function toCandidate(i: ReturnType<Catalog['list']>[number]): ItemCandidate {
     into: Array.isArray(m.into) ? (m.into as number[]) : [],
     depth: typeof m.depth === 'number' ? m.depth : 1,
     purchasable: m.purchasable === true && m.inStore !== false && !m.requiredChampion,
-    // O Data Dragon marca como "Summoner's Rift" variantes de outros modos com id de 6 dígitos
-    // (32xxxx, 66xxxx: Demon King's Crown, The Collector duplicado...). Os itens da loja têm id < 10000.
-    summonersRift: m.summonersRift === true && i.id < 10_000,
+    // Mesma regra do catálogo (/v1/items): descarta variantes de outros modos.
+    summonersRift: isRiftShopItem(i.id, m),
   };
 }
 

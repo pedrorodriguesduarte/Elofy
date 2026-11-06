@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { RoleIcon } from '@/components/ui/role-icon';
 import { cn } from '@/lib/cn';
-import { normalizeName } from '@/lib/text';
+import { visibleChampions } from '@/lib/draft-filter';
 
 type Champ = ChampionListResponse['champions'][number];
 type Side = 'ally' | 'enemy';
@@ -53,12 +53,10 @@ export function DraftBoard({
   const [query, setQuery] = useState('');
 
   const used = new Set(Object.values(picks).filter(Boolean));
-  const visible = useMemo(() => {
-    const q = normalizeName(query);
-    // Com texto na busca, procura em todos os campeões.
-    if (q) return champions.filter((c) => normalizeName(c.name).includes(q));
-    return champions.filter((c) => !roleFilter || c.roles.includes(roleFilter));
-  }, [champions, query, roleFilter]);
+  const visible = useMemo(
+    () => visibleChampions(champions, query, roleFilter),
+    [champions, query, roleFilter],
+  );
 
   // Ordem de preenchimento: você, seu oponente de rota, os outros inimigos e por fim os aliados.
   const order: Slot[] = [
@@ -290,13 +288,14 @@ export function DraftBoard({
         <ul className="grid max-h-[420px] grid-cols-[repeat(auto-fill,minmax(64px,1fr))] gap-2 overflow-y-auto pr-1">
           {visible.map((c) => {
             const taken = used.has(c.slug);
+            const unknownRole = roleFilter !== null && c.roles.length === 0;
             return (
               <li key={c.id}>
                 <button
                   type="button"
                   onClick={() => pick(c.slug)}
                   disabled={taken}
-                  title={c.name}
+                  title={unknownRole ? `${c.name} · ${t('draftBoard.unknownRole')}` : c.name}
                   className="group grid w-full justify-items-center gap-1 disabled:opacity-25"
                 >
                   <span className="relative block aspect-square w-full overflow-hidden border border-line transition group-hover:border-gold group-enabled:group-hover:scale-105">
@@ -309,6 +308,11 @@ export function DraftBoard({
                         sizes="64px"
                         className="object-cover"
                       />
+                    )}
+                    {unknownRole && (
+                      <span className="absolute top-0 right-0 bg-surface px-1 text-[10px] font-semibold text-gold">
+                        ?<span className="sr-only">{t('draftBoard.unknownRole')}</span>
+                      </span>
                     )}
                   </span>
                   <span className="w-full truncate text-center text-[10px] text-ink-muted">

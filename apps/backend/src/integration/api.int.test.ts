@@ -231,7 +231,7 @@ describe.skipIf(!url)('API com Postgres', () => {
     expect(body.details.info).toEqual({ attack: 3, defense: 4, magic: 8 });
   });
 
-  it("/v1/items só itens compráveis do Summoner's Rift", async () => {
+  it("/v1/items só itens compráveis do Summoner's Rift (sem variantes de 6 dígitos)", async () => {
     const body = (await app.inject('/v1/items')).json();
     expect(body.items.map((i: { id: number }) => i.id)).toEqual([3089]);
     expect(body.items[0]).toMatchObject({ goldTotal: 3600, from: [1058], depth: 3 });

@@ -448,7 +448,8 @@
       "matches": "Lanes from real games collected from Riot.",
       "community": "Lanes from Meraki Analytics (community data) until your Riot games arrive. With RIOT_API_KEY, Elofy switches to real games.",
       "none": "Lanes not synced yet: run pnpm sync:roles. Name search works normally."
-    }
+    },
+    "unknownRole": "role not known yet"
   },
   "home2": {
     "patch": "Patch {patch}",

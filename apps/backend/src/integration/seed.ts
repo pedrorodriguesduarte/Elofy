@@ -337,6 +337,17 @@ export async function seedStaticCatalog(db: Database) {
       meta: { summonersRift: false, purchasable: true },
     },
     {
+      // Variante da Arena que o Data Dragon marca como Summoner's Rift (issue #33).
+      version,
+      locale: 'pt_BR',
+      kind: 'item',
+      assetId: 663056,
+      name: 'Coroa do Rei Demoníaco',
+      imagePath: '/cdn/16.21.1/img/item/663056.png',
+      tags: ['SpellDamage'],
+      meta: { summonersRift: true, purchasable: true, inStore: true, goldTotal: 2500, depth: 1 },
+    },
+    {
       version,
       locale: 'pt_BR',
       kind: 'rune_style',
