@@ -84,10 +84,6 @@ Regras: agente nenhum cria issue, comenta, abre PR ou usa a `RIOT_API_KEY` por c
 
 ## Backlog atual
 
-Fase 2 em andamento (API, tier list, campeão). Issues abertas vindas de uma simulação de personas (são hipóteses, validar com jogadores reais):
+O backlog vive no quadro do GitHub, não neste arquivo (uma lista aqui envelhece). Veja `docs/kanban.md` e as issues por rótulo: `a fazer`, `fazendo`, `revisão`, `entregue`. Comece por `gh issue list --label "a fazer"`.
 
-- #5 Lembretes de partidas do calendário (começar pelo `.ics` com alarme, sem depender de contas)
-- #6 Build adaptativa considerar cura e controle de grupo
-- #7 Transparência dos dados (origem, amostra, atualização)
-- #8 Legibilidade para streamers e criadores
-- #9 Comparativo com OP.GG, U.GG e Mobalytics
+Fases: `docs/plan.md`. As fases 0 a 5 estão entregues no código. O que falta é validar com dados reais: a `RIOT_API_KEY` nunca foi configurada, então não há partidas no banco (issue #30). Issues que vieram de simulação de personas são hipóteses: valide com jogadores reais antes de priorizar.

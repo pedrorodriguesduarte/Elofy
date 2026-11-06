@@ -69,9 +69,20 @@ jobs:
         run: pnpm audit:deps
 
       - name: Secret scan (gitleaks)
+        if: github.event_name == 'pull_request'
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # No push, a action analisa só o intervalo do evento com --no-merges; como todo push na
+      # main é um merge, ela registrava "0 commits scanned". Aqui o histórico inteiro é analisado.
+      # Ver issue #37.
+      - name: Secret scan (gitleaks, histórico completo)
+        if: github.event_name == 'push'
+        run: >-
+          docker run --rm --user "$(id -u):$(id -g)" -v "$GITHUB_WORKSPACE:/repo"
+          ghcr.io/gitleaks/gitleaks:v8.24.3
+          git /repo --redact -v --exit-code=1
 
       - name: Build
         run: pnpm build
