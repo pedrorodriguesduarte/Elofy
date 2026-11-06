@@ -56,7 +56,7 @@ Pendente para fechar a validação com dados reais:
 ## Próximos passos
 
 - [ ] Rodar com `RIOT_API_KEY` real e resolver os `TODO(riot-doc)` / `TODO(leaguepedia-schema)`.
-- [ ] Limitador de rate limit em Redis (permitir várias réplicas do worker).
+- [x] Limitador de rate limit em Redis (`packages/riot-client/src/redis-rate-limiter.ts`).
 - [x] Testes E2E Playwright em 1440 / 768 / 390 no CI (`apps/frontend/e2e/`, `pnpm test:e2e`).
 - [ ] Pedir chave de produção à Riot antes de publicar.
 - [ ] Contas de usuário (lembretes por e-mail/push, plano semanal sincronizado).
