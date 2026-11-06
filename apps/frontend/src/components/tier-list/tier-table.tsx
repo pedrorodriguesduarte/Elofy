@@ -44,7 +44,9 @@ export function TierTable({
   );
 
   return (
-    <div className="overflow-x-auto border border-line">
+    // relative: os textos sr-only (position: absolute) dos selos ficam presos aqui; sem isso
+    // escapam do contêiner e a página inteira rola para o lado em telas estreitas.
+    <div className="relative overflow-x-auto border border-line">
       <table
         className={cn(
           'w-full border-collapse text-ink',

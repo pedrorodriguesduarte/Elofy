@@ -20,7 +20,8 @@
     "db:migrate": "pnpm --filter @elofy/db db:migrate",
     "sync:static": "pnpm --filter @elofy/worker sync:static",
     "sync:esports": "pnpm --filter @elofy/worker sync:esports",
-    "sync:roles": "pnpm --filter @elofy/worker sync:roles"
+    "sync:roles": "pnpm --filter @elofy/worker sync:roles",
+    "test:e2e": "pnpm --filter @elofy/backend e2e:seed && pnpm --filter @elofy/frontend test:e2e"
   },
   "devDependencies": {
     "@elofy/config": "workspace:*",

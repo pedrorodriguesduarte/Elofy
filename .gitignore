@@ -29,3 +29,7 @@ test-results
 # generated
 packages/api-client/src/generated
 apps/frontend/next-env.d.ts
+
+# Playwright
+apps/frontend/e2e-results/
+apps/frontend/e2e-report/

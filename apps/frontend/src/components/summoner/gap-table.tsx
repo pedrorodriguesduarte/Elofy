@@ -27,7 +27,7 @@ export function GapTable({ gap }: { gap: Gap }) {
   return (
     <div className="grid gap-3">
       {!gap.nextTier && <p className="text-xs text-ink-muted">{t('summoner.gap.apex')}</p>}
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full min-w-[520px] text-sm">
           <thead className="text-xs text-ink-muted uppercase">
             <tr>
