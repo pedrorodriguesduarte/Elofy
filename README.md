@@ -220,17 +220,17 @@ O Elofy **não mostra MMR oculto**: a Riot não expõe esse valor.
 
 Documentação interativa em **`/docs`** (Swagger, gerado a partir dos schemas Zod).
 
-| Método | Rota                       | Descrição                                                        |
-| ------ | -------------------------- | ---------------------------------------------------------------- |
-| GET    | `/health`, `/ready`        | Saúde do serviço (o `/ready` checa Postgres e Redis)             |
-| GET    | `/v1/meta/filters`         | Partições disponíveis, patch mais recente, versão do Data Dragon |
-| GET    | `/v1/tier-list`            | `platform, queue, tier, role, patch, locale`                     |
-| GET    | `/v1/champions`            | Lista de campeões no idioma                                      |
-| GET    | `/v1/champions/:slug`      | Resumo, builds, matchups, comparação entre elos                  |
-| GET    | `/v1/draft`                | `champion, role, allies, enemies` → itens reordenados            |
-| GET    | `/v1/summoner`             | `riotId=Nome#TAG, platform` → perfil, histórico, médias, gap     |
-| GET    | `/v1/esports/matches`      | `from, to, league, team`                                         |
-| GET    | `/v1/esports/calendar.ics` | Calendário assinável com lembrete                                |
+| Método | Rota                       | Descrição                                                                           |
+| ------ | -------------------------- | ----------------------------------------------------------------------------------- |
+| GET    | `/health`, `/ready`        | Saúde do serviço (o `/ready` checa Postgres e Redis)                                |
+| GET    | `/v1/meta/filters`         | Partições disponíveis, patch mais recente, versão do Data Dragon                    |
+| GET    | `/v1/tier-list`            | `platform, queue, tier, role, patch, locale`                                        |
+| GET    | `/v1/champions`            | Lista de campeões no idioma                                                         |
+| GET    | `/v1/champions/:slug`      | Resumo, builds, matchups, comparação entre elos                                     |
+| GET    | `/v1/draft`                | `champion, role, allies, enemies` → itens reordenados                               |
+| GET    | `/v1/summoner`             | `riotId=Nome#TAG, platform, count, start` → perfil, histórico paginado, médias, gap |
+| GET    | `/v1/esports/matches`      | `from, to, league, team`                                                            |
+| GET    | `/v1/esports/calendar.ics` | Calendário assinável com lembrete                                                   |
 
 Erros sempre no formato `{ "error": "...", "message": "...", "details"?: [...] }`.
 

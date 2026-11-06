@@ -294,7 +294,10 @@
       "since": "Plan creado {date}",
       "waiting": "Juega partidas clasificatorias para medir las metas.",
       "stored": "El plan se guarda solo en este navegador."
-    }
+    },
+    "older": "Partidas anteriores",
+    "newer": "Más recientes",
+    "olderPage": "Partidas más antiguas, desde la n.º {from}. Promedios, distancia y plan usan solo las más recientes."
   },
   "calendar": {
     "title": "Calendario de campeonatos",

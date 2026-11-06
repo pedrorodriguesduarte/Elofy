@@ -23,12 +23,13 @@ export const summonerRoutes =
       },
       async (request) => {
         const q = request.query;
-        const key = `summoner:${q.platform}:${q.riotId.gameName.toLowerCase()}#${q.riotId.tagLine.toLowerCase()}:${q.count}:${q.locale}`;
+        const key = `summoner:${q.platform}:${q.riotId.gameName.toLowerCase()}#${q.riotId.tagLine.toLowerCase()}:${q.start}:${q.count}:${q.locale}`;
         return deps.cache.wrap(key, SUMMONER_TTL, () =>
           getSummoner(deps, {
             platform: q.platform,
             riotId: q.riotId,
             count: q.count,
+            start: q.start,
             locale: q.locale as AppLocale,
           }),
         );

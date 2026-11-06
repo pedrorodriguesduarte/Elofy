@@ -20,6 +20,8 @@ export const summonerQuerySchema = z.object({
   platform: riotPlatformSchema.default('BR1'),
   riotId: riotIdSchema,
   count: z.coerce.number().int().min(1).max(20).default(10),
+  /** Página do histórico (match-v5 `start`). Limite de produto: até 200 partidas para trás. */
+  start: z.coerce.number().int().min(0).max(200).default(0),
   locale: localeSchema,
 });
 export type SummonerQuery = z.input<typeof summonerQuerySchema>;
@@ -104,6 +106,10 @@ export const summonerResponseSchema = z.object({
     .extend({ games: z.number().int(), wins: z.number().int(), kda: z.number() })
     .nullable(),
   gap: gapSchema.nullable(),
+  /** Página do histórico. Médias e gap só existem na primeira (partidas mais recentes). */
+  page: z
+    .object({ start: z.number().int(), count: z.number().int(), hasMore: z.boolean() })
+    .default({ start: 0, count: 0, hasMore: false }),
   fetchedAt: z.string().datetime(),
 });
 export type SummonerResponse = z.infer<typeof summonerResponseSchema>;

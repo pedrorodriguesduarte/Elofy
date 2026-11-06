@@ -11,9 +11,11 @@ const json = (body: unknown, status = 200) =>
 
 /** Riot falsa: responde por host + caminho, como a API real. */
 const calls: string[] = [];
+const idQueries: URLSearchParams[] = [];
 const fakeRiot: typeof fetch = async (input) => {
   const url = new URL(String(input));
   calls.push(`${url.host}${url.pathname}`);
+  if (url.pathname.endsWith('/ids')) idQueries.push(url.searchParams);
   const path = url.pathname;
   if (
     url.host === 'americas.api.riotgames.com' &&
@@ -81,6 +83,34 @@ describe('/v1/summoner', () => {
         'americas.api.riotgames.com/lol/match/v5/matches/BR1_1',
       ]),
     );
+  });
+
+  it('pagina o histórico com start; médias e gap só na primeira página', async () => {
+    const app = await appPromise;
+    const id = encodeURIComponent('Jogador0#BR1');
+    const first = (await app.inject(`/v1/summoner?riotId=${id}&count=2`)).json();
+    expect(first.page).toEqual({ start: 0, count: 2, hasMore: true });
+    expect(first.averages.games).toBe(2);
+
+    const older = (await app.inject(`/v1/summoner?riotId=${id}&count=2&start=2`)).json();
+    expect(idQueries.at(-1)?.get('start')).toBe('2');
+    expect(idQueries.at(-1)?.get('count')).toBe('2');
+    expect(older.page).toEqual({ start: 2, count: 2, hasMore: true });
+    expect(older.matches).toHaveLength(2);
+    expect(older.averages).toBeNull();
+    expect(older.gap).toBeNull();
+
+    // A Riot devolveu 2 ids para count=10: não há próxima página.
+    const short = (await app.inject(`/v1/summoner?riotId=${id}&count=10`)).json();
+    expect(short.page.hasMore).toBe(false);
+  });
+
+  it('start inválido → 400', async () => {
+    const app = await appPromise;
+    const id = encodeURIComponent('Jogador0#BR1');
+    for (const start of ['-1', '201', 'abc']) {
+      expect((await app.inject(`/v1/summoner?riotId=${id}&start=${start}`)).statusCode).toBe(400);
+    }
   });
 
   it('Riot ID inexistente → 404', async () => {

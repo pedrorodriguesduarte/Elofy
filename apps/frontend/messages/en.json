@@ -294,7 +294,10 @@
       "since": "Plan created {date}",
       "waiting": "Play ranked games to measure the goals.",
       "stored": "The plan is saved only in this browser."
-    }
+    },
+    "older": "Older matches",
+    "newer": "More recent",
+    "olderPage": "Older matches, starting at #{from}. Averages, gap and plan use only the most recent ones."
   },
   "calendar": {
     "title": "Esports calendar",

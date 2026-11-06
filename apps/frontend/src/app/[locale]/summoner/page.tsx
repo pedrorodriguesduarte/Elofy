@@ -6,6 +6,7 @@ import { MatchList } from '@/components/summoner/match-list';
 import { SummonerSearch } from '@/components/summoner/summoner-search';
 import { WeeklyPlanCard } from '@/components/summoner/weekly-plan';
 import { AssetIcon } from '@/components/champion/asset-icon';
+import { Link } from '@/i18n/navigation';
 import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { PageHeader, PageShell } from '@/components/ui/page-header';
@@ -36,6 +37,9 @@ export default async function SummonerPage({ params, searchParams }: Props) {
     typeof sp.platform === 'string' && (RIOT_PLATFORMS as readonly string[]).includes(sp.platform)
       ? sp.platform
       : 'BR1';
+  // Página do histórico (mesmo limite da API: 0 a 200).
+  const startRaw = Number(typeof sp.start === 'string' ? sp.start : 0);
+  const start = Number.isInteger(startRaw) && startRaw >= 0 && startRaw <= 200 ? startRaw : 0;
 
   const header = (
     <>
@@ -55,7 +59,7 @@ export default async function SummonerPage({ params, searchParams }: Props) {
   }
 
   const result = await attempt(
-    api.getSummoner({ riotId: riotIdRaw, platform, locale }, { cache: 'no-store' }),
+    api.getSummoner({ riotId: riotIdRaw, platform, start, locale }, { cache: 'no-store' }),
   );
   if (!result.ok) {
     const message =
@@ -76,6 +80,12 @@ export default async function SummonerPage({ params, searchParams }: Props) {
 
   const s = result.data;
   const riotId = `${s.account.gameName}#${s.account.tagLine}`;
+  const pageHref = (to: number) => ({
+    pathname: '/summoner' as const,
+    query: { riotId: riotIdRaw, platform, ...(to > 0 ? { start: String(to) } : {}) },
+  });
+  const nextStart = s.page.start + s.page.count;
+  const canGoNext = s.page.hasMore && nextStart <= 200;
   return (
     <PageShell>
       {header}
@@ -143,18 +153,48 @@ export default async function SummonerPage({ params, searchParams }: Props) {
             </Card>
           )}
           <Card title={t('summoner.history')}>
+            {s.page.start > 0 && (
+              <p className="mb-3 text-xs text-ink-muted">
+                {t('summoner.olderPage', { from: s.page.start + 1 })}
+              </p>
+            )}
             <MatchList matches={s.matches} />
+            {(s.page.start > 0 || canGoNext) && (
+              <nav
+                aria-label={t('summoner.history')}
+                className="mt-4 flex flex-wrap items-center gap-3"
+              >
+                {s.page.start > 0 && (
+                  <Link
+                    href={pageHref(Math.max(0, s.page.start - s.page.count))}
+                    className="inline-flex min-h-11 items-center border border-line px-4 text-sm text-ink hover:border-gold"
+                  >
+                    {t('summoner.newer')}
+                  </Link>
+                )}
+                {canGoNext && (
+                  <Link
+                    href={pageHref(nextStart)}
+                    className="inline-flex min-h-11 items-center border border-line px-4 text-sm text-ink hover:border-gold"
+                  >
+                    {t('summoner.older')}
+                  </Link>
+                )}
+              </nav>
+            )}
           </Card>
         </div>
         <aside className="grid content-start gap-6">
-          <Card title={t('summoner.gap.title')}>
-            <p className="mb-3 text-xs text-ink-muted">{t('summoner.gap.subtitle')}</p>
-            {s.gap ? (
-              <GapTable gap={s.gap} />
-            ) : (
-              <p className="text-sm text-ink-muted">{t('summoner.gap.noRank')}</p>
-            )}
-          </Card>
+          {s.page.start === 0 && (
+            <Card title={t('summoner.gap.title')}>
+              <p className="mb-3 text-xs text-ink-muted">{t('summoner.gap.subtitle')}</p>
+              {s.gap ? (
+                <GapTable gap={s.gap} />
+              ) : (
+                <p className="text-sm text-ink-muted">{t('summoner.gap.noRank')}</p>
+              )}
+            </Card>
+          )}
           {s.gap && (
             <Card title={t('summoner.plan.title')}>
               <p className="mb-3 text-xs text-ink-muted">{t('summoner.plan.subtitle')}</p>

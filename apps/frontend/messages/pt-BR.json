@@ -294,7 +294,10 @@
       "since": "Plano criado em {date}",
       "waiting": "Jogue partidas ranqueadas para medir as metas.",
       "stored": "O plano fica salvo só neste navegador."
-    }
+    },
+    "older": "Partidas anteriores",
+    "newer": "Mais recentes",
+    "olderPage": "Partidas mais antigas, a partir da {from}ª. Médias, gap e plano usam só as mais recentes."
   },
   "calendar": {
     "title": "Calendário de campeonatos",

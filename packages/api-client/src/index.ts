@@ -107,7 +107,7 @@ export function createElofyApiClient(options: ElofyApiClientOptions) {
 
     /** riotId no formato "Nome#TAG". */
     getSummoner: (
-      query: { riotId: string; platform?: string; count?: number; locale?: string },
+      query: { riotId: string; platform?: string; count?: number; start?: number; locale?: string },
       init?: RequestOptions,
     ): Promise<SummonerResponse> => get('/v1/summoner', summonerResponseSchema, query, init),
 
