@@ -59,11 +59,18 @@ export class SlidingWindow {
   }
 }
 
+/** O que o RiotHttp precisa de um limitador (em memória ou no Redis). */
+export interface RiotLimiter {
+  acquire(host: string, method: string): Promise<void>;
+  updateFromHeaders(host: string, method: string, headers: Headers): void;
+  block(host: string, method: string, scope: 'app' | 'method', ms: number): void;
+}
+
 /**
  * Limitador por host de roteamento (limite de aplicação) e por host + método (limite de método).
- * Em memória: vale para um processo de worker. Várias réplicas exigem um store em Redis.
+ * Em memória: vale para um processo. Para várias réplicas, use o RedisRiotRateLimiter.
  */
-export class RiotRateLimiter {
+export class RiotRateLimiter implements RiotLimiter {
   private readonly app = new Map<string, SlidingWindow>();
   private readonly method = new Map<string, SlidingWindow>();
 

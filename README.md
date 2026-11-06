@@ -322,7 +322,7 @@ Próximos passos em [docs/plan.md](docs/plan.md).
 - **Elo por partida** é o do jogador que trouxe a partida.
 - **Build adaptativa:** dano pelas notas de ataque/magia do Data Dragon. Cura e controle duro vêm do texto das habilidades em inglês (o mesmo para qualquer idioma da página); desaceleração não conta. Feridas graves pelo texto completo do item ("Wounds") e tenacidade pela tag `Tenacity`. É leitura de texto: um campeão pode ficar de fora se a Riot usar outra palavra. A posição do item na ordem de compra ainda não entra (ADR 0007).
 - **Lembretes** do calendário saem pelo arquivo .ics. E-mail e push exigem conta de usuário.
-- **Worker** deve rodar em uma única réplica até o rate limit ficar no Redis.
+- **Limite da Riot** fica no Redis: várias réplicas do worker e a API dividem a mesma cota da chave.
 
 ---
 

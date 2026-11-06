@@ -1,6 +1,12 @@
 import { RiotApiError } from './errors';
 import { assertAllowedRiotHost } from './hosts';
-import { realClock, RiotRateLimiter, type Clock, type RateLimit } from './rate-limiter';
+import {
+  realClock,
+  RiotRateLimiter,
+  type Clock,
+  type RateLimit,
+  type RiotLimiter,
+} from './rate-limiter';
 
 export type RiotHttpOptions = {
   apiKey: string;
@@ -11,6 +17,8 @@ export type RiotHttpOptions = {
   maxRetries?: number;
   timeoutMs?: number;
   onEvent?: (event: RiotHttpEvent) => void;
+  /** Limitador compartilhado (ex.: RedisRiotRateLimiter). Sem ele, um em memória. */
+  limiter?: RiotLimiter;
 };
 
 export type RiotHttpEvent =
@@ -39,7 +47,7 @@ export type RiotRequest = {
 };
 
 export class RiotHttp {
-  private readonly limiter: RiotRateLimiter;
+  private readonly limiter: RiotLimiter;
   private readonly fetchImpl: typeof fetch;
   private readonly clock: Clock;
   private readonly random: () => number;
@@ -49,7 +57,7 @@ export class RiotHttp {
   constructor(private readonly options: RiotHttpOptions) {
     if (!options.apiKey) throw new Error('RIOT_API_KEY ausente');
     this.clock = options.clock ?? realClock;
-    this.limiter = new RiotRateLimiter(options.appLimits, this.clock);
+    this.limiter = options.limiter ?? new RiotRateLimiter(options.appLimits, this.clock);
     this.fetchImpl = options.fetchImpl ?? fetch;
     this.random = options.random ?? Math.random;
     this.maxRetries = options.maxRetries ?? 4;

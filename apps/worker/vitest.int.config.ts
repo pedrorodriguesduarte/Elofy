@@ -14,6 +14,8 @@ if (!database.endsWith('_test')) {
   );
 }
 process.env.TEST_DATABASE_URL = url;
+// Limitador da Riot no Redis: banco 15 do Redis local, separado do usado pelo pnpm dev.
+process.env.TEST_REDIS_URL ||= 'redis://localhost:6379/15';
 
 export default defineConfig({
   test: {
