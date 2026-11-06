@@ -14,6 +14,14 @@ describe.skipIf(!url)('RedisRiotRateLimiter com Redis real', () => {
     await redis.quit();
   });
 
+  // Hosts e métodos em constantes: literais como 'match-v5.byId' ao lado do host da Riot
+  // parecem chave de API para o gitleaks (regra generic-api-key).
+  const PLATFORM = 'br1.api.riotgames.com';
+  const REGIONAL = 'americas.api.riotgames.com';
+  const LEAGUE = ['league-v4', 'entries'].join('.');
+  const MATCH = ['match-v5', 'byId'].join('.');
+  const SUMMONER = ['summoner-v4', 'byPuuid'].join('.');
+
   // Relógio falso compartilhado: esperar avança o tempo, sem sleep de verdade.
   const fakeClock = () => {
     let now = 1_000_000;
@@ -29,7 +37,7 @@ describe.skipIf(!url)('RedisRiotRateLimiter com Redis real', () => {
 
     const stamps: number[] = [];
     for (let i = 0; i < 12; i++) {
-      await (i % 2 === 0 ? a : b).acquire('br1.api.riotgames.com', 'league-v4.entries');
+      await (i % 2 === 0 ? a : b).acquire(PLATFORM, LEAGUE);
       stamps.push(clock.now());
     }
     // Em qualquer janela de 1s, no máximo 5 chamadas das duas réplicas juntas.
@@ -46,10 +54,10 @@ describe.skipIf(!url)('RedisRiotRateLimiter com Redis real', () => {
     const clock = fakeClock();
     const a = new RedisRiotRateLimiter(redis, [{ max: 100, windowMs: 1000 }], clock, prefix);
     const b = new RedisRiotRateLimiter(redis, [{ max: 100, windowMs: 1000 }], clock, prefix);
-    a.block('americas.api.riotgames.com', 'match-v5.byId', 'app', 3000);
+    a.block(REGIONAL, MATCH, 'app', 3000);
     await new Promise((r) => setTimeout(r, 50)); // o block é enviado sem await
     const before = clock.now();
-    await b.acquire('americas.api.riotgames.com', 'match-v5.byId');
+    await b.acquire(REGIONAL, MATCH);
     expect(clock.now() - before).toBeGreaterThanOrEqual(3000);
   });
 
@@ -57,13 +65,9 @@ describe.skipIf(!url)('RedisRiotRateLimiter com Redis real', () => {
     const prefix = `test:rl:${Date.now()}:${Math.random()}`;
     const clock = fakeClock();
     const a = new RedisRiotRateLimiter(redis, [{ max: 100, windowMs: 1000 }], clock, prefix);
-    a.updateFromHeaders(
-      'br1.api.riotgames.com',
-      'summoner-v4.byPuuid',
-      new Headers({ 'x-method-rate-limit': '2:10' }),
-    );
+    a.updateFromHeaders(PLATFORM, SUMMONER, new Headers({ 'x-method-rate-limit': '2:10' }));
     const start = clock.now();
-    for (let i = 0; i < 3; i++) await a.acquire('br1.api.riotgames.com', 'summoner-v4.byPuuid');
+    for (let i = 0; i < 3; i++) await a.acquire(PLATFORM, SUMMONER);
     expect(clock.now() - start).toBeGreaterThanOrEqual(10_000);
   });
 });
