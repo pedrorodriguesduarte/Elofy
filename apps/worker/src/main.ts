@@ -5,6 +5,7 @@ import {
   createDdragonClient,
   createRiotApi,
   parseRateLimitSpec,
+  RedisRiotRateLimiter,
   RiotHttp,
 } from '@elofy/riot-client';
 import { Redis } from 'ioredis';
@@ -29,11 +30,14 @@ async function main() {
   const db = createDb(env.DATABASE_URL);
   const redis = new Redis(env.REDIS_URL, { maxRetriesPerRequest: null });
 
+  const appLimits = parseRateLimitSpec(env.RIOT_APP_RATE_LIMIT);
   const riot = env.RIOT_API_KEY
     ? createRiotApi(
         new RiotHttp({
           apiKey: env.RIOT_API_KEY,
-          appLimits: parseRateLimitSpec(env.RIOT_APP_RATE_LIMIT),
+          appLimits,
+          // Limite no Redis: várias réplicas do worker e a API dividem a mesma cota (issue #35).
+          limiter: new RedisRiotRateLimiter(redis, appLimits),
           onEvent: (event) => logger.warn(event, 'riot: limite/retry'),
         }),
         env.RIOT_PLATFORM,

@@ -16,7 +16,7 @@ async function main() {
   const deps: AppDeps = {
     db,
     cache: redis ? redisCache(redis) : noopCache,
-    riotHttp: createRiotHttpFromEnv(env),
+    riotHttp: createRiotHttpFromEnv(env, redis),
     ...(redis ? { pingRedis: async () => (await redis.ping()) === 'PONG' } : {}),
   };
   const app = await buildApp(env, deps);
