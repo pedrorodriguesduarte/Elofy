@@ -47,6 +47,7 @@ export function WeeklyPlanCard({
   matches: MatchSummary[];
 }) {
   const t = useTranslations('summoner.plan');
+  const tiers = useTranslations('tiers');
   const locale = useLocale();
   const key = storageKey(riotId);
   // Lê do localStorage sem quebrar a hidratação (no servidor não há plano).
@@ -98,6 +99,15 @@ export function WeeklyPlanCard({
             <span className="text-sm">
               {t(`goal.${g.metric}`, { target: formatMetric(g.metric, g.target, locale) })}
             </span>
+            {(gap.next ?? gap.current) && (
+              <span className="text-xs text-ink-faint">
+                {t('compared', {
+                  you: formatMetric(g.metric, gap.you[g.metric], locale),
+                  tier: tiers((gap.nextTier ?? gap.currentTier) as 'GOLD'),
+                  ref: formatMetric(g.metric, (gap.next ?? gap.current)![g.metric], locale),
+                })}
+              </span>
+            )}
             {progress.games > 0 ? (
               <>
                 <span aria-hidden className="h-1.5 w-full bg-white/10">

@@ -20,11 +20,15 @@ import {
   runesResponseSchema,
   type SpellsResponse,
   spellsResponseSchema,
+  type MatchDetail,
+  matchDetailSchema,
   type SummonerResponse,
   summonerResponseSchema,
   healthResponseSchema,
   type MetaFiltersResponse,
   metaFiltersResponseSchema,
+  type ProGamesResponse,
+  proGamesResponseSchema,
   type TierListQuery,
   type TierListResponse,
   tierListResponseSchema,
@@ -111,6 +115,13 @@ export function createElofyApiClient(options: ElofyApiClientOptions) {
       init?: RequestOptions,
     ): Promise<SummonerResponse> => get('/v1/summoner', summonerResponseSchema, query, init),
 
+    getMatch: (
+      matchId: string,
+      query: { platform?: string; riotId?: string; locale?: string } = {},
+      init?: RequestOptions,
+    ): Promise<MatchDetail> =>
+      get(`/v1/matches/${encodeURIComponent(matchId)}`, matchDetailSchema, query, init),
+
     getEsportsMatches: (
       query: { from?: string; to?: string; league?: string; team?: string } = {},
       init?: RequestOptions,
@@ -138,6 +149,18 @@ export function createElofyApiClient(options: ElofyApiClientOptions) {
 
     getStatus: (init?: RequestOptions): Promise<StatusResponse> =>
       get('/v1/meta/status', statusResponseSchema, undefined, init),
+
+    getProGames: (
+      slug: string,
+      query: { role?: string; locale?: string } = {},
+      init?: RequestOptions,
+    ): Promise<ProGamesResponse> =>
+      get(
+        `/v1/champions/${encodeURIComponent(slug)}/pro-games`,
+        proGamesResponseSchema,
+        query,
+        init,
+      ),
 
     getItems: (locale?: string, init?: RequestOptions): Promise<ItemsResponse> =>
       get('/v1/items', itemsResponseSchema, { locale }, init),

@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { FilterBar } from '@/components/filters/filter-bar';
 import { RoleTabs } from '@/components/filters/role-tabs';
+import { NoSample } from '@/components/stats/no-sample';
 import { UpdatedAt } from '@/components/stats/updated-at';
 import { TierTable } from '@/components/tier-list/tier-table';
 import { Card } from '@/components/ui/card';
@@ -38,6 +39,7 @@ export default async function TierListPage({ params, searchParams }: Props) {
   const { partition, rows } = list.data;
   const query: Record<string, string> = {};
   if (partition) {
+    query.platform = partition.platform;
     query.tier = partition.tier;
     query.patch = partition.patch;
     query.queue = partition.queue;
@@ -53,7 +55,7 @@ export default async function TierListPage({ params, searchParams }: Props) {
                 tier: t(`tiers.${partition.tier}` as 'tiers.GOLD'),
                 queue: t(`filters.queues.${partition.queue}`),
                 patch: partition.patch,
-                platform: partition.platform,
+                platform: t(`filters.platforms.${partition.platform}` as 'filters.platforms.BR1'),
               })
             : undefined
         }
@@ -65,6 +67,7 @@ export default async function TierListPage({ params, searchParams }: Props) {
           href={{
             pathname: '/tier-list',
             query: {
+              ...(filters.platform ? { platform: filters.platform } : {}),
               ...(filters.role ? { role: filters.role } : {}),
               ...(filters.tier ? { tier: filters.tier } : {}),
               ...(filters.patch ? { patch: filters.patch } : {}),
@@ -80,16 +83,17 @@ export default async function TierListPage({ params, searchParams }: Props) {
           partitions={meta.ok ? meta.data.partitions : []}
           realPatches={meta.ok ? meta.data.patches : []}
           values={{
+            platform: filters.platform,
             role: filters.role,
             tier: filters.tier,
             patch: filters.patch,
             queue: filters.queue,
           }}
-          fields={['tier', 'patch', 'queue']}
+          fields={['platform', 'tier', 'patch', 'queue']}
         />
       </div>
       {rows.length === 0 ? (
-        <EmptyState title={t('tierList.empty')}>{t('tierList.emptyHint')}</EmptyState>
+        <NoSample partitions={meta.ok ? meta.data.partitions : []} filters={filters} />
       ) : (
         <TierTable rows={rows} query={query} broadcast={broadcast} />
       )}

@@ -13,7 +13,7 @@ Checklist alinhado a OWASP Top 10 e ASVS. Itens marcados com a fase em que entra
 ## Entrada / dados
 
 - [x] Fase 0: Zod em respostas de health
-- [x] Fase 2: Zod em toda rota de API que recebe parâmetros (`querystring`/`params` em `apps/backend/src/modules/*/routes.ts`; `health` e as rotas de `meta` sem parâmetros não leem entrada)
+- [x] Fase 2: Zod em toda rota de API que recebe parâmetros (`querystring`/`params` em `apps/backend/src/modules/*/routes.ts`; `health` e as rotas de `meta` sem parâmetros não leem entrada). `GET /v1/champions/:slug/pro-games` lê só o placar público já gravado; não recebe PUUID nem chave da Riot. `GET /v1/matches/:matchId` devolve os dez jogadores da partida (nome público, campeão, farm, dano, itens, trinket e runas) e não inclui PUUID.
 - [x] Fase 0: SQL via Drizzle (parametrizado) — schema inicial
 - [x] Fase 0: allowlist de hosts Riot (`@elofy/riot-client`) anti-SSRF
 - [x] Fase 1: toda resposta da Riot validada com Zod antes de usar

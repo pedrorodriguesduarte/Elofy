@@ -3,6 +3,7 @@ import { createRiotApi, type MatchDto, RiotApiError, type RiotHttp } from '@elof
 import {
   type AppLocale,
   DDRAGON_BASE_URL,
+  type MatchDetail,
   type RiotPlatform,
   type SummonerResponse,
 } from '@elofy/shared';
@@ -15,6 +16,7 @@ import {
   buildGap,
   mainRole,
   nextTier,
+  presentMatch,
   summarizeMatch,
   toRankEntries,
 } from './summarize';
@@ -43,6 +45,52 @@ function mapRiotError(error: unknown): never {
     throw new HttpError(502, 'riot_error', 'A API da Riot não respondeu como esperado.');
   }
   throw error;
+}
+
+/** Detalhe de uma partida já encerrada. O cache é o mesmo da busca de invocador. */
+export async function getMatchDetail(
+  deps: { db: Database | null; cache: Cache; riotHttp: RiotHttp | null },
+  input: {
+    platform: RiotPlatform;
+    matchId: string;
+    riotId?: { gameName: string; tagLine: string } | undefined;
+    locale: AppLocale;
+  },
+): Promise<MatchDetail> {
+  if (!deps.riotHttp)
+    throw unavailable('Detalhe de partida indisponível: RIOT_API_KEY não configurada.');
+  const riot = createRiotApi(deps.riotHttp, input.platform);
+  try {
+    const account = input.riotId
+      ? await riot.accountByRiotId(input.riotId.gameName, input.riotId.tagLine)
+      : null;
+    const match = await deps.cache.wrap(`match:${input.matchId}`, MATCH_TTL, () =>
+      riot.match(input.matchId),
+    );
+    if (!match) throw notFound('Partida não encontrada.');
+    const catalog = deps.db ? await loadCatalog(deps.db, input.locale) : null;
+    const fallback: Catalog = {
+      version: null,
+      champion: (id: number) => ({
+        id,
+        slug: String(id),
+        name: `#${id}`,
+        title: null,
+        tags: [],
+        image: null,
+      }),
+      championBySlug: () => null,
+      asset: (_k, id) => ({ id, name: `#${id}`, image: null }),
+      info: () => null,
+      list: () => [],
+      tags: () => [],
+      allChampions: () => [],
+    };
+    return presentMatch(match, account?.puuid ?? null, catalog ?? fallback);
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    return mapRiotError(error);
+  }
 }
 
 /**

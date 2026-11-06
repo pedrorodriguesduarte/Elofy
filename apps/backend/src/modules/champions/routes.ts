@@ -6,12 +6,15 @@ import {
   championListResponseSchema,
   championQuerySchema,
   championResponseSchema,
+  proGamesQuerySchema,
+  proGamesResponseSchema,
 } from '@elofy/shared';
 import { type FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { type AppDeps, requireDb } from '../../lib/deps';
 import { loadCatalog } from '../stats/catalog';
 import { getChampionRoles, getCommunityPositions } from '../stats/repository';
+import { getProGames } from './pro';
 import { getChampion } from './service';
 
 const paramsSchema = z.object({ slug: z.string().regex(/^[A-Za-z0-9]{1,40}$/, 'slug inválido') });
@@ -62,6 +65,31 @@ export const championRoutes =
           })),
         };
       },
+    );
+
+    app.get(
+      '/v1/champions/:slug/pro-games',
+      {
+        schema: {
+          tags: ['esports'],
+          summary: 'Jogos públicos recentes de profissionais com este campeão',
+          params: paramsSchema,
+          querystring: proGamesQuerySchema,
+          response: { 200: proGamesResponseSchema },
+        },
+      },
+      async (request) =>
+        deps.cache.wrap(
+          `pro:${request.params.slug.toLowerCase()}:${JSON.stringify(request.query)}`,
+          Math.min(ttl, 300),
+          () =>
+            getProGames(
+              requireDb(deps),
+              request.params.slug,
+              request.query.locale as AppLocale,
+              request.query.role as Role | undefined,
+            ),
+        ),
     );
 
     app.get(

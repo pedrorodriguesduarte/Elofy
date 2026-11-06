@@ -1,21 +1,36 @@
 'use client';
 
-import { ALL_TIERS, comparePatchDesc, type PartitionInfo, ROLES } from '@elofy/shared';
+import {
+  ALL_TIERS,
+  comparePatchDesc,
+  type PartitionInfo,
+  RIOT_PLATFORMS,
+  ROLES,
+} from '@elofy/shared';
 import { useTranslations } from 'next-intl';
-import { useRef } from 'react';
+import { RoleIcon } from '@/components/ui/role-icon';
+import { REGION_SHORT } from '@/lib/regions';
+import { ChampionPicker, type ChampionOption } from './champion-picker';
+import { FilterRail } from './filter-rail';
 
-type Field = 'role' | 'tier' | 'patch' | 'queue';
+type Field = 'platform' | 'role' | 'tier' | 'patch' | 'queue';
 
 export type FilterValues = {
+  platform?: string | undefined;
   role?: string | undefined;
   tier?: string | undefined;
   patch?: string | undefined;
   queue?: string | undefined;
+  opponent?: string | undefined;
 };
 
+/** Mantido para quem já importava o tipo do seletor antigo. */
+export type OpponentOption = ChampionOption;
+
 /**
- * Filtros como formulário GET: funciona sem JavaScript e, com JS,
- * envia sozinho ao trocar um campo. A URL é a fonte da verdade.
+ * Filtros em trilhos (região, função, elo, patch, fila) e adversário por busca.
+ * Tudo vive na URL: cada opção é um link que preserva o resto.
+ * O ponto dourado só aparece onde a API já tem partição com partidas.
  */
 export function FilterBar({
   partitions,
@@ -23,6 +38,8 @@ export function FilterBar({
   fields = ['role', 'tier', 'patch', 'queue'],
   allowAllRoles = true,
   realPatches = [],
+  opponents,
+  hidden,
 }: {
   partitions: PartitionInfo[];
   values: FilterValues;
@@ -30,95 +47,107 @@ export function FilterBar({
   allowAllRoles?: boolean;
   /** Patches reais do Data Dragon (mais novo primeiro). */
   realPatches?: string[];
+  /** Campeões para o seletor de adversário. */
+  opponents?: ChampionOption[];
+  hidden?: Record<string, string> | undefined;
 }) {
   const t = useTranslations();
-  const form = useRef<HTMLFormElement>(null);
   const queue = values.queue ?? 'RANKED_SOLO_5x5';
-  const inQueue = partitions.filter((p) => p.queue === queue);
-  // Todos os elos reais; os que têm dados aparecem marcados com "•".
-  const withData = new Set(inQueue.map((p) => p.tier));
-  const tiers = [...ALL_TIERS];
-  const patches = [...new Set([...realPatches.slice(0, 20), ...inQueue.map((p) => p.patch)])].sort(
-    comparePatchDesc,
+  const platform = values.platform ?? 'BR1';
+  const sampled = partitions.filter((p) => p.totalMatches > 0);
+  const inRegion = sampled.filter((p) => p.platform === platform && p.queue === queue);
+  const tiersWithData = new Set(inRegion.map((p) => p.tier));
+  const patchesWithData = new Set(
+    inRegion.filter((p) => !values.tier || p.tier === values.tier).map((p) => p.patch),
   );
-  const patchesWithData = new Set(inQueue.map((p) => p.patch));
-
-  const select = (
-    name: Field,
-    label: string,
-    options: [string, string][],
-    includeAuto: boolean,
-  ) => (
-    <label className="grid gap-1 text-xs text-ink-muted">
-      {label}
-      <select
-        name={name}
-        defaultValue={values[name] ?? ''}
-        onChange={() => form.current?.requestSubmit()}
-        className="min-h-11 min-w-36 border border-line bg-surface px-3 text-sm text-ink hover:border-gold/60"
-      >
-        {includeAuto && (
-          <option value="">{name === 'role' ? t('roles.ALL') : t('filters.auto')}</option>
-        )}
-        {options.map(([value, text]) => (
-          <option key={value} value={value}>
-            {text}
-          </option>
-        ))}
-      </select>
-    </label>
+  const platformsWithData = new Set(
+    sampled.filter((p) => p.queue === queue).map((p) => p.platform),
+  );
+  // Patches recentes do Data Dragon + os que já têm partidas nesta região.
+  const patches = [...new Set([...realPatches.slice(0, 12), ...inRegion.map((p) => p.patch)])].sort(
+    comparePatchDesc,
   );
 
   return (
-    <form
-      ref={form}
-      method="get"
-      className="no-print flex flex-wrap items-end gap-3"
-      aria-label={t('filters.apply')}
-    >
-      {/* Função escolhida pelos ícones (RoleTabs) continua na URL ao filtrar. */}
-      {!fields.includes('role') && values.role && (
-        <input type="hidden" name="role" value={values.role} />
+    <div className="no-print grid min-w-0 gap-3">
+      {fields.includes('platform') && (
+        <FilterRail
+          name="platform"
+          label={t('filters.platform')}
+          current={platform}
+          extra={hidden}
+          options={RIOT_PLATFORMS.map((code) => ({
+            value: code,
+            label: REGION_SHORT[code],
+            title: t(`filters.platforms.${code}`),
+            hasData: platformsWithData.has(code),
+          }))}
+        />
       )}
-      {fields.includes('role') &&
-        select(
-          'role',
-          t('filters.role'),
-          ROLES.map((r) => [r, t(`roles.${r}`)]),
-          allowAllRoles,
+      {fields.includes('role') && (
+        <FilterRail
+          name="role"
+          label={t('filters.role')}
+          current={values.role}
+          extra={hidden}
+          {...(allowAllRoles ? { autoLabel: t('roles.ALL') } : {})}
+          options={ROLES.map((r) => ({
+            value: r,
+            label: t(`roles.${r}`),
+            icon: <RoleIcon role={r} size={18} />,
+          }))}
+        />
+      )}
+      <div className="flex min-w-0 flex-wrap items-end gap-x-6 gap-y-3">
+        {fields.includes('tier') && (
+          <FilterRail
+            name="tier"
+            label={t('filters.tier')}
+            current={values.tier}
+            extra={hidden}
+            autoLabel={t('filters.auto')}
+            options={ALL_TIERS.map((tier) => ({
+              value: tier,
+              label: t(`tiers.${tier}`),
+              hasData: tiersWithData.has(tier),
+            }))}
+          />
         )}
-      {fields.includes('tier') &&
-        select(
-          'tier',
-          t('filters.tier'),
-          tiers.map((tier) => [tier, `${t(`tiers.${tier}`)}${withData.has(tier) ? ' •' : ''}`]),
-          true,
+        {fields.includes('queue') && (
+          <FilterRail
+            name="queue"
+            label={t('filters.queue')}
+            current={queue}
+            extra={hidden}
+            options={(['RANKED_SOLO_5x5', 'RANKED_FLEX_SR'] as const).map((q) => ({
+              value: q,
+              label: t(`filters.queues.${q}`),
+            }))}
+          />
         )}
-      {fields.includes('patch') &&
-        select(
-          'patch',
-          t('filters.patch'),
-          patches.map((p) => [p, `${p}${patchesWithData.has(p) ? ' •' : ''}`]),
-          true,
+      </div>
+      <div className="flex min-w-0 flex-wrap items-end gap-x-6 gap-y-3">
+        {fields.includes('patch') && (
+          <FilterRail
+            name="patch"
+            label={t('filters.patch')}
+            current={values.patch}
+            extra={hidden}
+            autoLabel={t('filters.auto')}
+            options={patches.map((p) => ({ value: p, label: p, hasData: patchesWithData.has(p) }))}
+          />
         )}
-      {fields.includes('queue') &&
-        select(
-          'queue',
-          t('filters.queue'),
-          (['RANKED_SOLO_5x5', 'RANKED_FLEX_SR'] as const).map((q) => [
-            q,
-            t(`filters.queues.${q}`),
-          ]),
-          false,
+        {opponents && (
+          <ChampionPicker
+            param="opponent"
+            label={t('filters.opponent')}
+            placeholder={t('filters.opponentPlaceholder')}
+            options={opponents}
+            value={values.opponent}
+            extra={hidden}
+          />
         )}
-      <noscript>
-        <button
-          type="submit"
-          className="min-h-11 bg-gold px-4 text-sm font-semibold text-background"
-        >
-          {t('filters.apply')}
-        </button>
-      </noscript>
-    </form>
+      </div>
+    </div>
   );
 }

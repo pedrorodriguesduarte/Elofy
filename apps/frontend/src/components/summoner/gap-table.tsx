@@ -20,9 +20,7 @@ export function GapTable({ gap }: { gap: Gap }) {
   const locale = useLocale();
   const tierLabel = (tier: string) => t(`tiers.${tier}` as 'tiers.GOLD');
   const ref = gap.next ?? gap.current;
-
-  if (!gap.current && !gap.next)
-    return <p className="text-sm text-ink-muted">{t('summoner.gap.noData')}</p>;
+  const comparedTier = gap.nextTier ?? gap.currentTier;
 
   return (
     <div className="grid gap-3">
@@ -90,6 +88,11 @@ export function GapTable({ gap }: { gap: Gap }) {
           </tbody>
         </table>
       </div>
+      {!gap.current && !gap.next && (
+        <p className="text-sm text-ink-muted">
+          {t('summoner.gap.youOnly', { tier: tierLabel(comparedTier) })}
+        </p>
+      )}
       <p className="text-xs text-ink-faint">
         {t('summoner.gap.sample', { n: gap.currentSample })}
         {gap.nextTier ? ` · ${tierLabel(gap.nextTier)}: ${gap.nextSample}` : ''}

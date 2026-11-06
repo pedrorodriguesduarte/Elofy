@@ -6,8 +6,10 @@ import {
   createRiotApi,
   parseRateLimitSpec,
   RedisRiotRateLimiter,
+  type RiotApi,
   RiotHttp,
 } from '@elofy/riot-client';
+import { type RiotPlatform } from '@elofy/shared';
 import { Redis } from 'ioredis';
 import pino from 'pino';
 import { loadWorkerEnv } from './config/env';
@@ -31,18 +33,27 @@ async function main() {
   const redis = new Redis(env.REDIS_URL, { maxRetriesPerRequest: null });
 
   const appLimits = parseRateLimitSpec(env.RIOT_APP_RATE_LIMIT);
-  const riot = env.RIOT_API_KEY
-    ? createRiotApi(
-        new RiotHttp({
-          apiKey: env.RIOT_API_KEY,
-          appLimits,
-          // Limite no Redis: várias réplicas do worker e a API dividem a mesma cota (issue #35).
-          limiter: new RedisRiotRateLimiter(redis, appLimits),
-          onEvent: (event) => logger.warn(event, 'riot: limite/retry'),
-        }),
-        env.RIOT_PLATFORM,
-      )
+  const http = env.RIOT_API_KEY
+    ? new RiotHttp({
+        apiKey: env.RIOT_API_KEY,
+        appLimits,
+        // Limite no Redis: várias réplicas do worker e a API dividem a mesma cota (issue #35).
+        limiter: new RedisRiotRateLimiter(redis, appLimits),
+        onEvent: (event) => logger.warn(event, 'riot: limite/retry'),
+      })
     : null;
+  // Um cliente por plataforma; o limitador conta por host, então cada região tem a sua cota.
+  const clients = new Map<RiotPlatform, RiotApi>();
+  const riotFor = (platform: RiotPlatform): RiotApi | null => {
+    if (!http) return null;
+    let api = clients.get(platform);
+    if (!api) {
+      api = createRiotApi(http, platform);
+      clients.set(platform, api);
+    }
+    return api;
+  };
+  const riot = riotFor(env.RIOT_PLATFORM);
   if (!riot) logger.warn('RIOT_API_KEY ausente: só Data Dragon e agregação rodarão');
 
   const queue = createIngestQueue(redis);
@@ -50,6 +61,7 @@ async function main() {
     env,
     db,
     riot,
+    riotFor,
     ddragon: createDdragonClient(),
     esports: createLeaguepediaSource({ userAgent: env.ESPORTS_USER_AGENT }),
     logger,

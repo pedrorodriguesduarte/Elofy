@@ -1,5 +1,6 @@
 import { leagueFromOverviewPage } from '@elofy/shared';
 import { z } from 'zod';
+import { fetchLeaguepediaProGames } from './pro-games';
 import { type EsportsCalendarSource, type EsportsMatch } from './types';
 
 const HOST = 'lol.fandom.com';
@@ -152,6 +153,14 @@ export function createLeaguepediaSource(opts: {
   return {
     name: 'leaguepedia',
     attribution: 'Leaguepedia (lol.fandom.com), CC BY-SA 3.0',
+    fetchProGames: (range) =>
+      fetchLeaguepediaProGames(range, {
+        userAgent: opts.userAgent,
+        fetchImpl,
+        sleep,
+        pageDelayMs: pageDelay,
+        maxPages: Math.min(maxPages, 3),
+      }),
     async fetchMatches(range) {
       // Datas vêm só de Date (não do usuário): o where não recebe texto externo.
       const out: EsportsMatch[] = [];
