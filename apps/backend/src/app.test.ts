@@ -65,6 +65,27 @@ describe('API sem banco', () => {
     );
   });
 
+  it('meta/overview e as rotas de static validam a query (400 padronizado)', async () => {
+    const app = await appPromise;
+    const cases: [string, string[]][] = [
+      ['/v1/meta/overview?tier=MADEIRA&patch=abc', ['tier', 'patch']],
+      ['/v1/meta/overview?queue=ARAM', ['queue']],
+      ['/v1/items?locale=fr', ['locale']],
+      ['/v1/runes?locale=pt_BR', ['locale']],
+      [`/v1/spells?locale=${encodeURIComponent('<script>')}`, ['locale']],
+    ];
+    for (const [url, paths] of cases) {
+      const response = await app.inject({ method: 'GET', url });
+      expect(response.statusCode, url).toBe(400);
+      const body = response.json();
+      expect(body.error, url).toBe('bad_request');
+      expect(
+        body.details.map((d: { path: string }) => d.path),
+        url,
+      ).toEqual(expect.arrayContaining(paths));
+    }
+  });
+
   it('rejeita slug com caracteres inválidos (injeção)', async () => {
     const app = await appPromise;
     const response = await app.inject({ method: 'GET', url: "/v1/champions/a'%20or%201=1" });
