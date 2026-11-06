@@ -7,7 +7,6 @@ import { NoSample } from '@/components/stats/no-sample';
 import { UpdatedAt } from '@/components/stats/updated-at';
 import { TierTable } from '@/components/tier-list/tier-table';
 import { Card } from '@/components/ui/card';
-import { EmptyState } from '@/components/ui/empty-state';
 import { PageHeader, PageShell } from '@/components/ui/page-header';
 import { Link } from '@/i18n/navigation';
 import { api, attempt } from '@/lib/api';
