@@ -2,6 +2,7 @@ import createIntlMiddleware from 'next-intl/middleware';
 import { type NextRequest, NextResponse } from 'next/server';
 import { buildCsp } from './lib/csp';
 import { routing } from './i18n/routing';
+import { isPlatform, REGION_COOKIE } from './lib/region';
 
 const handleI18nRouting = createIntlMiddleware(routing);
 
@@ -28,6 +29,18 @@ export function proxy(request: NextRequest) {
   });
 
   response.headers.set('Content-Security-Policy', csp);
+
+  // Região escolhida num filtro ou na busca vira a região padrão do site (issue #48).
+  const platform = request.nextUrl.searchParams.get('platform');
+  if (isPlatform(platform) && request.cookies.get(REGION_COOKIE)?.value !== platform) {
+    response.cookies.set(REGION_COOKIE, platform, {
+      path: '/',
+      maxAge: 365 * 24 * 3600,
+      sameSite: 'lax',
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+    });
+  }
   return response;
 }
 

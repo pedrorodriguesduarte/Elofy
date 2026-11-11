@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Elofy — League of Legends stats",
-    "description": "Tier list, builds, matchups and match history for BR. Official Riot Games data with sample size and confidence seal."
+    "description": "Tier list, builds, matchups and match history for every Riot region, starting with BR. Official Riot Games data with sample size and confidence seal."
   },
   "nav": {
     "home": "Home",
@@ -21,7 +21,7 @@
     "searchShort": "Summoner (Name#TAG)"
   },
   "home": {
-    "eyebrow": "BR server · official Riot data",
+    "eyebrow": "{region} server · official Riot data",
     "headline": "Dense stats to climb.",
     "subhead": "Tier list, builds and matchups with sample size, confidence seal and last update time. No invented hidden MMR.",
     "ctaPrimary": "Open tier list",

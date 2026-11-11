@@ -12,6 +12,7 @@ import { Link } from '@/i18n/navigation';
 import { api, attempt } from '@/lib/api';
 import { parseFilters, type SearchParams } from '@/lib/search-params';
 import { ApiDown } from '@/components/ui/api-down';
+import { withRegion } from '@/lib/region-server';
 
 type Props = { params: Promise<{ locale: string }>; searchParams: SearchParams };
 
@@ -25,7 +26,7 @@ export default async function TierListPage({ params, searchParams }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations();
-  const raw = await searchParams;
+  const raw = await withRegion(await searchParams);
   const broadcast = raw.view === 'broadcast';
   const filters = parseFilters(tierListQuerySchema, raw);
 

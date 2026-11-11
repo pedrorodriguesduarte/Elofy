@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { AssetIcon } from '@/components/champion/asset-icon';
 import { DataStatus } from '@/components/home/data-status';
 import { OverviewList } from '@/components/home/overview-list';
+import { NoSample } from '@/components/stats/no-sample';
 import { SummonerSearch } from '@/components/summoner/summoner-search';
 import { RoleIcon } from '@/components/ui/role-icon';
 import { Link } from '@/i18n/navigation';
@@ -11,6 +12,7 @@ import { api, attempt } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { integer, percent, timeAgo } from '@/lib/format';
 import type { SearchParams } from '@/lib/search-params';
+import { withRegion } from '@/lib/region-server';
 
 type Props = { params: Promise<{ locale: string }>; searchParams: SearchParams };
 
@@ -24,7 +26,7 @@ export default async function HomePage({ params, searchParams }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations();
-  const sp = await searchParams;
+  const sp = await withRegion(await searchParams);
   const tierParam =
     typeof sp.tier === 'string' && (ALL_TIERS as readonly string[]).includes(sp.tier)
       ? sp.tier
@@ -35,6 +37,7 @@ export default async function HomePage({ params, searchParams }: Props) {
     attempt(
       api.getOverview({
         locale: locale as 'pt-BR',
+        platform: sp.platform as 'BR1',
         ...(tierParam ? { tier: tierParam as 'GOLD' } : {}),
       }),
     ),
@@ -60,7 +63,13 @@ export default async function HomePage({ params, searchParams }: Props) {
     (meta.ok ? meta.data.currentPatch : null) ?? (status.ok ? status.data.currentPatch : null);
   const tiersWithData = meta.ok
     ? ALL_TIERS.filter((tier) =>
-        meta.data.partitions.some((p) => p.tier === tier && p.queue === 'RANKED_SOLO_5x5'),
+        meta.data.partitions.some(
+          (p) =>
+            p.tier === tier &&
+            p.queue === 'RANKED_SOLO_5x5' &&
+            p.platform === sp.platform &&
+            p.totalMatches > 0,
+        ),
       )
     : [];
   const showStatus = status.ok && (!status.data.riotKeyConfigured || status.data.matches === 0);
@@ -105,14 +114,16 @@ export default async function HomePage({ params, searchParams }: Props) {
               </span>
             )}
             <span className="border border-line bg-background/60 px-3 py-1 text-xs text-ink-muted">
-              {t('home.eyebrow')}
+              {t('home.eyebrow', {
+                region: t(`filters.platforms.${sp.platform}` as 'filters.platforms.BR1'),
+              })}
             </span>
           </div>
           <h1 className="max-w-3xl text-6xl leading-[1.05] font-bold tablet:text-5xl mobile:text-3xl">
             {t('home.headline')}
           </h1>
           <p className="max-w-2xl text-lg text-ink-muted mobile:text-base">{t('home.subhead')}</p>
-          <SummonerSearch large />
+          <SummonerSearch large defaultPlatform={sp.platform} />
           <div className="flex flex-wrap gap-3">
             <Link
               href="/tier-list"
@@ -176,6 +187,14 @@ export default async function HomePage({ params, searchParams }: Props) {
               </section>
             )}
           </div>
+        )}
+
+        {/* Região sem partidas: diz qual recorte falta, sem mostrar números de outra região. */}
+        {!hasData && meta.ok && (
+          <NoSample
+            partitions={meta.data.partitions}
+            filters={{ platform: sp.platform, ...(tierParam ? { tier: tierParam } : {}) }}
+          />
         )}
 
         {hasData && o && (

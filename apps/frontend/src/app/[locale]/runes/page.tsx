@@ -13,6 +13,7 @@ import { PageHeader, PageShell } from '@/components/ui/page-header';
 import { api, attempt } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { parseFilters, type SearchParams } from '@/lib/search-params';
+import { withRegion } from '@/lib/region-server';
 
 type Props = { params: Promise<{ locale: string }>; searchParams: SearchParams };
 
@@ -27,7 +28,7 @@ export default async function RunesPage({ params, searchParams }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations('runes');
   const roles = await getTranslations('roles');
-  const sp = await searchParams;
+  const sp = await withRegion(await searchParams);
   const championSlug =
     typeof sp.champion === 'string' && /^[A-Za-z0-9]{1,40}$/.test(sp.champion)
       ? sp.champion
