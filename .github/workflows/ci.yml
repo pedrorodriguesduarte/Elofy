@@ -94,8 +94,12 @@ jobs:
         run: pnpm build
 
       # E2E (issue #28): API e site do build acima contra o banco de teste, em 1440, 768 e 390 px.
+      # Quando os espelhos do Ubuntu caem (archive/security.ubuntu.com), o --with-deps falha no
+      # apt-get. A imagem ubuntu-latest já traz as bibliotecas do Chromium: cai para só o navegador.
       - name: Playwright (Chromium)
-        run: pnpm --filter @elofy/frontend exec playwright install --with-deps chromium
+        run: |
+          pnpm --filter @elofy/frontend exec playwright install --with-deps chromium \
+            || pnpm --filter @elofy/frontend exec playwright install chromium
 
       - name: E2E
         run: pnpm test:e2e
