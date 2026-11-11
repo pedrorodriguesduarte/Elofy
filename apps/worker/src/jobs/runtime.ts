@@ -5,6 +5,7 @@ import { type Redis } from 'ioredis';
 import { type JobContext } from './context';
 import { INGEST_QUEUE_NAME, type JobName } from './definitions';
 import { handlers } from './handlers';
+import { maskIds } from '../lib/mask';
 
 export function createIngestQueue(connection: Redis) {
   return new Queue(INGEST_QUEUE_NAME, {
@@ -39,7 +40,13 @@ export function createIngestWorker(connection: Redis, ctx: JobContext, concurren
 
   worker.on('failed', (job, error) => {
     ctx.logger.warn(
-      { job: job?.name, jobId: job?.id, attempts: job?.attemptsMade, err: error.message },
+      {
+        job: job?.name,
+        // Ids antigos de player-matches ainda carregam o PUUID: mascarar sempre (issue #60).
+        jobId: maskIds(job?.id),
+        attempts: job?.attemptsMade,
+        err: maskIds(error.message),
+      },
       'job falhou',
     );
   });

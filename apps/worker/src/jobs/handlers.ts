@@ -2,7 +2,7 @@ import { MATCH_QUEUE_IDS, patchFromGameVersion, type RiotPlatform } from '@elofy
 import { ingestStartTime, isInPatchWindow } from '../pipeline/patch-window';
 import { loadPatchWindow } from '../repositories/patches.repo';
 import { UnrecoverableError } from 'bullmq';
-import { maskPuuid } from '../lib/mask';
+import { maskPuuid, puuidKey } from '../lib/mask';
 import { aggregatePartition } from '../pipeline/aggregate';
 import { normalizeMatch } from '../pipeline/normalize';
 import { mapPool } from '../lib/pool';
@@ -132,7 +132,7 @@ export const handlers: { [N in JobName]: (ctx: JobContext, data: JobMap[N]) => P
             count: ctx.env.INGEST_MATCHES_PER_PLAYER,
             platform: riot.platform,
           },
-          `pm:${e.puuid}:${hour}`,
+          `pm:${puuidKey(e.puuid)}:${hour}`,
         );
       }
       return { players: entries.length };
