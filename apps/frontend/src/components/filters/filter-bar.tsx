@@ -64,7 +64,9 @@ export function FilterBar({
     sampled.filter((p) => p.queue === queue).map((p) => p.platform),
   );
   // Patches recentes do Data Dragon + os que já têm partidas nesta região.
-  const patches = [...new Set([...realPatches.slice(0, 12), ...inRegion.map((p) => p.patch)])].sort(
+  // Patch atual do Data Dragon (mesmo antes da primeira agregação) + os que têm partição.
+  // O worker só agrega a janela de patches recentes (issue #50), então a lista fica curta.
+  const patches = [...new Set([...realPatches.slice(0, 1), ...inRegion.map((p) => p.patch)])].sort(
     comparePatchDesc,
   );
 

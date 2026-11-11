@@ -1,4 +1,6 @@
-import { MATCH_QUEUE_IDS, type RiotPlatform } from '@elofy/shared';
+import { MATCH_QUEUE_IDS, patchFromGameVersion, type RiotPlatform } from '@elofy/shared';
+import { ingestStartTime, isInPatchWindow } from '../pipeline/patch-window';
+import { loadPatchWindow } from '../repositories/patches.repo';
 import { UnrecoverableError } from 'bullmq';
 import { maskPuuid } from '../lib/mask';
 import { aggregatePartition } from '../pipeline/aggregate';
@@ -22,7 +24,7 @@ import {
 } from '../repositories/matches.repo';
 import { saveEsportsMatches, saveProPlayerGames } from '../repositories/esports.repo';
 import { saveLeagueEntries } from '../repositories/players.repo';
-import { replacePartitionStats } from '../repositories/stats.repo';
+import { pruneStatsOutside, replacePartitionStats } from '../repositories/stats.repo';
 import { type JobContext } from './context';
 import { type JobMap, type JobName } from './definitions';
 
@@ -144,6 +146,8 @@ export const handlers: { [N in JobName]: (ctx: JobContext, data: JobMap[N]) => P
         type: 'ranked',
         start: 0,
         count: data.count,
+        // Só partidas recentes: o histórico antigo cairia fora da janela de patches.
+        startTime: ingestStartTime(new Date(), ctx.env.INGEST_MAX_AGE_DAYS),
       });
       let queued = 0;
       for (const matchId of ids) {
@@ -175,6 +179,9 @@ export const handlers: { [N in JobName]: (ctx: JobContext, data: JobMap[N]) => P
       const match = await riot.match(data.matchId);
       if (!match) return { skipped: 'not_found' };
       if (match.info.queueId !== data.queueId) return { skipped: 'queue' };
+      const window = await loadPatchWindow(ctx.db, ctx.env.RECENT_PATCHES);
+      const patch = patchFromGameVersion(match.info.gameVersion);
+      if (patch && !isInPatchWindow(patch, window)) return { skipped: 'old_patch' };
       const timeline = data.withTimeline ? await riot.timeline(data.matchId) : null;
       const saved = await saveMatch(ctx.db, normalizeMatch(match, data.tier, timeline));
       return { saved };
@@ -237,7 +244,13 @@ export const handlers: { [N in JobName]: (ctx: JobContext, data: JobMap[N]) => P
 
     /** 3 + 4. Agrega e grava as tabelas de leitura. */
     async aggregate(ctx, data) {
-      const partitions = data.partition ? [data.partition] : await listRecentPartitions(ctx.db, 40);
+      // Só a janela de patches recentes; o que ficou fora dela sai das tabelas de leitura.
+      const window = await loadPatchWindow(ctx.db, ctx.env.RECENT_PATCHES);
+      const partitions = data.partition
+        ? [data.partition]
+        : await listRecentPartitions(ctx.db, ctx.env.RECENT_PATCHES, window);
+      const pruned = data.partition ? 0 : await pruneStatsOutside(ctx.db, window);
+      if (pruned > 0) ctx.logger.info({ pruned, window }, 'estatísticas fora da janela removidas');
       const summary = [];
       for (const partition of partitions) {
         const matches = await loadPartition(ctx.db, partition);

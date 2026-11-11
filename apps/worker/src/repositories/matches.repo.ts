@@ -107,7 +107,23 @@ function chunkIds(ids: string[], size = 5000): string[][] {
 }
 
 /** Partições com dados nos patches mais recentes. */
-export async function listRecentPartitions(db: Database, patchCount = 2): Promise<Partition[]> {
+/** Partições dos patches pedidos (a janela) ou, sem lista, dos `patchCount` mais recentes. */
+export async function listRecentPartitions(
+  db: Database,
+  patchCount = 2,
+  onlyPatches?: string[],
+): Promise<Partition[]> {
+  if (onlyPatches && onlyPatches.length > 0) {
+    return db
+      .selectDistinct({
+        patch: matches.patch,
+        platform: matches.platform,
+        queueId: matches.queueId,
+        tier: matches.tier,
+      })
+      .from(matches)
+      .where(inArray(matches.patch, onlyPatches));
+  }
   const patches = await db
     .selectDistinct({ patch: matches.patch, startedAt: sql<Date>`max(${matches.gameStartedAt})` })
     .from(matches)

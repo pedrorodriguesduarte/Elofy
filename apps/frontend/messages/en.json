@@ -237,7 +237,7 @@
     "wilsonTitle": "Interval and seal",
     "wilson": "Win rate with a 95% Wilson interval (z = 1.96), in packages/shared/src/confidence/wilson.ts. Low seal: fewer than 30 games or an interval wider than 15 percentage points. Medium: 30 or more and width up to 15. High: 200 or more and width up to 6.",
     "freshTitle": "When it updates",
-    "fresh": "The worker re-aggregates the two newest patches every AGGREGATE_EVERY_MINUTES (default 30 minutes). The calendar syncs every 6 hours. The time below is this database, not a promise if the worker is stopped.",
+    "fresh": "The worker only collects and re-aggregates the newest patches (RECENT_PATCHES, default 3) every AGGREGATE_EVERY_MINUTES (default 30 minutes). The calendar syncs every 6 hours. The time below is this database, not a promise if the worker is stopped.",
     "patch": "Patch in use: {patch}",
     "updated": "Last aggregation: {when}",
     "noAggregation": "This database has no aggregation yet.",

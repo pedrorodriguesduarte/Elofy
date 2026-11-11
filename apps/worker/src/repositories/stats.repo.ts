@@ -5,7 +5,7 @@ import {
   dataFreshness,
   matchupStats,
 } from '@elofy/db';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, like, notInArray } from 'drizzle-orm';
 import { chunk } from '../lib/mask';
 import { type AggregateResult, type Partition } from '../pipeline/aggregate';
 
@@ -46,5 +46,32 @@ export async function replacePartitionStats(
         target: dataFreshness.key,
         set: { label: `${result.totalMatches} partidas`, updatedAt: now },
       });
+  });
+}
+
+/**
+ * Apaga as estatísticas derivadas de patches fora da janela (issue #50).
+ * Só tabelas de leitura: as partidas brutas ficam (retenção é a issue #57).
+ */
+export async function pruneStatsOutside(db: Database, keepPatches: string[]): Promise<number> {
+  if (keepPatches.length === 0) return 0;
+  return db.transaction(async (tx) => {
+    let removed = 0;
+    for (const table of [championStats, buildOptionStats, matchupStats]) {
+      const rows = await tx
+        .delete(table)
+        .where(notInArray(table.patch, keepPatches))
+        .returning({ patch: table.patch });
+      removed += rows.length;
+    }
+    const fresh = await tx
+      .select({ key: dataFreshness.key })
+      .from(dataFreshness)
+      .where(like(dataFreshness.key, 'stats:%'));
+    for (const { key } of fresh) {
+      if (!keepPatches.includes(key.split(':').at(-1) ?? ''))
+        await tx.delete(dataFreshness).where(eq(dataFreshness.key, key));
+    }
+    return removed;
   });
 }

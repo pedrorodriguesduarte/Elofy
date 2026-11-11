@@ -237,7 +237,7 @@
     "wilsonTitle": "Intervalo y sello",
     "wilson": "Tasa de victoria con intervalo de Wilson del 95% (z = 1,96), en packages/shared/src/confidence/wilson.ts. Sello bajo: menos de 30 partidas o intervalo más ancho que 15 puntos. Medio: 30 o más y ancho de hasta 15. Alto: 200 o más y ancho de hasta 6.",
     "freshTitle": "Cuándo se actualiza",
-    "fresh": "El worker reagrega los dos parches más recientes cada AGGREGATE_EVERY_MINUTES (predeterminado 30 minutos). El calendario se sincroniza cada 6 horas. La hora de abajo es la de esta base, no una promesa si el worker está parado.",
+    "fresh": "El worker solo recoge y reagrega los parches más recientes (RECENT_PATCHES, predeterminado 3) cada AGGREGATE_EVERY_MINUTES (predeterminado 30 minutos). El calendario se sincroniza cada 6 horas. La hora de abajo es la de esta base, no una promesa si el worker está parado.",
     "patch": "Parche en uso: {patch}",
     "updated": "Última agregación: {when}",
     "noAggregation": "Esta base todavía no tiene agregación.",

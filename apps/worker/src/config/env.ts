@@ -51,6 +51,10 @@ const envSchema = z.object({
   INGEST_MATCHES_PER_PLAYER: z.coerce.number().int().min(1).max(100).default(20),
   INGEST_FETCH_TIMELINE: bool,
   INGEST_EVERY_MINUTES: z.coerce.number().int().positive().default(60),
+  /** Patches mais novos que entram na coleta e na agregação (issue #50). */
+  RECENT_PATCHES: z.coerce.number().int().min(1).max(10).default(3),
+  /** Busca só partidas dos últimos N dias (match-v5 startTime). ~3 patches de 2 semanas + folga. */
+  INGEST_MAX_AGE_DAYS: z.coerce.number().int().min(1).max(365).default(45),
   AGGREGATE_EVERY_MINUTES: z.coerce.number().int().positive().default(30),
   WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(32).default(4),
   /** A Leaguepedia pede User-Agent identificável (com contato) para uso da API. */
