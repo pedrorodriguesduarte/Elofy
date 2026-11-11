@@ -16,6 +16,8 @@ const envSchema = z.object({
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   BODY_LIMIT_BYTES: z.coerce.number().int().positive().default(1_048_576),
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(120),
+  /** Sem partida nova há mais que isto (com chave), o status avisa "coleta parada". */
+  INGEST_STALE_MINUTES: z.coerce.number().int().positive().default(180),
   CACHE_TTL_SECONDS: z.coerce.number().int().min(0).default(300),
   ENABLE_DOCS: z
     .enum(['true', 'false'])

@@ -16,6 +16,7 @@ export default async function MethodPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('calc');
+  const regions = await getTranslations('filters.platforms');
   const status = await attempt(api.getStatus());
 
   return (
@@ -45,6 +46,27 @@ export default async function MethodPage({ params }: Props) {
                 : t('noAggregation')}
             </li>
             <li>{t('matches', { n: integer(status.data.matches, locale) })}</li>
+            {status.data.ingestStale && status.data.lastMatchAt && (
+              <li className="text-loss">
+                {t('stale', { when: dateTime(status.data.lastMatchAt, locale) })}
+              </li>
+            )}
+            {status.data.byPlatform.length > 0 && (
+              <li>
+                {t('byPlatform')}
+                <ul className="mt-1 grid gap-0.5 pl-4">
+                  {status.data.byPlatform.map((r) => (
+                    <li key={r.platform}>
+                      {t('platformRow', {
+                        region: regions(r.platform as 'BR1'),
+                        n: integer(r.matches, locale),
+                        when: r.lastMatchAt ? dateTime(r.lastMatchAt, locale) : '—',
+                      })}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            )}
             {status.data.aggregationsByPatch.length > 0 && (
               <li>
                 {t('byPatch')}

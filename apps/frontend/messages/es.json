@@ -245,7 +245,10 @@
     "tierTitle": "Tier list",
     "tier": "Recibe nota el campeón con al menos 20 partidas y un 0,5% de selección en la línea; por debajo, la nota es \"?\". La nota (S, A, B, C, D) sale del límite inferior del intervalo de Wilson: S es el 10% mejor, A el 20% siguiente, B el 40% siguiente, C el 20% siguiente y D el resto (packages/shared/src/tier/grade.ts).",
     "byPatch": "Última agregación por parche:",
-    "patchUpdated": "Parche {patch}: {when}"
+    "patchUpdated": "Parche {patch}: {when}",
+    "stale": "Recolección detenida desde {when}.",
+    "byPlatform": "Partidas por región (solo regiones con partidas):",
+    "platformRow": "{region}: {n} partidas, la última el {when}"
   },
   "whyPage": {
     "title": "Por qué Elofy",
@@ -550,7 +553,8 @@
       "keyOk": "Clave de Riot configurada. El worker recoge partidas y agrega cada 30 min.",
       "howTo": "Cómo obtener la clave",
       "waiting": "Clave ok, esperando las primeras partidas (10–30 min)."
-    }
+    },
+    "stale": "Recolección detenida: la última partida llegó {ago}. Los números de abajo son de esa fecha, no de ahora."
   },
   "noSample": {
     "region": "Todavía no hay partidas recogidas de {region} en esta cola.",

@@ -43,6 +43,18 @@ export const statusResponseSchema = z.object({
   champions: z.number().int(),
   matches: z.number().int(),
   lastMatchAt: z.string().datetime().nullable(),
+  /** Coleta parada: com chave, nenhuma partida nova há mais que INGEST_STALE_MINUTES. */
+  ingestStale: z.boolean().default(false),
+  /** Partidas e última coleta por região (só as que têm partidas). */
+  byPlatform: z
+    .array(
+      z.object({
+        platform: z.string(),
+        matches: z.number().int(),
+        lastMatchAt: z.string().datetime().nullable(),
+      }),
+    )
+    .default([]),
   lastAggregationAt: z.string().datetime().nullable(),
   /** Última agregação de cada patch (a mais recente entre elos e filas), do mais novo ao mais velho. */
   aggregationsByPatch: z

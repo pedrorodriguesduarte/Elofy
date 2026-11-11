@@ -64,7 +64,7 @@ export async function buildApp(env: BackendEnv, deps: AppDeps = defaultDeps) {
 
   const ttl = env.CACHE_TTL_SECONDS;
   await app.register(healthRoutes(deps));
-  await app.register(metaRoutes(deps, ttl));
+  await app.register(metaRoutes(deps, ttl, env.INGEST_STALE_MINUTES));
   await app.register(tierListRoutes(deps, ttl));
   await app.register(championRoutes(deps, ttl));
   await app.register(summonerRoutes(deps));
