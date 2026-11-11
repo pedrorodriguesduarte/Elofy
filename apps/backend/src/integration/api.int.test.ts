@@ -285,6 +285,10 @@ describe.skipIf(!url)('API com Postgres', () => {
       { patch: '16.20', updatedAt: '2026-10-22T08:00:00.000Z' },
     ]);
     expect(body.lastAggregationAt).toBe('2026-11-05T12:30:00.000Z');
+    // Por região (issue #47): o seed só tem partidas do BR1. Sem chave, nunca "parada".
+    expect(body.byPlatform.map((r: { platform: string }) => r.platform)).toEqual(['BR1']);
+    expect(body.byPlatform[0].matches).toBe(body.matches);
+    expect(body.ingestStale).toBe(false);
   });
 
   it('/v1/champions/:slug inexistente → 404', async () => {

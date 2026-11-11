@@ -15,9 +15,10 @@ import { allPartitions, pickPartition } from '../stats/partition';
 import { getChampionStats } from '../stats/repository';
 import { buildOverview, previousPatchOf } from './overview';
 import { getMetaFilters } from './service';
+import { isIngestStale } from './status';
 
 export const metaRoutes =
-  (deps: AppDeps, ttl: number): FastifyPluginAsyncZod =>
+  (deps: AppDeps, ttl: number, staleMinutes = 180): FastifyPluginAsyncZod =>
   async (app) => {
     app.get(
       '/v1/meta/filters',
@@ -96,12 +97,16 @@ export const metaRoutes =
       async () => {
         const db = requireDb(deps);
         const iso = (d: Date | string | null | undefined) => (d ? new Date(d).toISOString() : null);
-        const [fresh, patchRow, champs, matchAgg, esportsAgg] = await Promise.all([
+        const [fresh, patchRow, champs, matchAgg, esportsAgg, perPlatform] = await Promise.all([
           db.select().from(dataFreshness),
           db.select({ patch: patches.patch }).from(patches).orderBy(asc(patches.position)).limit(1),
           db.select({ n: count() }).from(champions).where(eq(champions.locale, 'pt_BR')),
           db.select({ n: count(), last: max(matches.ingestedAt) }).from(matches),
           db.select({ n: count() }).from(esportsMatches),
+          db
+            .select({ platform: matches.platform, n: count(), last: max(matches.ingestedAt) })
+            .from(matches)
+            .groupBy(matches.platform),
         ]);
         const byKey = new Map(fresh.map((f) => [f.key, f]));
         const ddragon = byKey.get('ddragon:version')?.label ?? null;
@@ -127,6 +132,15 @@ export const metaRoutes =
           champions: Math.round(champCount),
           matches: matchAgg[0]?.n ?? 0,
           lastMatchAt: iso(matchAgg[0]?.last),
+          ingestStale: isIngestStale(
+            matchAgg[0]?.last ? new Date(matchAgg[0].last) : null,
+            new Date(),
+            staleMinutes,
+            deps.riotHttp !== null,
+          ),
+          byPlatform: perPlatform
+            .map((r) => ({ platform: r.platform, matches: r.n, lastMatchAt: iso(r.last) }))
+            .sort((a, b) => b.matches - a.matches),
           lastAggregationAt: aggregations.length
             ? new Date(Math.max(...aggregations)).toISOString()
             : null,

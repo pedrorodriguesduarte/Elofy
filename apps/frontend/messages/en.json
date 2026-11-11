@@ -245,7 +245,10 @@
     "tierTitle": "Tier list",
     "tier": "A champion gets a grade with at least 20 games and a 0.5% pick rate in the role; below that the grade is \"?\". The grade (S, A, B, C, D) comes from the lower bound of the Wilson interval: S is the top 10%, A the next 20%, B the next 40%, C the next 20% and D the rest (packages/shared/src/tier/grade.ts).",
     "byPatch": "Last aggregation per patch:",
-    "patchUpdated": "Patch {patch}: {when}"
+    "patchUpdated": "Patch {patch}: {when}",
+    "stale": "Collection stopped since {when}.",
+    "byPlatform": "Matches per region (only regions with matches):",
+    "platformRow": "{region}: {n} matches, last on {when}"
   },
   "whyPage": {
     "title": "Why Elofy",
@@ -550,7 +553,8 @@
       "keyOk": "Riot key configured. The worker collects games and aggregates every 30 min.",
       "howTo": "How to get the key",
       "waiting": "Key ok, waiting for the first games (10–30 min)."
-    }
+    },
+    "stale": "Collection stopped: the last match arrived {ago}. The numbers below are from then, not now."
   },
   "noSample": {
     "region": "No matches collected from {region} in this queue yet.",

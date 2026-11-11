@@ -173,6 +173,13 @@ export default async function HomePage({ params, searchParams }: Props) {
           </nav>
         )}
 
+        {/* Coleta parada (issue #47): os números continuam, mas com a idade deles à vista. */}
+        {status.ok && status.data.ingestStale && status.data.lastMatchAt && (
+          <p role="status" className="border-l-2 border-loss bg-loss/10 px-4 py-3 text-sm text-ink">
+            {t('dash.stale', { ago: timeAgo(status.data.lastMatchAt, locale) })}
+          </p>
+        )}
+
         {showStatus && status.ok && (
           <div
             className={cn('grid gap-6', hasData ? '' : 'grid-cols-[1fr_1fr] tablet:grid-cols-1')}
