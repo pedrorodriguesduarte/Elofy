@@ -41,7 +41,7 @@ jobs:
           # padrão (depth 1) o commit anterior não existe e ele falha. Ver issue #14.
           fetch-depth: 0
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: 10.32.1
 
