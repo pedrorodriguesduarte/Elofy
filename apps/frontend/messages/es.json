@@ -561,5 +561,52 @@
     "tier": "{tier} en {region} aún no tiene muestra.",
     "patch": "El parche {patch} aún no tiene muestra en {region} con este filtro.",
     "hint": "La recolección cubre todas las regiones y elos; los números aparecen cuando se agreguen las primeras partidas de este recorte. No rellenamos con datos de otra región u otro elo."
+  },
+  "privacy": {
+    "title": "Privacidad",
+    "draft": "Borrador técnico: describe lo que hace el código hoy. Todavía necesita revisión jurídica antes del lanzamiento público.",
+    "updated": "Última revisión del texto: 11/11/2026.",
+    "sections": [
+      {
+        "title": "Quiénes somos",
+        "body": "Elofy es un sitio de estadísticas de League of Legends. No está respaldado por Riot Games. Esta política cubre el sitio y la API de Elofy."
+      },
+      {
+        "title": "Datos que leemos de Riot",
+        "body": "Mediante la API oficial de Riot, para armar las estadísticas, Elofy guarda: el identificador del jugador (PUUID), Riot ID (nombre#tag), región, elo, puntos y victorias, y los datos de partidas clasificatorias (campeón, línea, objetos, runas, asesinatos, muertes y asistencias)."
+      },
+      {
+        "title": "Búsqueda de invocador",
+        "body": "Cuando buscas un Riot ID, los datos se piden a Riot en el momento. Tu búsqueda no se graba en la base de datos. La respuesta queda en una caché temporal: el perfil por 2 minutos y cada partida por 7 días."
+      },
+      {
+        "title": "Lo que no hacemos",
+        "body": "No hay cuentas, anuncios ni rastreadores de terceros. No vendemos datos. No mostramos MMR oculto, porque Riot no expone ese valor."
+      },
+      {
+        "title": "Cookies",
+        "body": "Usamos dos cookies funcionales, sin datos personales: NEXT_LOCALE (el idioma elegido) y elofy-region (la última región elegida, guardada por 1 año)."
+      },
+      {
+        "title": "Imágenes de terceros",
+        "body": "Retratos, objetos y runas vienen del CDN oficial de Riot (ddragon.leagueoflegends.com). Para mostrarlos, tu navegador pide esa dirección directamente."
+      },
+      {
+        "title": "Seguridad y registros",
+        "body": "La clave de Riot nunca llega al navegador. En los registros técnicos, el PUUID aparece enmascarado y la clave se oculta."
+      },
+      {
+        "title": "Cuánto tiempo guardamos",
+        "body": "Aún no hay plazo definido para borrar las partidas recogidas. La regla de retención se está definiendo y se añadirá aquí cuando se decida."
+      },
+      {
+        "title": "Tus derechos",
+        "body": "Según la LGPD (art. 18) y el RGPD (arts. 15 a 21), puedes pedir acceso, corrección, eliminación u oposición al uso de tus datos. La base legal se confirmará en la revisión jurídica."
+      },
+      {
+        "title": "Contacto",
+        "body": "El canal para solicitudes de privacidad se publicará aquí antes del lanzamiento público."
+      }
+    ]
   }
 }

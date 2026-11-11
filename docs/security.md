@@ -45,7 +45,8 @@ Checklist alinhado a OWASP Top 10 e ASVS. Itens marcados com a fase em que entra
 
 ## Privacidade (LGPD)
 
-- [x] Fase 0: página `/legal/privacy`
+- [x] Fase 0: página `/legal/privacy`. Desde a #54: política em pt, en e es pelo sistema de idiomas (dados lidos da Riot, cache, cookies, imagens do CDN da Riot, logs, direitos LGPD e GDPR). **Rascunho**: falta revisão jurídica, base legal, prazo de retenção (#57) e canal de contato
+- [ ] Revisão jurídica da política e canal de contato publicado (antes do lançamento; exigido no pedido da chave de produção, #32)
 - [x] Fase 0: logs com redação de segredos
 - [x] Fase 1: PUUID redigido/mascarado nos logs do worker (`maskPuuid`)
 - [x] Cookie `elofy-region`: só a sigla da última região escolhida (ex.: `KR`), `httpOnly`, `SameSite=Lax`, `Secure` em produção, 1 ano. Sem dado pessoal; gravado em `apps/frontend/src/proxy.ts` (issue #48). Entra na política de privacidade (#54)
