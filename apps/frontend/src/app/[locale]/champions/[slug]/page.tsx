@@ -25,6 +25,7 @@ import { explainOption } from '@/lib/explain';
 import { integer, percent } from '@/lib/format';
 import { splitMatchups } from '@/lib/matchups';
 import { parseFilters, type SearchParams } from '@/lib/search-params';
+import { withRegion } from '@/lib/region-server';
 
 type Props = { params: Promise<{ locale: string; slug: string }>; searchParams: SearchParams };
 
@@ -42,7 +43,7 @@ async function load(slug: string, locale: string, searchParams: Awaited<SearchPa
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
-  const { result } = await load(slug, locale, await searchParams);
+  const { result } = await load(slug, locale, await withRegion(await searchParams));
   if (!result.ok) return { title: 'Elofy' };
   const { champion, role, details } = result.data;
   const t = await getTranslations({ locale });
@@ -86,7 +87,7 @@ export default async function ChampionPage({ params, searchParams }: Props) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
   const t = await getTranslations();
-  const raw = await searchParams;
+  const raw = await withRegion(await searchParams);
   const opponentSlug =
     typeof raw.opponent === 'string' && /^[A-Za-z0-9]{1,40}$/.test(raw.opponent)
       ? raw.opponent

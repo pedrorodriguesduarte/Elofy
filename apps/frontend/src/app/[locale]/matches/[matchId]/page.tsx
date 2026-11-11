@@ -1,4 +1,4 @@
-import { RIOT_PLATFORMS, type Role, ROLES } from '@elofy/shared';
+import { type Role, ROLES } from '@elofy/shared';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { AssetIcon } from '@/components/champion/asset-icon';
@@ -9,6 +9,8 @@ import { api, attempt } from '@/lib/api';
 import { duration, integer, timeAgo } from '@/lib/format';
 import type { SearchParams } from '@/lib/search-params';
 import type { MatchDetail } from '@elofy/shared';
+import { isPlatform } from '@/lib/region';
+import { withRegion } from '@/lib/region-server';
 
 type Props = {
   params: Promise<{ locale: string; matchId: string }>;
@@ -26,11 +28,10 @@ export default async function MatchPage({ params, searchParams }: Props) {
   const { locale, matchId } = await params;
   setRequestLocale(locale);
   const t = await getTranslations();
-  const sp = await searchParams;
-  const platform =
-    typeof sp.platform === 'string' && (RIOT_PLATFORMS as readonly string[]).includes(sp.platform)
-      ? sp.platform
-      : 'BR1';
+  const sp = await withRegion(await searchParams);
+  // O id da partida já diz a região (BR1_..., KR_...); senão, URL > região lembrada > BR1.
+  const prefix = matchId.split('_')[0];
+  const platform = isPlatform(prefix) ? prefix : sp.platform;
   const riotId = typeof sp.riotId === 'string' ? sp.riotId : undefined;
   const result = await attempt(api.getMatch(matchId, { platform, riotId, locale }));
   if (!result.ok) return <ApiDown />;

@@ -15,6 +15,7 @@ import { api, attempt } from '@/lib/api';
 import { dateTime, percent, toQuery } from '@/lib/format';
 import { parseFilters, type SearchParams } from '@/lib/search-params';
 import { buildSheet } from '@/lib/sheet';
+import { withRegion } from '@/lib/region-server';
 
 type Props = { params: Promise<{ locale: string; slug: string }>; searchParams: SearchParams };
 
@@ -24,7 +25,7 @@ export default async function SheetPage({ params, searchParams }: Props) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
   if (!/^[A-Za-z0-9]{1,40}$/.test(slug)) notFound();
-  const raw = await searchParams;
+  const raw = await withRegion(await searchParams);
   const broadcast = raw.view === 'broadcast';
   const filters = parseFilters(championQuerySchema, raw);
   const opponent =

@@ -1,4 +1,4 @@
-import { RIOT_PLATFORMS, riotIdSchema } from '@elofy/shared';
+import { riotIdSchema } from '@elofy/shared';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { GapTable } from '@/components/summoner/gap-table';
@@ -13,6 +13,7 @@ import { PageHeader, PageShell } from '@/components/ui/page-header';
 import { api, attempt } from '@/lib/api';
 import { dateTime, decimal, percent } from '@/lib/format';
 import type { SearchParams } from '@/lib/search-params';
+import { withRegion } from '@/lib/region-server';
 
 type Props = { params: Promise<{ locale: string }>; searchParams: SearchParams };
 
@@ -31,12 +32,9 @@ export default async function SummonerPage({ params, searchParams }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations();
-  const sp = await searchParams;
+  const sp = await withRegion(await searchParams);
   const riotIdRaw = typeof sp.riotId === 'string' ? sp.riotId : '';
-  const platform =
-    typeof sp.platform === 'string' && (RIOT_PLATFORMS as readonly string[]).includes(sp.platform)
-      ? sp.platform
-      : 'BR1';
+  const platform = sp.platform;
   // Página do histórico (mesmo limite da API: 0 a 200).
   const startRaw = Number(typeof sp.start === 'string' ? sp.start : 0);
   const start = Number.isInteger(startRaw) && startRaw >= 0 && startRaw <= 200 ? startRaw : 0;

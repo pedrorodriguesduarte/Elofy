@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Elofy — estatísticas de League of Legends",
-    "description": "Tier list, builds, matchups e histórico para o servidor BR. Dados oficiais da Riot Games, com amostra e selo de confiança."
+    "description": "Tier list, builds, matchups e histórico de todas as regiões da Riot, começando pelo BR. Dados oficiais da Riot Games, com amostra e selo de confiança."
   },
   "nav": {
     "home": "Início",
@@ -21,7 +21,7 @@
     "searchShort": "Invocador (Nome#TAG)"
   },
   "home": {
-    "eyebrow": "Servidor BR · dados oficiais da Riot",
+    "eyebrow": "Servidor {region} · dados oficiais da Riot",
     "headline": "Estatísticas densas para subir de elo.",
     "subhead": "Tier list, builds e matchups com tamanho da amostra, selo de confiança e hora da última atualização. Sem MMR inventado.",
     "ctaPrimary": "Ver tier list",
