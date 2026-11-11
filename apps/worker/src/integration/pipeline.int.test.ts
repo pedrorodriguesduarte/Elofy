@@ -12,6 +12,7 @@ import {
   matches,
   migrateDatabase,
   participants,
+  patches,
 } from '@elofy/db';
 import { type EsportsMatch } from '@elofy/esports';
 import { type RiotApi } from '@elofy/riot-client';
@@ -203,5 +204,36 @@ describe.skipIf(!url)('pipeline com Postgres', () => {
     const after = await db.select().from(esportsMatches);
     expect(after).toHaveLength(before.length);
     expect(after).toEqual(before);
+  });
+
+  it('janela de patches: partida antiga fica de fora e estatística antiga sai (issue #50)', async () => {
+    await db.insert(patches).values([
+      { version: '16.22.1', patch: '16.22', position: 0 },
+      { version: '16.21.1', patch: '16.21', position: 1 },
+      { version: '16.20.1', patch: '16.20', position: 2 },
+      { version: '14.22.1', patch: '14.22', position: 40 },
+    ]);
+    store.set(
+      'BR1_OLD',
+      fakeMatch('BR1_OLD', {
+        gameVersion: '14.22.999.1',
+        participants: Array.from({ length: 10 }, (_, i) => fakeParticipant(i)),
+      }),
+    );
+    await expect(
+      run('ingest-match', { matchId: 'BR1_OLD', tier: 'GOLD', queueId: 420, withTimeline: false }),
+    ).resolves.toEqual({ skipped: 'old_patch' });
+
+    // Estatística de um patch fora da janela (como as que já existiam no banco).
+    const [row] = await db.select().from(championStats).limit(1);
+    await db.insert(championStats).values({ ...row!, patch: '14.22' });
+    await db.insert(dataFreshness).values({ key: 'stats:BR1:420:GOLD:14.22', label: '1 partidas' });
+
+    await run('aggregate', {});
+    const left = await db.select({ patch: championStats.patch }).from(championStats);
+    expect(new Set(left.map((r) => r.patch))).toEqual(new Set(['16.21']));
+    const keys = (await db.select().from(dataFreshness)).map((f) => f.key);
+    expect(keys).not.toContain('stats:BR1:420:GOLD:14.22');
+    expect(keys).toContain('stats:BR1:420:GOLD:16.21');
   });
 });

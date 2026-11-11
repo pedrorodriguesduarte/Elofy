@@ -56,13 +56,13 @@ flowchart TD
   D["sync-ddragon<br/>a cada 6 h"] --> C[("champions")]
 ```
 
-| Job              | Agenda                    | O que faz                                                            |
-| ---------------- | ------------------------- | -------------------------------------------------------------------- |
-| `sync-ddragon`   | 6 h                       | Última versão + campeões em pt_BR, en_US, es_ES                      |
-| `seed-players`   | `INGEST_EVERY_MINUTES`    | Jogadores do elo/divisão configurado; snapshot de liga               |
-| `player-matches` | por jogador               | IDs ranqueados (`queue=420`); enfileira só os que não estão no banco |
-| `ingest-match`   | por partida               | Baixa, normaliza e grava em transação (`ON CONFLICT DO NOTHING`)     |
-| `aggregate`      | `AGGREGATE_EVERY_MINUTES` | Reagrega as partições dos 2 patches mais recentes                    |
+| Job              | Agenda                    | O que faz                                                                                      |
+| ---------------- | ------------------------- | ---------------------------------------------------------------------------------------------- |
+| `sync-ddragon`   | 6 h                       | Última versão + campeões em pt_BR, en_US, es_ES                                                |
+| `seed-players`   | `INGEST_EVERY_MINUTES`    | Jogadores do elo/divisão configurado; snapshot de liga                                         |
+| `player-matches` | por jogador               | IDs ranqueados (`queue=420`); enfileira só os que não estão no banco                           |
+| `ingest-match`   | por partida               | Baixa, normaliza e grava em transação (`ON CONFLICT DO NOTHING`)                               |
+| `aggregate`      | `AGGREGATE_EVERY_MINUTES` | Reagrega a janela de patches (`RECENT_PATCHES`, padrão 3) e apaga as estatísticas de fora dela |
 
 Código: `apps/worker/src/jobs/handlers.ts`. Lógica pura (testada sem banco): `apps/worker/src/pipeline/`.
 
