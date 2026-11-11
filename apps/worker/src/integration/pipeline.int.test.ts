@@ -117,7 +117,11 @@ describe.skipIf(!url)('pipeline com Postgres', () => {
       division: 'IV',
       playerCap: 10,
     });
-    expect(enqueued.filter((j) => j.name === 'player-matches')).toHaveLength(1);
+    const pm = enqueued.filter((j) => j.name === 'player-matches');
+    expect(pm).toHaveLength(1);
+    // O id do job vai para logs e para o painel do BullMQ: sem PUUID (issue #60).
+    expect(pm[0]?.jobId).toMatch(/^pm:[0-9a-f]{16}:/);
+    expect(pm[0]?.jobId).not.toContain('seed-puuid-1');
   });
 
   it('player-matches enfileira só partidas novas', async () => {
