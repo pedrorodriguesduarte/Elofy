@@ -557,5 +557,52 @@
     "tier": "{tier} in {region} has no sample yet.",
     "patch": "Patch {patch} has no sample in {region} for this filter yet.",
     "hint": "Collection covers every region and rank; numbers show up once the first matches of this slice are aggregated. We never fill gaps with another region or rank."
+  },
+  "privacy": {
+    "title": "Privacy",
+    "draft": "Technical draft: it describes what the code does today. It still needs legal review before the public launch.",
+    "updated": "Text last reviewed: 2026-11-11.",
+    "sections": [
+      {
+        "title": "Who we are",
+        "body": "Elofy is a League of Legends statistics site. It is not endorsed by Riot Games. This policy covers the Elofy site and API."
+      },
+      {
+        "title": "Data we read from Riot",
+        "body": "Through the official Riot API, to build statistics, Elofy stores: the player identifier (PUUID), Riot ID (name#tag), region, rank, LP and wins, and ranked match data (champion, role, items, runes, kills, deaths and assists)."
+      },
+      {
+        "title": "Summoner search",
+        "body": "When you search a Riot ID, the data is requested from Riot on the spot. Your search is not written to the database. The answer stays in a temporary cache: the profile for 2 minutes and each match for 7 days."
+      },
+      {
+        "title": "What we do not do",
+        "body": "There are no accounts, ads or third-party trackers. We do not sell data. We do not show hidden MMR, because Riot does not expose it."
+      },
+      {
+        "title": "Cookies",
+        "body": "We use two functional cookies with no personal data: NEXT_LOCALE (the chosen language) and elofy-region (the last chosen region, kept for 1 year)."
+      },
+      {
+        "title": "Third-party images",
+        "body": "Portraits, items and runes come from Riot’s official CDN (ddragon.leagueoflegends.com). To show them, your browser requests that address directly."
+      },
+      {
+        "title": "Security and logs",
+        "body": "The Riot key never reaches the browser. In technical logs, the PUUID is masked and the key is hidden."
+      },
+      {
+        "title": "How long we keep data",
+        "body": "There is no deletion deadline yet for collected matches. The retention rule is being defined and will be added here once decided."
+      },
+      {
+        "title": "Your rights",
+        "body": "Under the LGPD (art. 18) and the GDPR (arts. 15 to 21), you may request access, correction, deletion or objection to the use of your data. The legal basis will be confirmed in the legal review."
+      },
+      {
+        "title": "Contact",
+        "body": "The channel for privacy requests will be published here before the public launch."
+      }
+    ]
   }
 }

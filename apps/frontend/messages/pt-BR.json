@@ -557,5 +557,52 @@
     "tier": "{tier} em {region} ainda não tem amostra.",
     "patch": "O patch {patch} ainda não tem amostra em {region} nesse filtro.",
     "hint": "A coleta inclui todas as regiões e elos; os números aparecem quando as primeiras partidas desse recorte forem agregadas. Não usamos dados de outra região ou de outro elo para preencher."
+  },
+  "privacy": {
+    "title": "Privacidade",
+    "draft": "Rascunho técnico: descreve o que o código faz hoje. Ainda precisa de revisão jurídica antes do lançamento público.",
+    "updated": "Última revisão do texto: 11/11/2026.",
+    "sections": [
+      {
+        "title": "Quem somos",
+        "body": "O Elofy é um site de estatísticas de League of Legends. Não é endossado pela Riot Games. Esta política vale para o site e para a API do Elofy."
+      },
+      {
+        "title": "Dados que lemos da Riot",
+        "body": "Pela API oficial da Riot, para montar as estatísticas, o Elofy guarda: identificador do jogador (PUUID), Riot ID (nome#tag), região, elo, pontos e vitórias, e os dados de partidas ranqueadas (campeão, função, itens, runas, abates, mortes e assistências)."
+      },
+      {
+        "title": "Busca de invocador",
+        "body": "Quando você busca um Riot ID, os dados são pedidos à Riot na hora. A sua busca não é gravada no banco. A resposta fica num cache temporário: o perfil por 2 minutos e cada partida por 7 dias."
+      },
+      {
+        "title": "O que não fazemos",
+        "body": "Não há conta, anúncio nem rastreador de terceiros. Não vendemos dados. Não mostramos MMR oculto, porque a Riot não expõe esse valor."
+      },
+      {
+        "title": "Cookies",
+        "body": "Usamos dois cookies funcionais, sem dado pessoal: NEXT_LOCALE (o idioma escolhido) e elofy-region (a última região escolhida, guardada por 1 ano)."
+      },
+      {
+        "title": "Imagens de terceiros",
+        "body": "Retratos, itens e runas vêm do CDN oficial da Riot (ddragon.leagueoflegends.com). Para mostrá-los, o seu navegador faz o pedido direto a esse endereço."
+      },
+      {
+        "title": "Segurança e logs",
+        "body": "A chave da Riot nunca vai ao navegador. Nos registros técnicos, o PUUID aparece mascarado e a chave é ocultada."
+      },
+      {
+        "title": "Por quanto tempo guardamos",
+        "body": "Ainda não há prazo definido para apagar as partidas coletadas. A regra de retenção está em definição e entra aqui quando for decidida."
+      },
+      {
+        "title": "Seus direitos",
+        "body": "Pela LGPD (art. 18) e pelo GDPR (arts. 15 a 21), você pode pedir acesso, correção, exclusão ou oposição ao uso dos seus dados. A base legal do tratamento será confirmada na revisão jurídica."
+      },
+      {
+        "title": "Contato",
+        "body": "O canal para pedidos de privacidade será publicado aqui antes do lançamento público."
+      }
+    ]
   }
 }
