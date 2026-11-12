@@ -561,7 +561,8 @@
       "howTo": "How to get the key",
       "waiting": "Key ok, waiting for the first games (10–30 min)."
     },
-    "stale": "Collection stopped: the last match arrived {ago}. The numbers below are from then, not now."
+    "stale": "Collection stopped: the last match arrived {ago}. The numbers below are from then, not now.",
+    "ofMatches": "of {n} matches"
   },
   "noSample": {
     "region": "No matches collected from {region} in this queue yet.",
