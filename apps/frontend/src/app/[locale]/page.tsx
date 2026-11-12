@@ -218,12 +218,14 @@ export default async function HomePage({ params, searchParams }: Props) {
                 title={t('dash.mostBanned')}
                 rows={o.mostBanned.slice(0, 8)}
                 metric="banRate"
+                sampleMatches={partition?.totalMatches}
                 accent="loss"
               />
               <OverviewList
                 title={t('dash.mostPicked')}
                 rows={o.mostPicked.slice(0, 8)}
                 metric="pickRate"
+                sampleMatches={partition?.totalMatches}
                 accent="arc"
               />
             </div>

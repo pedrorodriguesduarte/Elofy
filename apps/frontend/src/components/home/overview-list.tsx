@@ -7,6 +7,7 @@ import { RoleIcon } from '@/components/ui/role-icon';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
 import { integer, percent } from '@/lib/format';
+import { computeConfidence } from '@elofy/shared';
 
 export type Metric = 'winRate' | 'banRate' | 'pickRate' | 'delta';
 
@@ -25,6 +26,7 @@ export function OverviewList({
   metric,
   accent = 'gold',
   empty,
+  sampleMatches,
 }: {
   title: ReactNode;
   hint?: string;
@@ -32,7 +34,13 @@ export function OverviewList({
   metric: Metric;
   accent?: 'gold' | 'loss' | 'arc' | 'win';
   empty?: string;
+  /**
+   * Partidas da partição. Escolha e banimento são taxas sobre TODAS as partidas, não sobre os
+   * jogos do campeão: com isto, a amostra e o selo mostrados são os da própria taxa (issue #83).
+   */
+  sampleMatches?: number | undefined;
 }) {
+  const share = (metric === 'pickRate' || metric === 'banRate') && sampleMatches !== undefined;
   const t = useTranslations();
   const locale = useLocale();
   const max = Math.max(
@@ -104,11 +112,22 @@ export function OverviewList({
                       {value(r, metric, locale)}
                     </span>
                     <span className="text-[10px] text-ink-faint">
-                      {t('dash.games', { n: integer(r.stats.games, locale) })}
+                      {share
+                        ? t('dash.ofMatches', { n: integer(sampleMatches, locale) })
+                        : t('dash.games', { n: integer(r.stats.games, locale) })}
                     </span>
                   </span>
                 </Link>
-                <ConfidenceBadge seal={r.stats.seal} games={r.stats.games} />
+                {share ? (
+                  <ConfidenceBadge
+                    seal={
+                      computeConfidence(Math.round(r[metric] * sampleMatches), sampleMatches).seal
+                    }
+                    games={sampleMatches}
+                  />
+                ) : (
+                  <ConfidenceBadge seal={r.stats.seal} games={r.stats.games} />
+                )}
               </li>
             );
           })}

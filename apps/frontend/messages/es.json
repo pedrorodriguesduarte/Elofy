@@ -554,7 +554,8 @@
       "howTo": "Cómo obtener la clave",
       "waiting": "Clave ok, esperando las primeras partidas (10–30 min)."
     },
-    "stale": "Recolección detenida: la última partida llegó {ago}. Los números de abajo son de esa fecha, no de ahora."
+    "stale": "Recolección detenida: la última partida llegó {ago}. Los números de abajo son de esa fecha, no de ahora.",
+    "ofMatches": "de {n} partidas"
   },
   "noSample": {
     "region": "Todavía no hay partidas recogidas de {region} en esta cola.",
