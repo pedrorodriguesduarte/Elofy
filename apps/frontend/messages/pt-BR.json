@@ -75,7 +75,10 @@
       "RANKED_FLEX_SR": "Flexível"
     },
     "hasData": "com amostra",
-    "clearChoice": "Limpar {name}"
+    "clearChoice": "Limpar {name}",
+    "noSampleShort": "sem amostra",
+    "withSample": "Com amostra",
+    "withoutSample": "Ainda sem amostra"
   },
   "roles": {
     "ALL": "Todas",
@@ -132,7 +135,10 @@
     "methodText": "Ordenamos os campeões de cada função pelo limite inferior do intervalo de Wilson (95%) da taxa de vitória. S = top 10%, A = próximos 20%, B = 40%, C = 20%, D = resto. Campeões com menos de 20 partidas ou menos de 0,5% de escolha ficam com “?”.",
     "sortBy": "Ordenar por {column}",
     "broadcast": "Modo transmissão",
-    "broadcastOff": "Tabela completa"
+    "broadcastOff": "Tabela completa",
+    "sampleSplit": "{graded} campeões com nota · {small} com amostra pequena (menos de 20 partidas ou 0,5% de escolha)",
+    "noneGraded": "Nenhum campeão tem amostra suficiente para nota neste filtro. Tente \"Todos\" os elos ou outro patch.",
+    "smallSample": "Amostra pequena: {n} campeões (sem nota, use só como indício)"
   },
   "champions": {
     "title": "Campeões",
@@ -608,5 +614,13 @@
         "body": "O canal para pedidos de privacidade será publicado aqui antes do lançamento público."
       }
     ]
+  },
+  "championTags": {
+    "Assassin": "Assassino",
+    "Fighter": "Lutador",
+    "Mage": "Mago",
+    "Marksman": "Atirador",
+    "Support": "Suporte",
+    "Tank": "Tanque"
   }
 }

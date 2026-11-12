@@ -38,7 +38,7 @@ export function SiteNav({ variant }: { variant: 'bar' | 'menu' }) {
               active ? 'text-gold' : 'text-ink-muted hover:text-ink',
               bar &&
                 active &&
-                'after:absolute after:inset-x-0 after:bottom-1.5 after:h-px after:bg-gold',
+                'after:absolute after:inset-x-2 after:bottom-1.5 after:h-0.5 after:bg-gold',
             )}
           >
             {t(key)}

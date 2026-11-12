@@ -10,7 +10,7 @@ import { WinRate } from '@/components/stats/win-rate';
 import { RoleIcon } from '@/components/ui/role-icon';
 import { cn } from '@/lib/cn';
 import { integer, percent } from '@/lib/format';
-import { type SortKey, sortRows } from '@/lib/tier-sort';
+import { type SortKey, sortRows, splitBySample } from '@/lib/tier-sort';
 
 export function TierTable({
   rows,
@@ -43,10 +43,12 @@ export function TierTable({
     </th>
   );
 
-  return (
+  const { graded, small } = splitBySample(sorted);
+
+  const table = (list: TierListRow[], offset: number) => (
     // relative: os textos sr-only (position: absolute) dos selos ficam presos aqui; sem isso
     // escapam do contêiner e a página inteira rola para o lado em telas estreitas.
-    <div className="relative overflow-x-auto border border-line">
+    <div className="relative overflow-x-auto border border-line mobile:hidden">
       <table
         className={cn(
           'w-full border-collapse text-ink',
@@ -76,12 +78,12 @@ export function TierTable({
           </tr>
         </thead>
         <tbody>
-          {sorted.map((row, i) => (
+          {list.map((row, i) => (
             <tr
               key={`${row.role}-${row.champion.id}`}
               className="border-t border-line hover:bg-white/[0.03]"
             >
-              <td className="tabular px-3 py-1.5 text-ink">{i + 1}</td>
+              <td className="tabular px-3 py-1.5 text-ink">{offset + i + 1}</td>
               <td className="sticky-col px-3 py-1.5">
                 <ChampionLink champion={row.champion} query={{ ...query, role: row.role }} />
               </td>
@@ -115,6 +117,67 @@ export function TierTable({
           ))}
         </tbody>
       </table>
+    </div>
+  );
+
+  // Celular (≤ 767 px): um cartão por campeão, com nota, vitória e amostra à vista (issue #78).
+  const cards = (list: TierListRow[], offset: number) => (
+    <ol className="hidden gap-2 mobile:grid">
+      {list.map((row, i) => (
+        <li
+          key={`${row.role}-${row.champion.id}`}
+          className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border border-line bg-surface-raised/70 px-3 py-2"
+        >
+          <span className="tabular w-6 text-xs text-ink-muted">{offset + i + 1}</span>
+          <div className="grid min-w-0 gap-1">
+            <ChampionLink champion={row.champion} query={{ ...query, role: row.role }} />
+            <span className="flex items-center gap-2 text-xs text-ink-muted">
+              <RoleIcon role={row.role} size={14} />
+              {t(`roles.${row.role}`)} · {integer(row.stats.games, locale)}{' '}
+              {t('stats.games').toLowerCase()}
+            </span>
+          </div>
+          <div className="grid justify-items-end gap-1">
+            <div className="flex items-center gap-2">
+              <WinRate stats={row.stats} />
+              <GradeBadge grade={row.grade} />
+            </div>
+            <ConfidenceBadge seal={row.stats.seal} games={row.stats.games} />
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+
+  return (
+    <div className="grid gap-3">
+      <p className="text-xs text-ink-muted">
+        {t('tierList.sampleSplit', { graded: graded.length, small: small.length })}
+      </p>
+      {graded.length > 0 ? (
+        <>
+          {table(graded, 0)}
+          {cards(graded, 0)}
+        </>
+      ) : (
+        <p className="border-l-2 border-line px-3 py-2 text-sm text-ink-muted">
+          {t('tierList.noneGraded')}
+        </p>
+      )}
+      {small.length > 0 && (
+        <details className="group grid gap-3">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 border border-line px-3 text-sm text-ink-muted hover:border-gold/60 hover:text-ink [&::-webkit-details-marker]:hidden">
+            <span aria-hidden className="transition group-open:rotate-90">
+              ▸
+            </span>
+            {t('tierList.smallSample', { n: small.length })}
+          </summary>
+          <div className="mt-3 grid gap-3">
+            {table(small, graded.length)}
+            {cards(small, graded.length)}
+          </div>
+        </details>
+      )}
     </div>
   );
 }

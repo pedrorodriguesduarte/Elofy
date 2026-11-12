@@ -40,6 +40,14 @@ export async function SiteHeader() {
           )}
         </div>
 
+        {/* Desktop: uma linha só (issue #75). Tablet e celular usam o ☰. */}
+        <nav
+          aria-label={t('main')}
+          className="flex min-w-0 flex-1 items-center justify-center gap-1 tablet:hidden"
+        >
+          <SiteNav variant="bar" />
+        </nav>
+
         <div className="flex shrink-0 items-center gap-3">
           <form action={`/${locale}/summoner`} method="get" role="search" className="tablet:hidden">
             <input
@@ -48,7 +56,7 @@ export async function SiteHeader() {
               aria-label={t('searchPlaceholder')}
               title={t('searchPlaceholder')}
               maxLength={40}
-              className="min-h-11 w-56 border border-line bg-surface px-3 text-xs text-ink outline-none placeholder:text-ink-faint focus:border-gold"
+              className="min-h-11 w-48 border border-line bg-surface px-3 text-xs text-ink outline-none placeholder:text-ink-faint focus:border-gold"
             />
           </form>
           <LocaleSwitcher current={locale} label={t('language')} />
@@ -86,12 +94,6 @@ export async function SiteHeader() {
           </details>
         </div>
       </div>
-      <nav
-        aria-label={t('main')}
-        className="mx-auto flex w-full max-w-[1440px] items-center justify-center gap-1 overflow-x-auto px-8 pb-2 tablet:hidden"
-      >
-        <SiteNav variant="bar" />
-      </nav>
     </header>
   );
 }
