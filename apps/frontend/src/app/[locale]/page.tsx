@@ -1,4 +1,9 @@
-import { ALL_TIERS, DDRAGON_BASE_URL, type EsportsMatchDto } from '@elofy/shared';
+import {
+  ALL_TIERS,
+  ALL_TIERS_PARTITION,
+  DDRAGON_BASE_URL,
+  type EsportsMatchDto,
+} from '@elofy/shared';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { AssetIcon } from '@/components/champion/asset-icon';
 import { DataStatus } from '@/components/home/data-status';
@@ -62,7 +67,7 @@ export default async function HomePage({ params, searchParams }: Props) {
   const currentPatch =
     (meta.ok ? meta.data.currentPatch : null) ?? (status.ok ? status.data.currentPatch : null);
   const tiersWithData = meta.ok
-    ? ALL_TIERS.filter((tier) =>
+    ? [ALL_TIERS_PARTITION, ...ALL_TIERS].filter((tier) =>
         meta.data.partitions.some(
           (p) =>
             p.tier === tier &&
@@ -218,12 +223,14 @@ export default async function HomePage({ params, searchParams }: Props) {
                 title={t('dash.mostBanned')}
                 rows={o.mostBanned.slice(0, 8)}
                 metric="banRate"
+                sampleMatches={partition?.totalMatches}
                 accent="loss"
               />
               <OverviewList
                 title={t('dash.mostPicked')}
                 rows={o.mostPicked.slice(0, 8)}
                 metric="pickRate"
+                sampleMatches={partition?.totalMatches}
                 accent="arc"
               />
             </div>

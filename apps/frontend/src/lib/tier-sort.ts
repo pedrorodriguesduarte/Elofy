@@ -20,3 +20,18 @@ export function sortRows(rows: TierListRow[], key: SortKey, desc: boolean): Tier
   };
   return [...rows].sort((a, b) => (desc ? value(b) - value(a) : value(a) - value(b)));
 }
+
+/**
+ * Separa quem tem nota (amostra mínima da `grade.ts`) de quem tem amostra pequena ("?").
+ * A amostra pequena não some: vai para uma seção recolhida, para não parecer recomendação
+ * (100% de vitória em 4 jogos no topo; issue #76).
+ */
+export function splitBySample(rows: TierListRow[]): {
+  graded: TierListRow[];
+  small: TierListRow[];
+} {
+  return {
+    graded: rows.filter((r) => r.grade !== '?'),
+    small: rows.filter((r) => r.grade === '?'),
+  };
+}

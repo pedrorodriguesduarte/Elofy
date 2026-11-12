@@ -1,4 +1,4 @@
-import { computeConfidence } from '@elofy/shared';
+import { ALL_TIERS_PARTITION, computeConfidence } from '@elofy/shared';
 import { skillMaxOrder } from './timeline';
 import { type NormalizedMatch, type NormalizedParticipant } from './types';
 
@@ -100,7 +100,7 @@ export function aggregatePartition(
       m.patch === partition.patch &&
       m.platform === partition.platform &&
       m.queueId === partition.queueId &&
-      m.tier === partition.tier,
+      (partition.tier === ALL_TIERS_PARTITION || m.tier === partition.tier),
   );
   const totalMatches = valid.length;
 
@@ -172,4 +172,18 @@ export function aggregatePartition(
   });
 
   return { totalMatches, championStats, buildOptions, matchups: matchupRows };
+}
+
+/**
+ * Junta às partições por elo uma partição "todos os elos" por patch × região × fila
+ * (issue #80). Nunca mistura regiões nem filas.
+ */
+export function withAllTiers(partitions: Partition[]): Partition[] {
+  const all = new Map<string, Partition>();
+  for (const p of partitions) {
+    if (p.tier === ALL_TIERS_PARTITION) continue;
+    const key = `${p.patch}|${p.platform}|${p.queueId}`;
+    if (!all.has(key)) all.set(key, { ...p, tier: ALL_TIERS_PARTITION });
+  }
+  return [...partitions.filter((p) => p.tier !== ALL_TIERS_PARTITION), ...all.values()];
 }

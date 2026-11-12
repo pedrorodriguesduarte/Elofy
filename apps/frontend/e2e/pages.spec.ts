@@ -38,7 +38,8 @@ for (const { path, text } of PAGES) {
 
 test('modo transmissão da tier list mantém a coluna de partidas', async ({ page }) => {
   await page.goto('/pt-BR/tier-list?view=broadcast', { waitUntil: 'domcontentloaded' });
-  const headers = page.locator('thead th');
+  // Pode haver duas tabelas (com nota e amostra pequena, issue #76): olha a principal.
+  const headers = page.locator('table').first().locator('thead th');
   await expect(headers.filter({ hasText: /partidas/i })).toHaveCount(1);
   await expect(headers.filter({ hasText: /banimento|ban/i })).toHaveCount(0);
 });

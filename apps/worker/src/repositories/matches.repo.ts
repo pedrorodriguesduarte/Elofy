@@ -1,5 +1,5 @@
 import { type Database, matchBans, matches, participants, players } from '@elofy/db';
-import { parseRole } from '@elofy/shared';
+import { ALL_TIERS_PARTITION, parseRole } from '@elofy/shared';
 import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { type Partition } from '../pipeline/aggregate';
 import { type NormalizedMatch } from '../pipeline/types';
@@ -74,7 +74,8 @@ export async function loadPartition(db: Database, p: Partition): Promise<Normali
         eq(matches.patch, p.patch),
         eq(matches.platform, p.platform),
         eq(matches.queueId, p.queueId),
-        eq(matches.tier, p.tier),
+        // "Todos os elos": sem filtro de elo (issue #80).
+        p.tier === ALL_TIERS_PARTITION ? undefined : eq(matches.tier, p.tier),
       ),
     );
   if (matchRows.length === 0) return [];

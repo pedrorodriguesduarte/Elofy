@@ -75,7 +75,10 @@
       "RANKED_FLEX_SR": "Flex"
     },
     "hasData": "has sample",
-    "clearChoice": "Clear {name}"
+    "clearChoice": "Clear {name}",
+    "noSampleShort": "no sample",
+    "withSample": "With sample",
+    "withoutSample": "No sample yet"
   },
   "roles": {
     "ALL": "All",
@@ -95,7 +98,8 @@
     "DIAMOND": "Diamond",
     "MASTER": "Master",
     "GRANDMASTER": "Grandmaster",
-    "CHALLENGER": "Challenger"
+    "CHALLENGER": "Challenger",
+    "ALL": "All ranks"
   },
   "stats": {
     "winRate": "Win rate",
@@ -132,7 +136,10 @@
     "methodText": "Champions in each role are ranked by the lower bound of the 95% Wilson interval of their win rate. S = top 10%, A = next 20%, B = 40%, C = 20%, D = the rest. Champions with fewer than 20 games or under 0.5% pick rate get “?”.",
     "sortBy": "Sort by {column}",
     "broadcast": "Broadcast mode",
-    "broadcastOff": "Full table"
+    "broadcastOff": "Full table",
+    "sampleSplit": "{graded} champions with a grade · {small} with a small sample (under 20 games or 0.5% pick rate)",
+    "noneGraded": "No champion has enough sample for a grade with this filter. Try another rank or patch.",
+    "smallSample": "Small sample: {n} champions (no grade, treat as a hint only)"
   },
   "champions": {
     "title": "Champions",
@@ -554,7 +561,8 @@
       "howTo": "How to get the key",
       "waiting": "Key ok, waiting for the first games (10–30 min)."
     },
-    "stale": "Collection stopped: the last match arrived {ago}. The numbers below are from then, not now."
+    "stale": "Collection stopped: the last match arrived {ago}. The numbers below are from then, not now.",
+    "ofMatches": "of {n} matches"
   },
   "noSample": {
     "region": "No matches collected from {region} in this queue yet.",
@@ -608,5 +616,13 @@
         "body": "The channel for privacy requests will be published here before the public launch."
       }
     ]
+  },
+  "championTags": {
+    "Assassin": "Assassin",
+    "Fighter": "Fighter",
+    "Mage": "Mage",
+    "Marksman": "Marksman",
+    "Support": "Support",
+    "Tank": "Tank"
   }
 }

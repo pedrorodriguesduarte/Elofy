@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aggregatePartition, buildOptionKeys } from './aggregate';
+import { aggregatePartition, buildOptionKeys, withAllTiers } from './aggregate';
 import { fakeMatch, fakeParticipant, fakeTimeline } from '@elofy/riot-client/fixtures';
 import { normalizeMatch } from './normalize';
 
@@ -89,5 +89,34 @@ describe('buildOptionKeys', () => {
       rune_page: '8000:8008-9111-9104-8014|8300:8304-8345|5005-5008-5011',
       spells: '4-14',
     });
+  });
+});
+
+describe('todos os elos (issue #80)', () => {
+  it('a partição ALL soma as partidas de todos os elos da mesma região', () => {
+    const gold = match('G1', true);
+    const silver = normalizeMatch(
+      fakeMatch('S1', {
+        participants: Array.from({ length: 10 }, (_, i) => fakeParticipant(i, { win: i < 5 })),
+      }),
+      'SILVER',
+      fakeTimeline('S1'),
+    );
+    const all = aggregatePartition({ ...partition, tier: 'ALL' }, [gold, silver], now);
+    expect(all.totalMatches).toBe(2);
+    expect(aggregatePartition(partition, [gold, silver], now).totalMatches).toBe(1);
+  });
+
+  it('cria uma ALL por patch × região × fila, sem misturar regiões', () => {
+    const parts = withAllTiers([
+      { patch: '16.21', platform: 'BR1', queueId: 420, tier: 'GOLD' },
+      { patch: '16.21', platform: 'BR1', queueId: 420, tier: 'SILVER' },
+      { patch: '16.21', platform: 'KR', queueId: 420, tier: 'GOLD' },
+    ]);
+    expect(parts.filter((p) => p.tier === 'ALL')).toEqual([
+      { patch: '16.21', platform: 'BR1', queueId: 420, tier: 'ALL' },
+      { patch: '16.21', platform: 'KR', queueId: 420, tier: 'ALL' },
+    ]);
+    expect(parts).toHaveLength(5);
   });
 });

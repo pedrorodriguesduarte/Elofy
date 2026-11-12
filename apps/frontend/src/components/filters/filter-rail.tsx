@@ -12,7 +12,7 @@ export type RailOption = {
   /** Texto completo no hover/leitor de tela (ex.: nome da região). */
   title?: string;
   icon?: ReactNode;
-  /** Ponto dourado: só quando já existe amostra de verdade para esse valor. */
+  /** false = ainda sem amostra: a opção fica apagada (sem ponto, sem ruído; issue #74). */
   hasData?: boolean;
 };
 
@@ -57,21 +57,21 @@ export function FilterRail({
         href={href(value)}
         scroll={false}
         aria-current={active ? 'true' : undefined}
-        title={opt?.title ?? opt?.label}
+        title={
+          opt?.hasData === false
+            ? `${opt.title ?? opt.label} · ${t('noSampleShort')}`
+            : (opt?.title ?? opt?.label)
+        }
         className={cn(
           'inline-flex min-h-11 shrink-0 items-center gap-2 border px-3 text-sm whitespace-nowrap transition',
           active
             ? 'border-gold bg-gold/10 text-gold'
-            : 'border-line text-ink-muted hover:border-gold/50 hover:text-ink',
+            : opt?.hasData === false
+              ? 'border-line/60 text-ink-faint hover:border-gold/40 hover:text-ink-muted'
+              : 'border-line text-ink-muted hover:border-gold/50 hover:text-ink',
         )}
       >
         {content}
-        {opt?.hasData && (
-          <>
-            <span aria-hidden className="size-1.5 rounded-full bg-gold" />
-            <span className="sr-only">{t('hasData')}</span>
-          </>
-        )}
       </Link>
     );
   };

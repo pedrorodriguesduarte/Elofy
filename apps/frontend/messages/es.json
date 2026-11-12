@@ -75,7 +75,10 @@
       "RANKED_FLEX_SR": "Flexible"
     },
     "hasData": "con muestra",
-    "clearChoice": "Quitar {name}"
+    "clearChoice": "Quitar {name}",
+    "noSampleShort": "sin muestra",
+    "withSample": "Con muestra",
+    "withoutSample": "Aún sin muestra"
   },
   "roles": {
     "ALL": "Todas",
@@ -95,7 +98,8 @@
     "DIAMOND": "Diamante",
     "MASTER": "Maestro",
     "GRANDMASTER": "Gran Maestro",
-    "CHALLENGER": "Retador"
+    "CHALLENGER": "Retador",
+    "ALL": "Todos los elos"
   },
   "stats": {
     "winRate": "Victoria",
@@ -132,7 +136,10 @@
     "methodText": "Ordenamos los campeones de cada rol por el límite inferior del intervalo de Wilson (95%) de su tasa de victoria. S = top 10%, A = siguiente 20%, B = 40%, C = 20%, D = el resto. Con menos de 20 partidas o menos de 0,5% de selección, la nota es “?”.",
     "sortBy": "Ordenar por {column}",
     "broadcast": "Modo transmisión",
-    "broadcastOff": "Tabla completa"
+    "broadcastOff": "Tabla completa",
+    "sampleSplit": "{graded} campeones con nota · {small} con muestra pequeña (menos de 20 partidas o 0,5% de selección)",
+    "noneGraded": "Ningún campeón tiene muestra suficiente para nota con este filtro. Prueba otro elo u otro parche.",
+    "smallSample": "Muestra pequeña: {n} campeones (sin nota, úsalo solo como indicio)"
   },
   "champions": {
     "title": "Campeones",
@@ -554,7 +561,8 @@
       "howTo": "Cómo obtener la clave",
       "waiting": "Clave ok, esperando las primeras partidas (10–30 min)."
     },
-    "stale": "Recolección detenida: la última partida llegó {ago}. Los números de abajo son de esa fecha, no de ahora."
+    "stale": "Recolección detenida: la última partida llegó {ago}. Los números de abajo son de esa fecha, no de ahora.",
+    "ofMatches": "de {n} partidas"
   },
   "noSample": {
     "region": "Todavía no hay partidas recogidas de {region} en esta cola.",
@@ -608,5 +616,13 @@
         "body": "El canal para solicitudes de privacidad se publicará aquí antes del lanzamiento público."
       }
     ]
+  },
+  "championTags": {
+    "Assassin": "Asesino",
+    "Fighter": "Luchador",
+    "Mage": "Mago",
+    "Marksman": "Tirador",
+    "Support": "Apoyo",
+    "Tank": "Tanque"
   }
 }

@@ -3,7 +3,7 @@ import { ingestStartTime, isInPatchWindow } from '../pipeline/patch-window';
 import { loadPatchWindow } from '../repositories/patches.repo';
 import { UnrecoverableError } from 'bullmq';
 import { maskPuuid, puuidKey } from '../lib/mask';
-import { aggregatePartition } from '../pipeline/aggregate';
+import { aggregatePartition, withAllTiers } from '../pipeline/aggregate';
 import { normalizeMatch } from '../pipeline/normalize';
 import { mapPool } from '../lib/pool';
 import { fetchMerakiPositions, saveChampionPositions } from '../sources/meraki';
@@ -248,7 +248,7 @@ export const handlers: { [N in JobName]: (ctx: JobContext, data: JobMap[N]) => P
       const window = await loadPatchWindow(ctx.db, ctx.env.RECENT_PATCHES);
       const partitions = data.partition
         ? [data.partition]
-        : await listRecentPartitions(ctx.db, ctx.env.RECENT_PATCHES, window);
+        : withAllTiers(await listRecentPartitions(ctx.db, ctx.env.RECENT_PATCHES, window));
       const pruned = data.partition ? 0 : await pruneStatsOutside(ctx.db, window);
       if (pruned > 0) ctx.logger.info({ pruned, window }, 'estatísticas fora da janela removidas');
       const summary = [];

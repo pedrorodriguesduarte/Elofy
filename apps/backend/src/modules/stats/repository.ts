@@ -1,3 +1,4 @@
+import { ALL_TIERS_PARTITION } from '@elofy/shared';
 import {
   buildOptionStats,
   championDetails,
@@ -9,7 +10,7 @@ import {
   matchupStats,
   staticAssets,
 } from '@elofy/db';
-import { and, desc, eq, inArray, max, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, max, ne, sql } from 'drizzle-orm';
 
 export type PartitionKey = { patch: string; platform: string; queueId: number; tier: string };
 
@@ -152,6 +153,8 @@ export async function getChampionByTier(
         eq(championStats.queueId, p.queueId),
         eq(championStats.role, role),
         eq(championStats.championId, championId),
+        // O gráfico compara elos: a partição "todos os elos" não entra (issue #80).
+        ne(championStats.tier, ALL_TIERS_PARTITION),
       ),
     );
 }
