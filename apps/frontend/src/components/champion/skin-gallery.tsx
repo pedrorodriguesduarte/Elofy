@@ -1,9 +1,9 @@
 'use client';
 
 import type { ChampionDetails } from '@elofy/shared';
-import Image from 'next/image';
 import { useState } from 'react';
 import { cn } from '@/lib/cn';
+import { RiotImage } from '@/components/ui/riot-image';
 
 export function SkinGallery({
   skins,
@@ -19,7 +19,7 @@ export function SkinGallery({
   return (
     <div className="grid gap-3">
       <div className="relative aspect-[1215/717] w-full overflow-hidden border border-line bg-black">
-        <Image
+        <RiotImage
           src={current.splash}
           alt={label(current.name)}
           fill
@@ -44,7 +44,7 @@ export function SkinGallery({
                 i === index ? 'border-gold' : 'border-line opacity-70 hover:opacity-100',
               )}
             >
-              <Image
+              <RiotImage
                 src={s.loading}
                 alt={label(s.name)}
                 fill
