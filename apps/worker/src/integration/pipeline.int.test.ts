@@ -151,7 +151,10 @@ describe.skipIf(!url)('pipeline com Postgres', () => {
 
   it('aggregate grava tabelas de leitura com selo e data de atualização', async () => {
     await run('aggregate', {});
-    const rows = await db.select().from(championStats);
+    // Cada partição por elo ganha uma "todos os elos" (issue #80): aqui, GOLD e ALL.
+    const all = await db.select().from(championStats);
+    expect(all.filter((r) => r.tier === 'ALL')).toHaveLength(10);
+    const rows = all.filter((r) => r.tier === 'GOLD');
     expect(rows).toHaveLength(10);
     const top = rows.find((r) => r.championId === 100);
     expect(top).toMatchObject({
@@ -166,9 +169,9 @@ describe.skipIf(!url)('pipeline com Postgres', () => {
 
     // Reagregar substitui, não duplica.
     await run('aggregate', {});
-    expect(await db.select().from(championStats)).toHaveLength(10);
-    const fresh = await db.select().from(dataFreshness);
-    expect(fresh[0]?.key).toBe('stats:BR1:420:GOLD:16.21');
+    expect(await db.select().from(championStats)).toHaveLength(20);
+    const fresh = (await db.select().from(dataFreshness)).map((f) => f.key).sort();
+    expect(fresh).toEqual(['stats:BR1:420:ALL:16.21', 'stats:BR1:420:GOLD:16.21']);
   });
 
   it('sync-esports grava e atualiza placar; falha da fonte mantém a agenda', async () => {

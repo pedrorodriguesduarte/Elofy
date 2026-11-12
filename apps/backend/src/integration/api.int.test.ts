@@ -295,4 +295,45 @@ describe.skipIf(!url)('API com Postgres', () => {
     const res = await app.inject('/v1/champions/NaoExiste');
     expect(res.statusCode).toBe(404);
   });
+
+  it('todos os elos (issue #80): tier=ALL é aceito, o automático prefere ALL e o gráfico por elo não mostra ALL', async () => {
+    const copy = sql`insert into champion_stats
+      select patch, platform, queue_id, 'ALL', role, champion_id, games, wins, win_rate,
+             win_rate_low, win_rate_high, seal, computed_at, bans, 1500, pick_rate, ban_rate
+      from champion_stats where patch = '16.21' and tier = 'GOLD'`;
+    const cols = await db.execute(sql`select column_name from information_schema.columns
+      where table_name = 'champion_stats' order by ordinal_position`);
+    // A cópia depende da ordem das colunas: o teste avisa se o schema mudar.
+    expect((cols as unknown as { column_name: string }[]).map((c) => c.column_name)).toEqual([
+      'patch',
+      'platform',
+      'queue_id',
+      'tier',
+      'role',
+      'champion_id',
+      'games',
+      'wins',
+      'win_rate',
+      'win_rate_low',
+      'win_rate_high',
+      'seal',
+      'computed_at',
+      'bans',
+      'total_matches',
+      'pick_rate',
+      'ban_rate',
+    ]);
+    await db.execute(copy);
+    try {
+      expect((await app.inject('/v1/tier-list?tier=ALL')).statusCode).toBe(200);
+      const auto = (await app.inject('/v1/tier-list')).json();
+      expect(auto.partition.tier).toBe('ALL');
+      const champ = (
+        await app.inject('/v1/champions/Ahri?role=MIDDLE&tier=GOLD&patch=16.21')
+      ).json();
+      expect(champ.byTier.map((t: { tier: string }) => t.tier)).not.toContain('ALL');
+    } finally {
+      await db.execute(sql`delete from champion_stats where tier = 'ALL'`);
+    }
+  });
 });

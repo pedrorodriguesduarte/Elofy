@@ -98,7 +98,8 @@
     "DIAMOND": "Diamante",
     "MASTER": "Mestre",
     "GRANDMASTER": "Grão-Mestre",
-    "CHALLENGER": "Desafiante"
+    "CHALLENGER": "Desafiante",
+    "ALL": "Todos os elos"
   },
   "stats": {
     "winRate": "Vitória",

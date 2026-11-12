@@ -98,7 +98,8 @@
     "DIAMOND": "Diamond",
     "MASTER": "Master",
     "GRANDMASTER": "Grandmaster",
-    "CHALLENGER": "Challenger"
+    "CHALLENGER": "Challenger",
+    "ALL": "All ranks"
   },
   "stats": {
     "winRate": "Win rate",
