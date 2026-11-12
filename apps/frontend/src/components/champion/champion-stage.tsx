@@ -1,10 +1,10 @@
 'use client';
 
 import type { ChampionDetails } from '@elofy/shared';
-import Image from 'next/image';
 import { type ReactNode, useState } from 'react';
 import { AssetIcon } from '@/components/champion/asset-icon';
 import { cn } from '@/lib/cn';
+import { RiotImage } from '@/components/ui/riot-image';
 
 /**
  * Topo da página do campeão: a splash escolhida à esquerda, os detalhes ao lado,
@@ -34,7 +34,7 @@ export function ChampionStage({
         <div className="grid gap-3">
           <div className="relative aspect-[1215/717] overflow-hidden border border-gold/30 bg-black">
             {splash ? (
-              <Image
+              <RiotImage
                 src={splash}
                 alt={current ? label(current.name) : championName}
                 fill
@@ -68,7 +68,7 @@ export function ChampionStage({
                       i === index ? 'border-gold' : 'border-line opacity-70 hover:opacity-100',
                     )}
                   >
-                    <Image
+                    <RiotImage
                       src={skin.loading}
                       alt={label(skin.name)}
                       fill

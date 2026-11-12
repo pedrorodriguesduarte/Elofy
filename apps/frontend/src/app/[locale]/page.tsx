@@ -4,7 +4,6 @@ import {
   DDRAGON_BASE_URL,
   type EsportsMatchDto,
 } from '@elofy/shared';
-import Image from 'next/image';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { AssetIcon } from '@/components/champion/asset-icon';
 import { DataStatus } from '@/components/home/data-status';
@@ -18,6 +17,7 @@ import { cn } from '@/lib/cn';
 import { integer, percent, timeAgo } from '@/lib/format';
 import type { SearchParams } from '@/lib/search-params';
 import { withRegion } from '@/lib/region-server';
+import { RiotImage } from '@/components/ui/riot-image';
 
 type Props = { params: Promise<{ locale: string }>; searchParams: SearchParams };
 
@@ -92,7 +92,7 @@ export default async function HomePage({ params, searchParams }: Props) {
       {/* Hero */}
       <section className="relative isolate overflow-hidden border-b border-line">
         {splash && (
-          <Image
+          <RiotImage
             src={splash}
             alt=""
             fill

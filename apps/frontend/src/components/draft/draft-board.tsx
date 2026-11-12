@@ -1,12 +1,12 @@
 'use client';
 
 import { type ChampionListResponse, type Role, ROLES } from '@elofy/shared';
-import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { RoleIcon } from '@/components/ui/role-icon';
 import { cn } from '@/lib/cn';
 import { visibleChampions } from '@/lib/draft-filter';
+import { RiotImage } from '@/components/ui/riot-image';
 
 type Champ = ChampionListResponse['champions'][number];
 type Side = 'ally' | 'enemy';
@@ -114,7 +114,7 @@ export function DraftBoard({
           )}
         >
           {c?.image ? (
-            <Image
+            <RiotImage
               src={c.image}
               alt={c.name}
               fill
@@ -300,7 +300,7 @@ export function DraftBoard({
                 >
                   <span className="relative block aspect-square w-full overflow-hidden border border-line transition group-hover:border-gold group-enabled:group-hover:scale-105">
                     {c.image && (
-                      <Image
+                      <RiotImage
                         src={c.image}
                         alt={c.name}
                         fill
