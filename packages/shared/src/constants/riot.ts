@@ -126,4 +126,10 @@ export function parseRole(value: string | null | undefined): Role | null {
 export const ALL_TIERS = [...LEAGUE_TIERS_WITH_DIVISION, ...LEAGUE_APEX_TIERS] as const;
 export type Tier = (typeof ALL_TIERS)[number];
 export const tierSchema = z.enum(ALL_TIERS);
+/**
+ * Partição "todos os elos" de uma região (issue #80): soma as partidas de todos os elos.
+ * Só existe nas tabelas de leitura; nunca é um elo de jogador.
+ */
+export const ALL_TIERS_PARTITION = 'ALL' as const;
+export const partitionTierSchema = z.enum([...ALL_TIERS, ALL_TIERS_PARTITION]);
 export type Division = (typeof LEAGUE_DIVISIONS)[number];

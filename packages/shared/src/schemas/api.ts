@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { confidenceSealSchema } from '../confidence/schema';
 import { LOCALES } from '../constants/design';
-import { riotPlatformSchema, roleSchema, tierSchema } from '../constants/riot';
+import { partitionTierSchema, riotPlatformSchema, roleSchema } from '../constants/riot';
 
 /**
  * Contratos da API pública do Elofy (fonte única: backend valida, frontend tipa).
@@ -17,7 +17,7 @@ export const gradeSchema = z.enum(['S', 'A', 'B', 'C', 'D', '?']);
 export const partitionQuerySchema = z.object({
   platform: riotPlatformSchema.default('BR1'),
   queue: rankedQueueSchema.default('RANKED_SOLO_5x5'),
-  tier: tierSchema.optional(),
+  tier: partitionTierSchema.optional(),
   patch: patchSchema.optional(),
   locale: localeSchema,
 });

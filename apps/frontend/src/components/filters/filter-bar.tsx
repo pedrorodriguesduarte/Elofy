@@ -2,6 +2,7 @@
 
 import {
   ALL_TIERS,
+  ALL_TIERS_PARTITION,
   comparePatchDesc,
   type PartitionInfo,
   RIOT_PLATFORMS,
@@ -114,7 +115,8 @@ export function FilterBar({
             current={values.tier}
             extra={hidden}
             autoLabel={t('filters.auto')}
-            options={ALL_TIERS.map((tier) => ({
+            // "Todos os elos" primeiro: é a partição com mais amostra (issue #80).
+            options={[ALL_TIERS_PARTITION, ...ALL_TIERS].map((tier) => ({
               value: tier,
               label: t(`tiers.${tier}`),
               hasData: tiersWithData.has(tier),
