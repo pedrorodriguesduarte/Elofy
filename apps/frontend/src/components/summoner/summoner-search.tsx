@@ -1,5 +1,6 @@
 import { RIOT_PLATFORMS } from '@elofy/shared';
 import { useLocale, useTranslations } from 'next-intl';
+import { REGION_SHORT } from '@/lib/regions';
 
 /** Busca por Riot ID: formulário GET (funciona sem JS) para /summoner. */
 export function SummonerSearch({
@@ -12,6 +13,7 @@ export function SummonerSearch({
   large?: boolean;
 }) {
   const t = useTranslations('summoner');
+  const regions = useTranslations('filters.platforms');
   const locale = useLocale();
   return (
     <form
@@ -38,18 +40,28 @@ export function SummonerSearch({
       <label className="sr-only" htmlFor="platform">
         {t('region')}
       </label>
-      <select
-        id="platform"
-        name="platform"
-        defaultValue={defaultPlatform}
-        className="min-h-11 border border-line bg-surface px-3 text-sm text-ink"
-      >
-        {RIOT_PLATFORMS.map((p) => (
-          <option key={p} value={p}>
-            {p}
-          </option>
-        ))}
-      </select>
+      {/* Select nativo (o formulário GET funciona sem JS), no visual dos menus de filtro e com
+          o nome da região, não o código da Riot (issue #82). */}
+      <span className="relative inline-flex">
+        <select
+          id="platform"
+          name="platform"
+          defaultValue={defaultPlatform}
+          className={`w-full appearance-none border border-line bg-surface pr-9 pl-3 text-sm font-semibold text-ink hover:border-gold/60 focus:border-gold ${large ? 'min-h-14' : 'min-h-11'}`}
+        >
+          {RIOT_PLATFORMS.map((p) => (
+            <option key={p} value={p}>
+              {regions(p)} ({REGION_SHORT[p]})
+            </option>
+          ))}
+        </select>
+        <span
+          aria-hidden
+          className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs text-ink-muted"
+        >
+          ▾
+        </span>
+      </span>
       <button
         type="submit"
         className={`bg-gold px-6 font-semibold text-background hover:bg-gold-highlight ${large ? 'min-h-14' : 'min-h-11 text-sm'}`}
