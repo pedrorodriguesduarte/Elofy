@@ -1,6 +1,6 @@
 import type { TierListRow } from '@elofy/shared';
 import { describe, expect, it } from 'vitest';
-import { sortRows } from './tier-sort';
+import { sortRows, splitBySample } from './tier-sort';
 
 const row = (
   id: number,
@@ -31,5 +31,17 @@ describe('sortRows', () => {
 
   it('win rate crescente', () => {
     expect(sortRows(rows, 'winRate', false).map((r) => r.champion.id)).toEqual([1, 2, 3, 4]);
+  });
+});
+
+describe('splitBySample', () => {
+  it('quem tem nota fica na lista; 100% em 4 jogos vai para a amostra pequena', () => {
+    const { graded, small } = splitBySample([
+      row(1, 'B', 0.65, 0.45, 23),
+      row(2, '?', 1, 0.51, 4),
+      row(3, 'D', 0.38, 0.2, 21),
+    ]);
+    expect(graded.map((r) => r.champion.id)).toEqual([1, 3]);
+    expect(small.map((r) => r.champion.id)).toEqual([2]);
   });
 });

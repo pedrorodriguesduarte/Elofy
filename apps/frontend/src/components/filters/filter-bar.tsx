@@ -11,6 +11,7 @@ import { useTranslations } from 'next-intl';
 import { RoleIcon } from '@/components/ui/role-icon';
 import { REGION_SHORT } from '@/lib/regions';
 import { ChampionPicker, type ChampionOption } from './champion-picker';
+import { FilterMenu } from './filter-menu';
 import { FilterRail } from './filter-rail';
 
 type Field = 'platform' | 'role' | 'tier' | 'patch' | 'queue';
@@ -63,29 +64,18 @@ export function FilterBar({
   const platformsWithData = new Set(
     sampled.filter((p) => p.queue === queue).map((p) => p.platform),
   );
-  // Patches recentes do Data Dragon + os que já têm partidas nesta região.
   // Patch atual do Data Dragon (mesmo antes da primeira agregação) + os que têm partição.
   // O worker só agrega a janela de patches recentes (issue #50), então a lista fica curta.
   const patches = [...new Set([...realPatches.slice(0, 1), ...inRegion.map((p) => p.patch)])].sort(
     comparePatchDesc,
   );
+  // Regiões com partidas primeiro; as outras continuam escolhíveis, apagadas.
+  const platforms = [...RIOT_PLATFORMS].sort(
+    (a, b) => Number(platformsWithData.has(b)) - Number(platformsWithData.has(a)),
+  );
 
   return (
     <div className="no-print grid min-w-0 gap-3">
-      {fields.includes('platform') && (
-        <FilterRail
-          name="platform"
-          label={t('filters.platform')}
-          current={platform}
-          extra={hidden}
-          options={RIOT_PLATFORMS.map((code) => ({
-            value: code,
-            label: REGION_SHORT[code],
-            title: t(`filters.platforms.${code}`),
-            hasData: platformsWithData.has(code),
-          }))}
-        />
-      )}
       {fields.includes('role') && (
         <FilterRail
           name="role"
@@ -100,9 +90,25 @@ export function FilterBar({
           }))}
         />
       )}
-      <div className="flex min-w-0 flex-wrap items-end gap-x-6 gap-y-3">
+      {/* Uma linha só: cada filtro é um menu compacto (issue #74). */}
+      <div className="flex min-w-0 flex-wrap items-end gap-2">
+        {fields.includes('platform') && (
+          <FilterMenu
+            name="platform"
+            label={t('filters.platform')}
+            current={platform}
+            extra={hidden}
+            columns={2}
+            options={platforms.map((code) => ({
+              value: code,
+              label: REGION_SHORT[code],
+              title: t(`filters.platforms.${code}`),
+              hasData: platformsWithData.has(code),
+            }))}
+          />
+        )}
         {fields.includes('tier') && (
-          <FilterRail
+          <FilterMenu
             name="tier"
             label={t('filters.tier')}
             current={values.tier}
@@ -115,8 +121,18 @@ export function FilterBar({
             }))}
           />
         )}
+        {fields.includes('patch') && (
+          <FilterMenu
+            name="patch"
+            label={t('filters.patch')}
+            current={values.patch}
+            extra={hidden}
+            autoLabel={t('filters.auto')}
+            options={patches.map((p) => ({ value: p, label: p, hasData: patchesWithData.has(p) }))}
+          />
+        )}
         {fields.includes('queue') && (
-          <FilterRail
+          <FilterMenu
             name="queue"
             label={t('filters.queue')}
             current={queue}
@@ -125,18 +141,6 @@ export function FilterBar({
               value: q,
               label: t(`filters.queues.${q}`),
             }))}
-          />
-        )}
-      </div>
-      <div className="flex min-w-0 flex-wrap items-end gap-x-6 gap-y-3">
-        {fields.includes('patch') && (
-          <FilterRail
-            name="patch"
-            label={t('filters.patch')}
-            current={values.patch}
-            extra={hidden}
-            autoLabel={t('filters.auto')}
-            options={patches.map((p) => ({ value: p, label: p, hasData: patchesWithData.has(p) }))}
           />
         )}
         {opponents && (

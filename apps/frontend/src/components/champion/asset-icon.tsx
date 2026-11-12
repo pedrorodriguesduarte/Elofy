@@ -1,4 +1,7 @@
+'use client';
+
 import Image from 'next/image';
+import { useState } from 'react';
 import type { Asset } from '@elofy/shared';
 import { cn } from '@/lib/cn';
 
@@ -12,7 +15,7 @@ function initials(name: string): string {
   ).toUpperCase();
 }
 
-/** Ícone do Data Dragon (item, runa, feitiço, campeão) com nome acessível. */
+/** Ícone do Data Dragon (item, runa, feitiço, campeão) com nome acessível e plano B com iniciais. */
 export function AssetIcon({
   asset,
   size = 32,
@@ -22,7 +25,9 @@ export function AssetIcon({
   size?: number;
   className?: string;
 }) {
-  if (!asset.image) {
+  // Se o CDN da Riot não responder (DNS ou rede), mostra as iniciais em vez de uma caixa vazia.
+  const [failed, setFailed] = useState(false);
+  if (!asset.image || failed) {
     return (
       <span
         title={asset.name}
@@ -44,6 +49,7 @@ export function AssetIcon({
       width={size}
       height={size}
       unoptimized
+      onError={() => setFailed(true)}
       className={cn('inline-block bg-black/40', className)}
     />
   );

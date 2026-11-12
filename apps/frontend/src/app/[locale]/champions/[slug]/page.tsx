@@ -132,12 +132,17 @@ export default async function ChampionPage({ params, searchParams }: Props) {
                 key={tag}
                 className="border border-gold/40 bg-background/60 px-2 py-0.5 text-[11px] tracking-wider text-gold uppercase"
               >
-                {tag}
+                {/* Tags do Data Dragon vêm em inglês em todo locale (issue #77). */}
+                {t.has(`championTags.${tag}`)
+                  ? t(`championTags.${tag}` as 'championTags.Mage')
+                  : tag}
               </span>
             ))}
           </div>
           <h1 className="text-5xl font-bold text-ink mobile:text-3xl">{champion.name}</h1>
-          {champion.title && <p className="text-lg text-ink-muted capitalize">{champion.title}</p>}
+          {champion.title && (
+            <p className="text-lg text-ink-muted first-letter:uppercase">{champion.title}</p>
+          )}
           {data.roles.length > 0 && (
             <nav aria-label={t('champion.roles')} className="flex flex-wrap gap-2">
               {data.roles.map((r) => (
