@@ -1,3 +1,4 @@
+import { ArrowRight } from 'lucide-react';
 import {
   ALL_TIERS,
   ALL_TIERS_PARTITION,
@@ -18,6 +19,8 @@ import { integer, percent, timeAgo } from '@/lib/format';
 import type { SearchParams } from '@/lib/search-params';
 import { withRegion } from '@/lib/region-server';
 import { RiotImage } from '@/components/ui/riot-image';
+import { buttonClass } from '@/components/ui/button';
+import { Reveal } from '@/components/ui/reveal';
 
 type Props = { params: Promise<{ locale: string }>; searchParams: SearchParams };
 
@@ -130,22 +133,13 @@ export default async function HomePage({ params, searchParams }: Props) {
           <p className="max-w-2xl text-lg text-ink-muted mobile:text-base">{t('home.subhead')}</p>
           <SummonerSearch large defaultPlatform={sp.platform} />
           <div className="flex flex-wrap gap-3">
-            <Link
-              href="/tier-list"
-              className="inline-flex min-h-11 items-center bg-gold px-5 text-sm font-semibold text-background hover:bg-gold-highlight"
-            >
+            <Link href="/tier-list" className={buttonClass({ variant: 'primary' })}>
               {t('home.ctaPrimary')}
             </Link>
-            <Link
-              href="/draft"
-              className="inline-flex min-h-11 items-center border border-arc/60 bg-background/50 px-5 text-sm font-semibold text-ink hover:border-gold hover:text-gold"
-            >
+            <Link href="/draft" className={buttonClass({ variant: 'outline' })}>
               {t('nav.draft')}
             </Link>
-            <Link
-              href="/calendar"
-              className="inline-flex min-h-11 items-center border border-line bg-background/50 px-5 text-sm font-semibold text-ink hover:border-gold hover:text-gold"
-            >
+            <Link href="/calendar" className={buttonClass({ variant: 'outline' })}>
               {t('nav.calendar')}
             </Link>
           </div>
@@ -211,7 +205,7 @@ export default async function HomePage({ params, searchParams }: Props) {
 
         {hasData && o && (
           <>
-            <div className="grid grid-cols-3 gap-4 tablet:grid-cols-1">
+            <Reveal className="grid grid-cols-3 gap-4 tablet:grid-cols-1">
               <OverviewList
                 title={t('dash.strongest')}
                 hint={t('dash.strongestHint')}
@@ -233,13 +227,13 @@ export default async function HomePage({ params, searchParams }: Props) {
                 sampleMatches={partition?.totalMatches}
                 accent="arc"
               />
-            </div>
+            </Reveal>
 
             <section className="grid gap-3">
               <div className="flex items-end justify-between">
                 <h2 className="text-lg font-semibold">{t('dash.byRole')}</h2>
                 <Link href="/tier-list" className="text-sm text-arc hover:text-gold">
-                  {t('dash.seeAll')} →
+                  {t('dash.seeAll')} <ArrowRight aria-hidden size={14} className="inline" />
                 </Link>
               </div>
               <div className="grid grid-cols-5 gap-3 tablet:grid-cols-2 mobile:grid-cols-1">
@@ -306,7 +300,7 @@ export default async function HomePage({ params, searchParams }: Props) {
                   {t('dash.upcoming')}
                 </h2>
                 <Link href="/calendar" className="text-xs text-arc hover:text-gold">
-                  {t('dash.seeCalendar')} →
+                  {t('dash.seeCalendar')} <ArrowRight aria-hidden size={14} className="inline" />
                 </Link>
               </header>
               <ul className="grid gap-2">
@@ -342,7 +336,7 @@ export default async function HomePage({ params, searchParams }: Props) {
             <div className="flex items-end justify-between">
               <h2 className="text-lg font-semibold">{t('nav.champions')}</h2>
               <Link href="/champions" className="text-sm text-arc hover:text-gold">
-                {t('home2.explore')} →
+                {t('home2.explore')} <ArrowRight aria-hidden size={14} className="inline" />
               </Link>
             </div>
             <ul className="grid grid-cols-12 gap-2 tablet:grid-cols-8 mobile:grid-cols-4">

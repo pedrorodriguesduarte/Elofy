@@ -1,6 +1,8 @@
+import { ChevronDown, Search } from 'lucide-react';
 import { RIOT_PLATFORMS } from '@elofy/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { REGION_SHORT } from '@/lib/regions';
+import { buttonClass } from '@/components/ui/button';
 
 /** Busca por Riot ID: formulário GET (funciona sem JS) para /summoner. */
 export function SummonerSearch({
@@ -42,7 +44,7 @@ export function SummonerSearch({
       </label>
       {/* Select nativo (o formulário GET funciona sem JS), no visual dos menus de filtro e com
           o nome da região, não o código da Riot (issue #82). */}
-      <span className="relative inline-flex">
+      <span className="relative inline-flex w-52 shrink-0 mobile:w-full">
         <select
           id="platform"
           name="platform"
@@ -59,13 +61,14 @@ export function SummonerSearch({
           aria-hidden
           className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs text-ink-muted"
         >
-          ▾
+          <ChevronDown size={14} />
         </span>
       </span>
       <button
         type="submit"
-        className={`bg-gold px-6 font-semibold text-background hover:bg-gold-highlight ${large ? 'min-h-14' : 'min-h-11 text-sm'}`}
+        className={buttonClass({ variant: 'primary', size: large ? 'lg' : 'md' })}
       >
+        <Search aria-hidden size={large ? 18 : 16} />
         {t('search')}
       </button>
     </form>

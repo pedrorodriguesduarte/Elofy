@@ -9,6 +9,7 @@ import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { routing } from '@/i18n/routing';
 import '@/styles/globals.css';
+import { UiProviders } from '@/components/ui/providers';
 
 type Props = { children: ReactNode; params: Promise<{ locale: string }> };
 
@@ -45,19 +46,21 @@ export default async function LocaleLayout({ children, params }: Props) {
     <html lang={locale}>
       <body>
         <NextIntlClientProvider messages={messages}>
-          <a
-            href="#conteudo"
-            className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-gold focus:px-4 focus:py-2 focus:text-background"
-          >
-            {t('skip')}
-          </a>
-          <div className="flex min-h-screen flex-col">
-            <SiteHeader />
-            <main id="conteudo" className="flex-1">
-              {children}
-            </main>
-            <SiteFooter />
-          </div>
+          <UiProviders>
+            <a
+              href="#conteudo"
+              className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-gold focus:px-4 focus:py-2 focus:text-background"
+            >
+              {t('skip')}
+            </a>
+            <div className="flex min-h-screen flex-col">
+              <SiteHeader />
+              <main id="conteudo" className="flex-1">
+                {children}
+              </main>
+              <SiteFooter />
+            </div>
+          </UiProviders>
         </NextIntlClientProvider>
       </body>
     </html>

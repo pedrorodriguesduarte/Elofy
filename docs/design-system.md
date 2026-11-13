@@ -35,3 +35,20 @@ Alvo de toque mínimo: **44px** nas variantes menores. Playwright: 1440, 768, 39
 ## Tipografia
 
 Evitar Inter/Roboto/Arial como identidade. Fase 0 usa stack de sistema com peso expressivo; tipografia webfont própria pode entrar depois sem mudar os tokens.
+
+## Componentes e bibliotecas
+
+Escolha e números em [ADR 0008](adr/0008-bibliotecas-de-interface.md).
+
+| Precisa de…                      | Use                                                  | Onde está                               |
+| -------------------------------- | ---------------------------------------------------- | --------------------------------------- |
+| Botão ou link com cara de botão  | `buttonClass({ variant, size })` (cva)               | `components/ui/button.tsx`              |
+| Ícone de interface               | `lucide-react` (com `aria-hidden` quando decorativo) | —                                       |
+| Ajuda ao passar o mouse ou focar | `<Hint label>` (Radix Tooltip)                       | `components/ui/hint.tsx`                |
+| Janela modal                     | Radix Dialog                                         | `components/layout/command-palette.tsx` |
+| Aviso curto                      | `toast()` do `sonner`                                | `components/calendar/copy-link.tsx`     |
+| Entrada suave de seção           | `<Reveal>` (motion)                                  | `components/ui/reveal.tsx`              |
+| Imagem do Data Dragon            | `RiotImage` / `AssetIcon` (com plano B)              | `components/ui/riot-image.tsx`          |
+| Filtro                           | `FilterMenu` (link, sem JS)                          | `components/filters/filter-menu.tsx`    |
+
+Regras: nada de kit com tema próprio; estilize com os tokens; respeite `prefers-reduced-motion`; o caminho sem JavaScript continua existindo.

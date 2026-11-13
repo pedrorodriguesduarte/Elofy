@@ -1,7 +1,9 @@
+import { Menu } from 'lucide-react';
 import Image from 'next/image';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { api, attempt } from '@/lib/api';
+import { CommandPalette } from './command-palette';
 import { LocaleSwitcher } from './locale-switcher';
 import { SiteNav } from './site-nav';
 
@@ -12,6 +14,10 @@ export async function SiteHeader() {
   const locale = await getLocale();
   const meta = await attempt(api.getMetaFilters());
   const patch = meta.ok ? meta.data.currentPatch : null;
+  const roster = await attempt(api.getChampions(locale));
+  const palette = roster.ok
+    ? roster.data.champions.map((c) => ({ slug: c.slug, name: c.name, image: c.image }))
+    : [];
 
   return (
     <header className="sticky top-0 z-20 border-b border-gold/25 bg-background/80 shadow-[0_8px_24px_rgb(1_1_12/45%)] backdrop-blur-md">
@@ -49,21 +55,15 @@ export async function SiteHeader() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-3">
-          <form action={`/${locale}/summoner`} method="get" role="search" className="tablet:hidden">
-            <input
-              name="riotId"
-              placeholder={t('searchShort')}
-              aria-label={t('searchPlaceholder')}
-              title={t('searchPlaceholder')}
-              maxLength={40}
-              className="min-h-11 w-48 border border-line bg-surface px-3 text-xs text-ink outline-none placeholder:text-ink-faint focus:border-gold"
-            />
-          </form>
+          {/* Desktop: busca rápida (Ctrl+K) com campeões, páginas e invocador. */}
+          <div className="tablet:hidden">
+            <CommandPalette champions={palette} />
+          </div>
           <LocaleSwitcher current={locale} label={t('language')} />
           {/* Menu sem JavaScript: <details> abre/fecha nativamente. */}
           <details className="relative hidden tablet:block">
             <summary className="flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center border border-line px-3 text-sm text-ink hover:border-gold/60">
-              <span aria-hidden>☰</span>
+              <Menu aria-hidden size={18} />
               <span className="sr-only">{t('menu')}</span>
             </summary>
             <div className="absolute right-0 mt-2 grid w-72 max-w-[calc(100vw-2rem)] gap-2 border border-gold/30 bg-surface-raised py-2 shadow-xl">

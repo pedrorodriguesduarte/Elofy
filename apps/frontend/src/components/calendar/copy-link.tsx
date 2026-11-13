@@ -1,6 +1,8 @@
 'use client';
 
+import { Check, Copy } from 'lucide-react';
 import { useState } from 'react';
+import { toast } from 'sonner';
 
 export function CopyLink({
   value,
@@ -23,11 +25,15 @@ export function CopyLink({
       />
       <button
         type="button"
-        className="min-h-11 border border-arc/50 px-4 text-sm text-ink hover:border-gold"
+        className="inline-flex min-h-11 items-center gap-2 border border-arc/50 px-4 text-sm text-ink hover:border-gold"
         onClick={() => {
-          void navigator.clipboard?.writeText(value).then(() => setDone(true));
+          void navigator.clipboard?.writeText(value).then(() => {
+            setDone(true);
+            toast.success(copied);
+          });
         }}
       >
+        {done ? <Check aria-hidden size={16} /> : <Copy aria-hidden size={16} />}
         {done ? copied : label}
       </button>
     </div>

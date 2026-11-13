@@ -1,5 +1,6 @@
 'use client';
 
+import { ChevronDown } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
@@ -117,7 +118,7 @@ export function FilterMenu({
         <span className="text-ink-muted">{label}</span>
         <span className="font-semibold">{shown}</span>
         <span aria-hidden className="text-xs text-ink-muted transition group-open:rotate-180">
-          ▾
+          <ChevronDown size={14} />
         </span>
       </summary>
       <ul

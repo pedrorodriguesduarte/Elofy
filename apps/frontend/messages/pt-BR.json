@@ -624,5 +624,16 @@
     "Marksman": "Atirador",
     "Support": "Suporte",
     "Tank": "Tanque"
+  },
+  "palette": {
+    "open": "Buscar campeão, página ou Nome#TAG",
+    "title": "Busca rápida",
+    "placeholder": "Campeão, página ou Riot ID (Nome#TAG)",
+    "empty": "Nada encontrado. Para um invocador, digite Nome#TAG.",
+    "champions": "Campeões",
+    "pages": "Páginas",
+    "summoner": "Invocador",
+    "searchSummoner": "Buscar o invocador {id}",
+    "short": "Buscar…"
   }
 }
