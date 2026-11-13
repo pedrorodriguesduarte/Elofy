@@ -27,6 +27,7 @@ Checklist alinhado a OWASP Top 10 e ASVS. Itens marcados com a fase em que entra
 - [x] Fase 0: rate limit básico na API
 - [x] Fase 0: body limit + timeouts
 - [x] Fase 2: CSP com nonce no Next, aplicada em cada resposta (`apps/frontend/src/proxy.ts`). **A validar em produção**: verificado só no código
+- [x] Fase 2: `GET /metrics` no worker (porta 4001), somente leitura. Devolve só contagens agregadas (partidas por região e hora, 429, 401/403, fila, idade da agregação) e os alertas, validado com Zod; sem PUUID nem chave. Falha responde `503 metrics_unavailable` sem detalhe. **A porta 4001 não pode ficar pública**: isolar na hospedagem (#55, a validar em produção)
 
 ## Autenticação (quando houver login)
 

@@ -6,6 +6,7 @@ export * from './constants/riot';
 export * from './patch';
 export * from './schemas/api';
 export * from './schemas/health';
+export * from './schemas/metrics';
 export * from './tier/grade';
 export * from './schemas/summoner';
 export * from './constants/esports';

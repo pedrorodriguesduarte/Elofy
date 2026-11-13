@@ -62,6 +62,8 @@ const envSchema = z.object({
     .string()
     .min(5)
     .default('ElofyCalendarBot/1.0 (+https://github.com/pedrorodriguesduarte/Elofy)'),
+  /** Sem partida nova há N horas, o alerta de coleta parada dispara (issue #56). */
+  ALERT_STALL_HOURS: z.coerce.number().positive().default(3),
   WORKER_HEALTH_PORT: z.coerce.number().int().positive().default(4001),
 });
 
