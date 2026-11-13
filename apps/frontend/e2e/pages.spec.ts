@@ -48,9 +48,12 @@ test('busca rápida (Ctrl+K) leva ao campeão e oferece o invocador', async ({ p
   // No tablet e no celular a busca rápida fica escondida: lá vale o ☰ com o formulário.
   test.skip(testInfo.project.name !== 'desktop-1440', 'só no desktop');
   await page.goto('/pt-BR/tier-list', { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: /Buscar campeão, página ou Nome#TAG/ }).click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog).toBeVisible();
+  // O clique pode chegar antes da hidratação (suíte em paralelo): tenta até a janela abrir.
+  await expect(async () => {
+    await page.getByRole('button', { name: /Buscar campeão, página ou Nome#TAG/ }).click();
+    await expect(dialog).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 15000 });
   await page.keyboard.type('Faker#KR1');
   await expect(dialog.getByText('Buscar o invocador Faker#KR1')).toBeVisible();
   await page.keyboard.press('Escape');
