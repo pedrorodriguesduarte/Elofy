@@ -1,3 +1,4 @@
+import { ArrowRight } from 'lucide-react';
 import type { StatusResponse } from '@elofy/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { cn } from '@/lib/cn';
@@ -72,7 +73,7 @@ export function DataStatus({ status }: { status: StatusResponse }) {
           rel="noreferrer"
           className="inline-flex min-h-11 w-fit items-center bg-gold px-4 text-sm font-semibold text-background hover:bg-gold-highlight"
         >
-          {t('howTo')} →
+          {t('howTo')} <ArrowRight aria-hidden size={14} className="inline" />
         </a>
       )}
     </section>

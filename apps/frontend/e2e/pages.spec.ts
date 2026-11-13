@@ -43,3 +43,20 @@ test('modo transmissão da tier list mantém a coluna de partidas', async ({ pag
   await expect(headers.filter({ hasText: /partidas/i })).toHaveCount(1);
   await expect(headers.filter({ hasText: /banimento|ban/i })).toHaveCount(0);
 });
+
+test('busca rápida (Ctrl+K) leva ao campeão e oferece o invocador', async ({ page }, testInfo) => {
+  // No tablet e no celular a busca rápida fica escondida: lá vale o ☰ com o formulário.
+  test.skip(testInfo.project.name !== 'desktop-1440', 'só no desktop');
+  await page.goto('/pt-BR/tier-list', { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: /Buscar campeão, página ou Nome#TAG/ }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await page.keyboard.type('Faker#KR1');
+  await expect(dialog.getByText('Buscar o invocador Faker#KR1')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await page.keyboard.press('Control+k');
+  await page.keyboard.type('Ahri');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/pt-BR\/champions\/Ahri/);
+});

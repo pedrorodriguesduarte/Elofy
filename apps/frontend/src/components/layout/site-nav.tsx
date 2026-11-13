@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
 
-const NAV = [
+export const NAV = [
   ['/', 'home'],
   ['/tier-list', 'tierList'],
   ['/champions', 'champions'],

@@ -624,5 +624,16 @@
     "Marksman": "Marksman",
     "Support": "Support",
     "Tank": "Tank"
+  },
+  "palette": {
+    "open": "Search champion, page or Name#TAG",
+    "title": "Quick search",
+    "placeholder": "Champion, page or Riot ID (Name#TAG)",
+    "empty": "Nothing found. For a summoner, type Name#TAG.",
+    "champions": "Champions",
+    "pages": "Pages",
+    "summoner": "Summoner",
+    "searchSummoner": "Look up summoner {id}",
+    "short": "Search…"
   }
 }

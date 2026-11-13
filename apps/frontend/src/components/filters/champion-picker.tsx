@@ -1,5 +1,6 @@
 'use client';
 
+import { X } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useId, useMemo, useState } from 'react';
@@ -58,7 +59,7 @@ export function ChampionPicker({
             aria-label={t('clearChoice', { name: selected.name })}
             className="ml-auto inline-flex min-h-9 min-w-9 items-center justify-center text-ink-muted hover:text-ink"
           >
-            ×
+            <X aria-hidden size={16} />
           </button>
         </div>
       </div>

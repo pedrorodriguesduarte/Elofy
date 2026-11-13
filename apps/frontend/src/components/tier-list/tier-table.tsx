@@ -1,5 +1,6 @@
 'use client';
 
+import { ChevronRight } from 'lucide-react';
 import type { TierListRow } from '@elofy/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
@@ -168,7 +169,7 @@ export function TierTable({
         <details className="group grid gap-3">
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 border border-line px-3 text-sm text-ink-muted hover:border-gold/60 hover:text-ink [&::-webkit-details-marker]:hidden">
             <span aria-hidden className="transition group-open:rotate-90">
-              ▸
+              <ChevronRight size={16} />
             </span>
             {t('tierList.smallSample', { n: small.length })}
           </summary>
