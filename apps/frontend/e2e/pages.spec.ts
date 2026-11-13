@@ -60,3 +60,26 @@ test('busca rápida (Ctrl+K) leva ao campeão e oferece o invocador', async ({ p
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/pt-BR\/champions\/Ahri/);
 });
+
+test('CDN da Riot bloqueado: nenhuma imagem fica como caixa preta vazia (issue #81)', async ({
+  page,
+}) => {
+  await page.route('**://ddragon.leagueoflegends.com/**', (route) => route.abort());
+  for (const path of ['/pt-BR', '/pt-BR/champions', '/pt-BR/champions/Ahri', '/pt-BR/draft']) {
+    await page.goto(path, { waitUntil: 'load' });
+    // Dá tempo de o plano B entrar e confere: toda <img> do CDN some e dá lugar a texto.
+    await expect
+      .poll(
+        () =>
+          page.evaluate(
+            () =>
+              [...document.images].filter(
+                (i) => i.src.includes('ddragon.leagueoflegends.com') && i.complete,
+              ).length,
+          ),
+        { message: `imagens do CDN ainda na tela em ${path}` },
+      )
+      .toBe(0);
+    await expect(page.locator('main')).not.toBeEmpty();
+  }
+});
