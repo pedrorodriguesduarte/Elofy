@@ -46,12 +46,25 @@ describe('RiotRateLimiter', () => {
     expect(clock.time()).toBe(1000);
   });
 
-  it('hosts diferentes têm limites independentes', async () => {
+  it('o limite de aplicação vale para a chave inteira, em qualquer região', async () => {
     const clock = fakeClock();
     const limiter = new RiotRateLimiter([{ max: 1, windowMs: 1000 }], clock);
     await limiter.acquire('br1.api.riotgames.com', 'a');
-    await limiter.acquire('americas.api.riotgames.com', 'a');
+    await limiter.acquire('europe.api.riotgames.com', 'a');
+    expect(clock.time()).toBe(1000);
+  });
+
+  it('o limite de método de uma região não segura a outra', async () => {
+    const clock = fakeClock();
+    const limiter = new RiotRateLimiter([{ max: 100, windowMs: 1000 }], clock);
+    const headers = new Headers({ 'x-method-rate-limit': '1:1' });
+    limiter.updateFromHeaders('br1.api.riotgames.com', 'league', headers);
+    limiter.updateFromHeaders('na1.api.riotgames.com', 'league', headers);
+    await limiter.acquire('br1.api.riotgames.com', 'league');
+    await limiter.acquire('na1.api.riotgames.com', 'league');
     expect(clock.time()).toBe(0);
+    await limiter.acquire('br1.api.riotgames.com', 'league');
+    expect(clock.time()).toBe(1000);
   });
 
   it('block pausa até o fim do Retry-After', async () => {

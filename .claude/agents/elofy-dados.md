@@ -14,7 +14,7 @@ Você cuida da ingestão e do cálculo de dados do Elofy. Responda em português
 
 - Todo job é idempotente (`ON CONFLICT DO NOTHING`, `jobId` determinístico). Rodar duas vezes não pode duplicar nem corromper dados.
 - Toda resposta externa (Riot, Data Dragon, Leaguepedia) é validada com Zod antes de usar. Esquemas tolerantes a campos novos.
-- Mantenha o limitador por host e por método, o `Retry-After` em 429 e o backoff em 5xx. Não contorne rate limit com mais paralelismo.
+- Mantenha o limitador da chave (uma cota para todas as regiões) e o de método por host, o `Retry-After` em 429 e o backoff em 5xx. Não contorne rate limit com mais paralelismo.
 - Mantenha a allowlist de hosts do `riot-client` (anti-SSRF). Host novo exige justificativa e teste.
 - Se a fonte externa falhar, **mantenha a última agenda/dados** e registre o motivo real. Nunca apague dado bom por causa de uma falha.
 - Nunca invente dado nem use valor fixo no lugar de dado real. Fixture só em teste.

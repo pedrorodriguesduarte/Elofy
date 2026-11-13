@@ -42,7 +42,7 @@ async function main() {
         onEvent: (event) => logger.warn(event, 'riot: limite/retry'),
       })
     : null;
-  // Um cliente por plataforma; o limitador conta por host, então cada região tem a sua cota.
+  // Um cliente por plataforma. A cota da chave é única; o limite de método continua por região.
   const clients = new Map<RiotPlatform, RiotApi>();
   const riotFor = (platform: RiotPlatform): RiotApi | null => {
     if (!http) return null;

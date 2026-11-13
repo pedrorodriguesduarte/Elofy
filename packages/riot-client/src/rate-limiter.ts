@@ -67,25 +67,19 @@ export interface RiotLimiter {
 }
 
 /**
- * Limitador por host de roteamento (limite de aplicação) e por host + método (limite de método).
+ * O limite de aplicação é da chave inteira (vale para todas as regiões).
+ * O limite de método continua por host + endpoint.
  * Em memória: vale para um processo. Para várias réplicas, use o RedisRiotRateLimiter.
  */
 export class RiotRateLimiter implements RiotLimiter {
-  private readonly app = new Map<string, SlidingWindow>();
+  private readonly app: SlidingWindow;
   private readonly method = new Map<string, SlidingWindow>();
 
   constructor(
-    private readonly appLimits: RateLimit[],
+    appLimits: RateLimit[],
     private readonly clock: Clock = realClock,
-  ) {}
-
-  private appWindow(host: string): SlidingWindow {
-    let w = this.app.get(host);
-    if (!w) {
-      w = new SlidingWindow(this.appLimits);
-      this.app.set(host, w);
-    }
-    return w;
+  ) {
+    this.app = new SlidingWindow(appLimits);
   }
 
   private methodWindow(host: string, method: string): SlidingWindow {
@@ -99,13 +93,12 @@ export class RiotRateLimiter implements RiotLimiter {
   }
 
   async acquire(host: string, method: string): Promise<void> {
-    const app = this.appWindow(host);
     const m = this.methodWindow(host, method);
     for (;;) {
       const now = this.clock.now();
-      const wait = Math.max(app.waitTime(now), m.waitTime(now));
+      const wait = Math.max(this.app.waitTime(now), m.waitTime(now));
       if (wait <= 0) {
-        app.record(now);
+        this.app.record(now);
         m.record(now);
         return;
       }
@@ -114,16 +107,16 @@ export class RiotRateLimiter implements RiotLimiter {
   }
 
   updateFromHeaders(host: string, method: string, headers: Headers): void {
-    this.appWindow(host).setLimits(parseRateLimitSpec(headers.get('x-app-rate-limit')));
+    this.app.setLimits(parseRateLimitSpec(headers.get('x-app-rate-limit')));
     this.methodWindow(host, method).setLimits(
       parseRateLimitSpec(headers.get('x-method-rate-limit')),
     );
   }
 
-  /** Respeita Retry-After: pausa o escopo indicado (método) ou o host inteiro. */
+  /** Respeita Retry-After: pausa o método naquele host, ou a chave inteira. */
   block(host: string, method: string, scope: 'app' | 'method', ms: number): void {
     const until = this.clock.now() + ms;
     if (scope === 'method') this.methodWindow(host, method).blockUntil(until);
-    else this.appWindow(host).blockUntil(until);
+    else this.app.blockUntil(until);
   }
 }
