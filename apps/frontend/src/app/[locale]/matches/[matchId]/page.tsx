@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ScoreboardTeam, type ScoreboardLabels } from '@/components/match/scoreboard-team';
 import { ApiDown } from '@/components/ui/api-down';
+import { EmptyState } from '@/components/ui/empty-state';
 import { PageHeader, PageShell } from '@/components/ui/page-header';
 import { Link } from '@/i18n/navigation';
 import { api, attempt } from '@/lib/api';
@@ -33,7 +34,19 @@ export default async function MatchPage({ params, searchParams }: Props) {
   const platform = isPlatform(prefix) ? prefix : sp.platform;
   const riotId = typeof sp.riotId === 'string' ? sp.riotId : undefined;
   const result = await attempt(api.getMatch(matchId, { platform, riotId, locale }));
-  if (!result.ok) return <ApiDown />;
+  if (!result.ok) {
+    // A API pode estar no ar e a Riot recusar (chave expirada, limite): dizer qual dos dois.
+    if (result.status === 404 || result.status === 429 || result.status === 503) {
+      return (
+        <PageShell>
+          <EmptyState title={result.status === 404 ? t('match.notFound') : t('match.unavailable')}>
+            {t('match.unavailableHint')}
+          </EmptyState>
+        </PageShell>
+      );
+    }
+    return <ApiDown />;
+  }
   const match = result.data;
   const queue = KNOWN_QUEUES.has(match.queueId) ? match.queueId : 'other';
 

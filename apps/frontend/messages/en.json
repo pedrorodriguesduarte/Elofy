@@ -484,7 +484,10 @@
     "runesPrimary": "Primary tree runes",
     "runesSecondary": "Secondary tree runes",
     "emptySlot": "Empty slot",
-    "noName": "Unnamed player"
+    "noName": "Unnamed player",
+    "notFound": "Match not found in this region.",
+    "unavailable": "Could not fetch the match from Riot right now.",
+    "unavailableHint": "Riot refused or rate-limited the request (expired key or request limit). Try again shortly."
   },
   "runes": {
     "title": "Runes",

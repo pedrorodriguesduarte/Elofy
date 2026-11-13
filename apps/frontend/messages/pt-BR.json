@@ -484,7 +484,10 @@
     "runesPrimary": "Runas da árvore primária",
     "runesSecondary": "Runas da árvore secundária",
     "emptySlot": "Slot vazio",
-    "noName": "Jogador sem nome"
+    "noName": "Jogador sem nome",
+    "notFound": "Partida não encontrada nessa região.",
+    "unavailable": "Não deu para buscar a partida na Riot agora.",
+    "unavailableHint": "A Riot recusou ou limitou a consulta (chave expirada ou limite de requisições). Tente de novo em instantes."
   },
   "runes": {
     "title": "Runas",
