@@ -58,30 +58,31 @@ return 0
  * Os limites lidos dos headers ficam no processo: cada um recebe os headers nas próprias respostas.
  */
 export class RedisRiotRateLimiter {
-  private readonly appLimits = new Map<string, RateLimit[]>();
+  private appLimits: RateLimit[];
   private readonly methodLimits = new Map<string, RateLimit[]>();
   private seq = 0;
 
   constructor(
     private readonly redis: RedisEval,
-    private readonly defaultAppLimits: RateLimit[],
+    defaultAppLimits: RateLimit[],
     private readonly clock: Clock = realClock,
     private readonly prefix = 'elofy:riot:rl',
-  ) {}
+  ) {
+    this.appLimits = defaultAppLimits;
+  }
 
   private key(host: string, ...parts: (string | number)[]): string {
     return [this.prefix, host, ...parts].join(':');
   }
 
   async acquire(host: string, method: string): Promise<void> {
-    const app = this.appLimits.get(host) ?? this.defaultAppLimits;
     const methodLimits = this.methodLimits.get(`${host}|${method}`) ?? [];
     const limits = [
-      ...app.map((l) => ({ key: this.key(host, 'app', l.windowMs), ...l })),
+      ...this.appLimits.map((l) => ({ key: this.key('app', l.windowMs), ...l })),
       ...methodLimits.map((l) => ({ key: this.key(host, 'm', method, l.windowMs), ...l })),
     ];
     const keys = [
-      this.key(host, 'block', 'app'),
+      this.key('app', 'block'),
       this.key(host, 'block', 'm', method),
       ...limits.map((l) => l.key),
     ];
@@ -97,7 +98,7 @@ export class RedisRiotRateLimiter {
 
   updateFromHeaders(host: string, method: string, headers: Headers): void {
     const app = parseRateLimitSpec(headers.get('x-app-rate-limit'));
-    if (app.length > 0) this.appLimits.set(host, app);
+    if (app.length > 0) this.appLimits = app;
     const m = parseRateLimitSpec(headers.get('x-method-rate-limit'));
     if (m.length > 0) this.methodLimits.set(`${host}|${method}`, m);
   }
@@ -105,7 +106,7 @@ export class RedisRiotRateLimiter {
   /** Respeita Retry-After para todos os processos. Erro do Redis aqui não derruba a chamada. */
   block(host: string, method: string, scope: 'app' | 'method', ms: number): void {
     const key =
-      scope === 'method' ? this.key(host, 'block', 'm', method) : this.key(host, 'block', 'app');
+      scope === 'method' ? this.key(host, 'block', 'm', method) : this.key('app', 'block');
     void this.redis.eval(BLOCK, 1, key, this.clock.now() + ms, Math.max(1, ms)).catch(() => {});
   }
 }

@@ -13,7 +13,7 @@ export function createRiotHttpFromEnv(env: BackendEnv, redis?: RedisEval | null)
   return new RiotHttp({
     apiKey: env.RIOT_API_KEY,
     appLimits,
-    // Com Redis, a API divide o limite da chave com o worker (mesma chave da Riot).
+    // Com Redis, a API divide a cota única da chave com o worker (vale para todas as regiões).
     ...(redis ? { limiter: new RedisRiotRateLimiter(redis, appLimits) } : {}),
     // Requisição do usuário: não segurar a resposta por muito tempo.
     maxRetries: 1,
