@@ -35,10 +35,10 @@ export function SiteNav({ variant }: { variant: 'bar' | 'menu' }) {
               bar
                 ? 'relative inline-flex min-h-11 shrink-0 items-center px-2 text-sm'
                 : 'flex min-h-11 items-center px-4 text-sm hover:bg-white/5',
-              active ? 'text-gold' : 'text-ink-muted hover:text-ink',
+              active ? 'text-ink' : 'text-ink-muted hover:text-ink',
               bar &&
                 active &&
-                'after:absolute after:inset-x-2 after:bottom-1.5 after:h-0.5 after:bg-gold',
+                'after:absolute after:inset-x-2 after:bottom-1.5 after:h-0.5 after:bg-arc',
             )}
           >
             {t(key)}

@@ -128,7 +128,7 @@ export default async function SummonerPage({ params, searchParams }: Props) {
                   `filters.queues.${r.queue === 'RANKED_FLEX_SR' ? 'RANKED_FLEX_SR' : 'RANKED_SOLO_5x5'}`,
                 )}
               </span>
-              <span className="font-semibold text-gold">
+              <span className="font-semibold text-ink">
                 {t(`tiers.${r.tier}` as 'tiers.GOLD')} {r.division ?? ''}
               </span>
               <span className="tabular text-xs text-ink-muted">

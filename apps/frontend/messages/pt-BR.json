@@ -175,6 +175,17 @@
     "notFound": "Campeão não encontrado.",
     "minGames": "Mín. {count} partidas"
   },
+  "pending": {
+    "badge": "Dado ainda não chegou",
+    "calendarTitle": "A agenda ainda não chegou",
+    "calendarBody": "A fonte dos jogos profissionais (Leaguepedia) está limitando as consultas, então o Elofy ainda não gravou nenhuma partida. Nenhum jogo é inventado: quando a fonte responder, a agenda aparece aqui.",
+    "proTitle": "Os jogos profissionais ainda não chegaram",
+    "proBody": "A fonte dos jogos profissionais (Leaguepedia) está limitando as consultas, então ainda não há partida deste campeão gravada. Nenhum jogador é inventado: os jogos aparecem aqui quando a fonte responder.",
+    "syncedAt": "Última sincronização: {when}",
+    "neverSynced": "Nenhuma sincronização concluída ainda.",
+    "homeTitle": "Próximos jogos: a agenda ainda não chegou",
+    "homeBody": "A fonte está limitando as consultas. Quando responder, os próximos jogos aparecem aqui."
+  },
   "pro": {
     "title": "Profissionais",
     "subtitle": "Jogos públicos recentes com este campeão. A runa e os itens são os finais da partida, não a ordem de compra.",

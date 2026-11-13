@@ -4,6 +4,7 @@ import { AssetIcon } from '@/components/champion/asset-icon';
 import { ConfidenceBadge } from '@/components/stats/confidence-badge';
 import { WinRate } from '@/components/stats/win-rate';
 import { Card } from '@/components/ui/card';
+import { DataPending } from '@/components/ui/data-pending';
 import { RoleIcon } from '@/components/ui/role-icon';
 import { Link } from '@/i18n/navigation';
 import { decimal, duration, timeAgo } from '@/lib/format';
@@ -12,6 +13,7 @@ import { decimal, duration, timeAgo } from '@/lib/format';
 export async function ProGames({ data, locale }: { data: ProGamesResponse; locale: string }) {
   const t = await getTranslations('pro');
   const roles = await getTranslations('roles');
+  const tp = await getTranslations('pending');
   const losses = data.stats.games - data.stats.wins;
 
   return (
@@ -26,7 +28,19 @@ export async function ProGames({ data, locale }: { data: ProGamesResponse; local
       <div className="grid gap-5">
         <p className="text-sm text-ink-muted">{t('subtitle')}</p>
         {data.sample === 0 ? (
-          <p className="text-sm text-ink-muted">{t('empty')}</p>
+          // Sem hora de atualização = a fonte nunca respondeu: é dado que não chegou, não ausência.
+          data.updatedAt ? (
+            <p className="text-sm text-ink-muted">{t('empty')}</p>
+          ) : (
+            <DataPending
+              compact
+              badge={tp('badge')}
+              title={tp('proTitle')}
+              footer={`${tp('neverSynced')} ${data.attribution}`.trim()}
+            >
+              {tp('proBody')}
+            </DataPending>
+          )
         ) : (
           <>
             <dl className="grid grid-cols-4 gap-4 border border-line bg-white/[0.03] p-4 tablet:grid-cols-2 mobile:grid-cols-1">

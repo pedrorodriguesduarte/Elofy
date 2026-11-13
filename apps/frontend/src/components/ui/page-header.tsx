@@ -13,7 +13,7 @@ export function PageHeader({
     <div className="flex items-end justify-between gap-6 tablet:flex-col tablet:items-start">
       <div>
         <h1 className="text-3xl font-semibold text-ink mobile:text-2xl">{title}</h1>
-        {subtitle && <p className="mt-2 text-sm text-ink-muted">{subtitle}</p>}
+        {subtitle && <p className="mt-2 max-w-3xl text-sm text-ink-muted">{subtitle}</p>}
       </div>
       {aside}
     </div>

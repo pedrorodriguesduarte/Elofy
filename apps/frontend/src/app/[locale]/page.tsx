@@ -1,10 +1,5 @@
 import { ArrowRight } from 'lucide-react';
-import {
-  ALL_TIERS,
-  ALL_TIERS_PARTITION,
-  DDRAGON_BASE_URL,
-  type EsportsMatchDto,
-} from '@elofy/shared';
+import { ALL_TIERS, DDRAGON_BASE_URL, type EsportsMatchDto } from '@elofy/shared';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { AssetIcon } from '@/components/champion/asset-icon';
 import { FilterBar } from '@/components/filters/filter-bar';
@@ -16,6 +11,7 @@ import { RoleIcon } from '@/components/ui/role-icon';
 import { Link } from '@/i18n/navigation';
 import { api, attempt } from '@/lib/api';
 import { cn } from '@/lib/cn';
+import { DataPending } from '@/components/ui/data-pending';
 import { integer, percent, timeAgo } from '@/lib/format';
 import { homeFilterHref } from '@/lib/home-links';
 import type { SearchParams } from '@/lib/search-params';
@@ -36,6 +32,7 @@ export default async function HomePage({ params, searchParams }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations();
+  const tp = await getTranslations('pending');
   const sp = await withRegion(await searchParams);
   const tierParam =
     typeof sp.tier === 'string' && (ALL_TIERS as readonly string[]).includes(sp.tier)
@@ -71,19 +68,10 @@ export default async function HomePage({ params, searchParams }: Props) {
     : null;
   const currentPatch =
     (meta.ok ? meta.data.currentPatch : null) ?? (status.ok ? status.data.currentPatch : null);
-  const tiersWithData = meta.ok
-    ? [ALL_TIERS_PARTITION, ...ALL_TIERS].filter((tier) =>
-        meta.data.partitions.some(
-          (p) =>
-            p.tier === tier &&
-            p.queue === 'RANKED_SOLO_5x5' &&
-            p.platform === sp.platform &&
-            p.totalMatches > 0,
-        ),
-      )
-    : [];
   const showStatus = status.ok && (!status.data.riotKeyConfigured || status.data.matches === 0);
   const upcoming: EsportsMatchDto[] = esports.ok ? esports.data.matches.slice(0, 6) : [];
+  // Fonte sem responder (#12/#52): mostra que o dado não chegou, sem inventar jogo.
+  const schedulePending = esports.ok && !esports.data.syncedAt && esports.data.matches.length === 0;
   const strip = champions.length
     ? Array.from(
         { length: Math.min(24, champions.length) },
@@ -112,7 +100,7 @@ export default async function HomePage({ params, searchParams }: Props) {
         <div className="mx-auto grid w-full max-w-[1440px] gap-5 px-8 pt-16 pb-12 tablet:px-5 mobile:px-4 mobile:pt-10 mobile:pb-8">
           <div className="flex flex-wrap items-center gap-2">
             {currentPatch && (
-              <span className="border border-gold/70 bg-gold/15 px-3 py-1 text-xs font-bold tracking-wider text-gold uppercase">
+              <span className="border border-line bg-background/60 px-3 py-1 text-xs font-semibold text-ink">
                 {t('dash.patch', { patch: currentPatch })}
               </span>
             )}
@@ -138,10 +126,10 @@ export default async function HomePage({ params, searchParams }: Props) {
             <Link href="/tier-list" className={buttonClass({ variant: 'primary' })}>
               {t('home.ctaPrimary')}
             </Link>
-            <Link href="/draft" className={buttonClass({ variant: 'outline' })}>
+            <Link href="/draft" className={buttonClass({ variant: 'ghost' })}>
               {t('nav.draft')}
             </Link>
-            <Link href="/calendar" className={buttonClass({ variant: 'outline' })}>
+            <Link href="/calendar" className={buttonClass({ variant: 'ghost' })}>
               {t('nav.calendar')}
             </Link>
           </div>
@@ -149,37 +137,16 @@ export default async function HomePage({ params, searchParams }: Props) {
       </section>
 
       <div className="mx-auto grid w-full max-w-[1440px] gap-8 px-8 tablet:px-5 mobile:px-4">
-        {/* Região: o mesmo controle das outras telas; a URL manda sobre o cookie (#48). */}
+        {/*
+          Região e elo no mesmo controle das outras telas. A região vai sempre na URL
+          (`hidden`), então trocar o elo mantém a região mesmo quando ela veio do cookie (#48, #71).
+        */}
         <FilterBar
           partitions={meta.ok ? meta.data.partitions : []}
           values={{ platform: sp.platform, tier: partition?.tier ?? tierParam }}
-          fields={['platform']}
+          fields={['platform', 'tier']}
+          hidden={homeFilterHref({ platform: sp.platform }, {}).query}
         />
-
-        {/* Elo do painel */}
-        {tiersWithData.length > 0 && (
-          <nav aria-label={t('dash.tierFilter')} className="flex flex-wrap items-center gap-2">
-            <span className="mr-1 text-xs text-ink-muted uppercase">{t('dash.tierFilter')}</span>
-            {tiersWithData.map((tier) => {
-              const active = (partition?.tier ?? tierParam) === tier;
-              return (
-                <Link
-                  key={tier}
-                  href={homeFilterHref({ platform: sp.platform }, { tier })}
-                  aria-current={active ? 'page' : undefined}
-                  className={cn(
-                    'inline-flex min-h-9 items-center border px-3 text-xs',
-                    active
-                      ? 'border-gold bg-gold/10 text-gold'
-                      : 'border-line text-ink-muted hover:text-ink',
-                  )}
-                >
-                  {t(`tiers.${tier}` as 'tiers.GOLD')}
-                </Link>
-              );
-            })}
-          </nav>
-        )}
 
         {/* Coleta parada (issue #47): os números continuam, mas com a idade deles à vista. */}
         {status.ok && status.data.ingestStale && status.data.lastMatchAt && (
@@ -195,9 +162,7 @@ export default async function HomePage({ params, searchParams }: Props) {
             <DataStatus status={status.data} />
             {!hasData && (
               <section className="grid content-start gap-3 border border-dashed border-line p-5 text-sm text-ink-muted">
-                <h2 className="text-sm font-semibold tracking-[0.12em] text-ink uppercase">
-                  {t('home.topTitle')}
-                </h2>
+                <h2 className="text-base font-semibold text-ink">{t('home.topTitle')}</h2>
                 <p>{t('home.topEmpty')}</p>
               </section>
             )}
@@ -240,7 +205,7 @@ export default async function HomePage({ params, searchParams }: Props) {
 
             <section className="grid gap-3">
               <div className="flex items-end justify-between">
-                <h2 className="text-lg font-semibold">{t('dash.byRole')}</h2>
+                <h2 className="text-xl font-semibold">{t('dash.byRole')}</h2>
                 <Link href="/tier-list" className="text-sm text-arc hover:text-gold">
                   {t('dash.seeAll')} <ArrowRight aria-hidden size={14} className="inline" />
                 </Link>
@@ -302,12 +267,15 @@ export default async function HomePage({ params, searchParams }: Props) {
               />
             </>
           )}
+          {schedulePending && (
+            <DataPending compact badge={tp('badge')} title={tp('homeTitle')}>
+              {tp('homeBody')}
+            </DataPending>
+          )}
           {upcoming.length > 0 && (
             <section className="grid content-start gap-3 border border-line bg-surface-raised/70 p-4">
               <header className="flex items-center justify-between">
-                <h2 className="text-sm font-semibold tracking-[0.12em] uppercase">
-                  {t('dash.upcoming')}
-                </h2>
+                <h2 className="text-base font-semibold">{t('dash.upcoming')}</h2>
                 <Link href="/calendar" className="text-xs text-arc hover:text-gold">
                   {t('dash.seeCalendar')} <ArrowRight aria-hidden size={14} className="inline" />
                 </Link>
@@ -318,7 +286,7 @@ export default async function HomePage({ params, searchParams }: Props) {
                     key={m.id}
                     className="grid grid-cols-[52px_1fr_auto] items-center gap-3 text-sm"
                   >
-                    <span className="text-[11px] font-bold tracking-wider text-gold">
+                    <span className="text-[11px] font-bold tracking-wider text-ink-muted">
                       {m.league}
                     </span>
                     <span className="truncate">
@@ -343,7 +311,7 @@ export default async function HomePage({ params, searchParams }: Props) {
         {strip.length > 0 && (
           <section className="grid gap-3">
             <div className="flex items-end justify-between">
-              <h2 className="text-lg font-semibold">{t('nav.champions')}</h2>
+              <h2 className="text-xl font-semibold">{t('nav.champions')}</h2>
               <Link href="/champions" className="text-sm text-arc hover:text-gold">
                 {t('home2.explore')} <ArrowRight aria-hidden size={14} className="inline" />
               </Link>

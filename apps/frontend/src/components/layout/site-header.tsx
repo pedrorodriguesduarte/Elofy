@@ -20,7 +20,7 @@ export async function SiteHeader() {
     : [];
 
   return (
-    <header className="sticky top-0 z-20 border-b border-gold/25 bg-background/80 shadow-[0_8px_24px_rgb(1_1_12/45%)] backdrop-blur-md">
+    <header className="sticky top-0 z-20 border-b border-line bg-background/85 backdrop-blur-md">
       <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-4 px-8 py-2 tablet:px-5 mobile:px-4">
         <div className="flex shrink-0 items-center gap-3">
           <Link href="/" className="inline-flex min-h-11 items-center" aria-label="Elofy">
@@ -39,7 +39,7 @@ export async function SiteHeader() {
               target="_blank"
               rel="noreferrer"
               title={t('patchNotes')}
-              className="border border-gold/50 bg-gold/10 px-2 py-1 text-[11px] font-bold tracking-wider text-gold hover:bg-gold hover:text-background mobile:hidden"
+              className="inline-flex min-h-8 items-center border border-line bg-surface px-2.5 text-xs font-semibold text-arc hover:border-arc/60 mobile:hidden"
             >
               {t('patch', { patch })}
             </a>
@@ -66,7 +66,7 @@ export async function SiteHeader() {
               <Menu aria-hidden size={18} />
               <span className="sr-only">{t('menu')}</span>
             </summary>
-            <div className="absolute right-0 mt-2 grid w-72 max-w-[calc(100vw-2rem)] gap-2 border border-gold/30 bg-surface-raised py-2 shadow-xl">
+            <div className="absolute right-0 mt-2 grid w-72 max-w-[calc(100vw-2rem)] gap-2 border border-line bg-surface-raised py-2 shadow-xl">
               {/* No tablet e no celular, a busca e o patch moram aqui dentro. */}
               <form action={`/${locale}/summoner`} method="get" role="search" className="px-4">
                 <input
@@ -85,7 +85,7 @@ export async function SiteHeader() {
                   href={`https://www.leagueoflegends.com/${PATCH_NOTES_LOCALE[locale] ?? 'pt-br'}/news/game-updates/`}
                   target="_blank"
                   rel="noreferrer"
-                  className="mx-4 inline-flex min-h-11 items-center justify-center border border-gold/50 bg-gold/10 px-2 text-xs font-bold tracking-wider text-gold"
+                  className="mx-4 inline-flex min-h-11 items-center justify-center border border-line bg-surface px-2 text-xs font-semibold text-arc"
                 >
                   {t('patch', { patch })} · {t('patchNotes')}
                 </a>

@@ -59,8 +59,8 @@ export function OverviewList({
   return (
     <section className="grid content-start gap-3 border border-line bg-surface-raised/70 p-4">
       <header>
-        <h2 className="text-sm font-semibold tracking-[0.12em] text-ink uppercase">{title}</h2>
-        {hint && <p className="text-xs text-ink-faint">{hint}</p>}
+        <h2 className="text-base font-semibold text-ink">{title}</h2>
+        {hint && <p className="text-xs text-ink-muted">{hint}</p>}
       </header>
       {rows.length === 0 ? (
         <p className="text-sm text-ink-muted">{empty}</p>

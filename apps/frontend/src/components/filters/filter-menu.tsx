@@ -92,7 +92,7 @@ export function FilterMenu({
           aria-current={active ? 'true' : undefined}
           onClick={() => root.current?.removeAttribute('open')}
           className={cn(
-            'flex min-h-10 items-center justify-between gap-3 px-3 text-sm whitespace-nowrap',
+            'flex min-h-10 items-center justify-between tablet:min-h-11 gap-3 px-3 text-sm whitespace-nowrap',
             active
               ? 'bg-gold/15 font-semibold text-gold'
               : empty
