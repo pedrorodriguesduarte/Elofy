@@ -175,6 +175,17 @@
     "notFound": "Campeão não encontrado.",
     "minGames": "Mín. {count} partidas"
   },
+  "pending": {
+    "badge": "Dado ainda não chegou",
+    "calendarTitle": "A agenda ainda não chegou",
+    "calendarBody": "A fonte dos jogos profissionais (Leaguepedia) está limitando as consultas, então o Elofy ainda não gravou nenhuma partida. Nenhum jogo é inventado: quando a fonte responder, a agenda aparece aqui.",
+    "proTitle": "Os jogos profissionais ainda não chegaram",
+    "proBody": "A fonte dos jogos profissionais (Leaguepedia) está limitando as consultas, então ainda não há partida deste campeão gravada. Nenhum jogador é inventado: os jogos aparecem aqui quando a fonte responder.",
+    "syncedAt": "Última sincronização: {when}",
+    "neverSynced": "Nenhuma sincronização concluída ainda.",
+    "homeTitle": "Próximos jogos: a agenda ainda não chegou",
+    "homeBody": "A fonte está limitando as consultas. Quando responder, os próximos jogos aparecem aqui."
+  },
   "pro": {
     "title": "Profissionais",
     "subtitle": "Jogos públicos recentes com este campeão. A runa e os itens são os finais da partida, não a ordem de compra.",
@@ -468,7 +479,15 @@
     "back": "Voltar ao perfil",
     "stats": "CS {cs} · ouro {gold} · dano {damage} · visão {vision}",
     "items": "Itens",
-    "runes": "Runas"
+    "trinket": "Item de visão",
+    "spells": "Feitiços",
+    "runesPrimary": "Runas da árvore primária",
+    "runesSecondary": "Runas da árvore secundária",
+    "emptySlot": "Slot vazio",
+    "noName": "Jogador sem nome",
+    "notFound": "Partida não encontrada nessa região.",
+    "unavailable": "Não deu para buscar a partida na Riot agora.",
+    "unavailableHint": "A Riot recusou ou limitou a consulta (chave expirada ou limite de requisições). Tente de novo em instantes."
   },
   "runes": {
     "title": "Runas",
@@ -487,7 +506,6 @@
     "passive": "Passiva",
     "cooldown": "Recarga: {value}s",
     "cost": "Custo: {value}",
-    "skins": "Skins",
     "lore": "História",
     "allyTips": "Jogando com",
     "enemyTips": "Jogando contra",

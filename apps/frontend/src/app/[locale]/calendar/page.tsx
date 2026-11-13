@@ -7,6 +7,7 @@ import { MatchCard } from '@/components/calendar/match-card';
 import { TimezoneButton } from '@/components/calendar/timezone-button';
 import { ApiDown } from '@/components/ui/api-down';
 import { Card } from '@/components/ui/card';
+import { DataPending } from '@/components/ui/data-pending';
 import { EmptyState } from '@/components/ui/empty-state';
 import { PageHeader, PageShell } from '@/components/ui/page-header';
 import { Link } from '@/i18n/navigation';
@@ -55,6 +56,7 @@ export default async function CalendarPage({ params, searchParams }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('calendar');
+  const tp = await getTranslations('pending');
   const sp = await searchParams;
   const one = (k: string) => (typeof sp[k] === 'string' ? (sp[k] as string) : undefined);
 
@@ -79,6 +81,8 @@ export default async function CalendarPage({ params, searchParams }: Props) {
   const result = await attempt(api.getEsportsMatches({ from, to, league: league.join(','), team }));
   if (!result.ok) return <ApiDown />;
   const byDay = groupByDay(result.data.matches, tz);
+  // Fonte sem responder: nunca sincronizou e não há jogo gravado. Não é "sem jogos".
+  const pending = !result.data.syncedAt && result.data.matches.length === 0;
 
   const reminderParam = reminder === DEFAULT_REMINDER ? undefined : reminder;
   const base = { view, tz, league: league.join(',') || undefined, team, reminder: reminderParam };
@@ -208,9 +212,20 @@ export default async function CalendarPage({ params, searchParams }: Props) {
         </div>
       </div>
 
-      {view === 'list' &&
+      {pending && (
+        <DataPending
+          badge={tp('badge')}
+          title={tp('calendarTitle')}
+          footer={`${tp('neverSynced')} ${result.data.attribution ? t('attribution', { source: result.data.attribution }) : ''}`.trim()}
+        >
+          {tp('calendarBody')}
+        </DataPending>
+      )}
+
+      {!pending &&
+        view === 'list' &&
         (result.data.matches.length === 0 ? (
-          <EmptyState title={result.data.syncedAt ? t('empty') : t('unavailable')} />
+          <EmptyState title={t('empty')} />
         ) : (
           <div className="grid gap-6">
             {days
@@ -233,7 +248,7 @@ export default async function CalendarPage({ params, searchParams }: Props) {
           </div>
         ))}
 
-      {view !== 'list' && (
+      {!pending && view !== 'list' && (
         <div className="relative overflow-x-auto">
           <div className="grid min-w-[840px] grid-cols-7 border-t border-l border-line">
             {days.slice(0, 7).map((d) => (

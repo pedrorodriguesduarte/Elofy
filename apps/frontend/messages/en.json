@@ -175,6 +175,17 @@
     "notFound": "Champion not found.",
     "minGames": "Min. {count} games"
   },
+  "pending": {
+    "badge": "Data not here yet",
+    "calendarTitle": "The schedule has not arrived yet",
+    "calendarBody": "The source of pro matches (Leaguepedia) is rate-limiting requests, so Elofy has not stored any match yet. No match is made up: when the source answers, the schedule shows up here.",
+    "proTitle": "Pro games have not arrived yet",
+    "proBody": "The source of pro matches (Leaguepedia) is rate-limiting requests, so no game with this champion is stored yet. No player is made up: games show up here when the source answers.",
+    "syncedAt": "Last sync: {when}",
+    "neverSynced": "No sync has finished yet.",
+    "homeTitle": "Upcoming matches: the schedule has not arrived yet",
+    "homeBody": "The source is rate-limiting requests. When it answers, the upcoming matches show up here."
+  },
   "pro": {
     "title": "Pro players",
     "subtitle": "Recent public pro games on this champion. The rune and items are the final ones, not the purchase order.",
@@ -468,7 +479,15 @@
     "back": "Back to profile",
     "stats": "CS {cs} · gold {gold} · damage {damage} · vision {vision}",
     "items": "Items",
-    "runes": "Runes"
+    "trinket": "Trinket",
+    "spells": "Summoner spells",
+    "runesPrimary": "Primary tree runes",
+    "runesSecondary": "Secondary tree runes",
+    "emptySlot": "Empty slot",
+    "noName": "Unnamed player",
+    "notFound": "Match not found in this region.",
+    "unavailable": "Could not fetch the match from Riot right now.",
+    "unavailableHint": "Riot refused or rate-limited the request (expired key or request limit). Try again shortly."
   },
   "runes": {
     "title": "Runes",
@@ -487,7 +506,6 @@
     "passive": "Passive",
     "cooldown": "Cooldown: {value}s",
     "cost": "Cost: {value}",
-    "skins": "Skins",
     "lore": "Lore",
     "allyTips": "Playing as",
     "enemyTips": "Playing against",

@@ -175,6 +175,17 @@
     "notFound": "Campeón no encontrado.",
     "minGames": "Mín. {count} partidas"
   },
+  "pending": {
+    "badge": "El dato aún no llegó",
+    "calendarTitle": "La agenda aún no llegó",
+    "calendarBody": "La fuente de los partidos profesionales (Leaguepedia) está limitando las consultas, así que Elofy todavía no guardó ningún partido. No se inventa ningún partido: cuando la fuente responda, la agenda aparece aquí.",
+    "proTitle": "Los partidos profesionales aún no llegaron",
+    "proBody": "La fuente de los partidos profesionales (Leaguepedia) está limitando las consultas, así que todavía no hay partidos de este campeón guardados. No se inventa ningún jugador: los partidos aparecen aquí cuando la fuente responda.",
+    "syncedAt": "Última sincronización: {when}",
+    "neverSynced": "Todavía no terminó ninguna sincronización.",
+    "homeTitle": "Próximos partidos: la agenda aún no llegó",
+    "homeBody": "La fuente está limitando las consultas. Cuando responda, los próximos partidos aparecen aquí."
+  },
   "pro": {
     "title": "Profesionales",
     "subtitle": "Partidas públicas recientes con este campeón. La runa y los objetos son los finales, no el orden de compra.",
@@ -468,7 +479,15 @@
     "back": "Volver al perfil",
     "stats": "CS {cs} · oro {gold} · daño {damage} · visión {vision}",
     "items": "Objetos",
-    "runes": "Runas"
+    "trinket": "Objeto de visión",
+    "spells": "Hechizos",
+    "runesPrimary": "Runas del árbol primario",
+    "runesSecondary": "Runas del árbol secundario",
+    "emptySlot": "Espacio vacío",
+    "noName": "Jugador sin nombre",
+    "notFound": "Partida no encontrada en esta región.",
+    "unavailable": "No se pudo obtener la partida de Riot ahora.",
+    "unavailableHint": "Riot rechazó o limitó la consulta (clave vencida o límite de solicitudes). Inténtalo de nuevo en un momento."
   },
   "runes": {
     "title": "Runas",
@@ -487,7 +506,6 @@
     "passive": "Pasiva",
     "cooldown": "Enfriamiento: {value}s",
     "cost": "Coste: {value}",
-    "skins": "Aspectos",
     "lore": "Historia",
     "allyTips": "Jugando con",
     "enemyTips": "Jugando contra",

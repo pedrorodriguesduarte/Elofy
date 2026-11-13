@@ -31,3 +31,20 @@ export function noSampleReason(
     return { kind: 'patch', platform, patch: f.patch, tier: f.tier };
   return { kind: 'filter' };
 }
+
+/**
+ * Hora da última atualização da região pedida: a mais recente entre as partições dela
+ * (mesmo as de amostra zero). Nunca pega a hora de outra região; sem partição, `null`.
+ */
+export function regionUpdatedAt(
+  partitions: PartitionInfo[],
+  platform: string,
+  queue = 'RANKED_SOLO_5x5',
+): string | null {
+  let latest: string | null = null;
+  for (const p of partitions) {
+    if (p.platform !== platform || p.queue !== queue || !p.updatedAt) continue;
+    if (latest === null || p.updatedAt > latest) latest = p.updatedAt;
+  }
+  return latest;
+}
