@@ -12,6 +12,7 @@ import { ProGames } from '@/components/champion/pro-games';
 import { FilterBar } from '@/components/filters/filter-bar';
 import { ConfidenceBadge } from '@/components/stats/confidence-badge';
 import { GradeBadge } from '@/components/stats/grade-badge';
+import { NoSample } from '@/components/stats/no-sample';
 import { UpdatedAt } from '@/components/stats/updated-at';
 import { WinRate } from '@/components/stats/win-rate';
 import { ApiDown } from '@/components/ui/api-down';
@@ -342,9 +343,18 @@ export default async function ChampionPage({ params, searchParams }: Props) {
             </div>
           </div>
         ) : (
-          <p className="border border-dashed border-line p-5 text-sm text-ink-muted">
-            {ta('noStats')}
-          </p>
+          <div className="grid gap-3">
+            <NoSample
+              partitions={meta.ok ? meta.data.partitions : []}
+              filters={{
+                platform: filters.platform,
+                queue: filters.queue,
+                tier: filters.tier,
+                patch: filters.patch,
+              }}
+            />
+            <p className="text-sm text-ink-muted">{ta('noStats')}</p>
+          </div>
         )}
 
         {pro.ok ? (

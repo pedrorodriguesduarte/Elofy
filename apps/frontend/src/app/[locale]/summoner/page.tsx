@@ -1,6 +1,7 @@
 import { riotIdSchema } from '@elofy/shared';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { FilterBar } from '@/components/filters/filter-bar';
 import { GapTable } from '@/components/summoner/gap-table';
 import { MatchList } from '@/components/summoner/match-list';
 import { SummonerSearch } from '@/components/summoner/summoner-search';
@@ -39,9 +40,17 @@ export default async function SummonerPage({ params, searchParams }: Props) {
   const startRaw = Number(typeof sp.start === 'string' ? sp.start : 0);
   const start = Number.isInteger(startRaw) && startRaw >= 0 && startRaw <= 200 ? startRaw : 0;
 
+  const meta = await attempt(api.getMetaFilters());
+
   const header = (
     <>
       <PageHeader title={t('summoner.title')} subtitle={t('summoner.subtitle')} />
+      {/* Mesmo controle de região das telas de estatística; ele troca o parâmetro platform. */}
+      <FilterBar
+        partitions={meta.ok ? meta.data.partitions : []}
+        values={{ platform }}
+        fields={['platform']}
+      />
       <SummonerSearch defaultRiotId={riotIdRaw} defaultPlatform={platform} />
     </>
   );

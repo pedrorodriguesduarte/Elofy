@@ -7,6 +7,7 @@ import {
 } from '@elofy/shared';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { AssetIcon } from '@/components/champion/asset-icon';
+import { FilterBar } from '@/components/filters/filter-bar';
 import { DataStatus } from '@/components/home/data-status';
 import { OverviewList } from '@/components/home/overview-list';
 import { NoSample } from '@/components/stats/no-sample';
@@ -16,6 +17,7 @@ import { Link } from '@/i18n/navigation';
 import { api, attempt } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { integer, percent, timeAgo } from '@/lib/format';
+import { homeFilterHref } from '@/lib/home-links';
 import type { SearchParams } from '@/lib/search-params';
 import { withRegion } from '@/lib/region-server';
 import { RiotImage } from '@/components/ui/riot-image';
@@ -147,6 +149,13 @@ export default async function HomePage({ params, searchParams }: Props) {
       </section>
 
       <div className="mx-auto grid w-full max-w-[1440px] gap-8 px-8 tablet:px-5 mobile:px-4">
+        {/* Região: o mesmo controle das outras telas; a URL manda sobre o cookie (#48). */}
+        <FilterBar
+          partitions={meta.ok ? meta.data.partitions : []}
+          values={{ platform: sp.platform, tier: partition?.tier ?? tierParam }}
+          fields={['platform']}
+        />
+
         {/* Elo do painel */}
         {tiersWithData.length > 0 && (
           <nav aria-label={t('dash.tierFilter')} className="flex flex-wrap items-center gap-2">
@@ -156,7 +165,7 @@ export default async function HomePage({ params, searchParams }: Props) {
               return (
                 <Link
                   key={tier}
-                  href={{ pathname: '/', query: { tier } }}
+                  href={homeFilterHref({ platform: sp.platform }, { tier })}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
                     'inline-flex min-h-9 items-center border px-3 text-xs',

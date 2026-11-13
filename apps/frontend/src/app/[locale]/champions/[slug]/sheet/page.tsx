@@ -6,6 +6,7 @@ import { SkillKey } from '@/components/champion/build-option-list';
 import { ProGames } from '@/components/champion/pro-games';
 import { ConfidenceBadge } from '@/components/stats/confidence-badge';
 import { WinRate } from '@/components/stats/win-rate';
+import { NoSample } from '@/components/stats/no-sample';
 import { FilterBar } from '@/components/filters/filter-bar';
 import { ApiDown } from '@/components/ui/api-down';
 import { PageShell } from '@/components/ui/page-header';
@@ -202,7 +203,18 @@ export default async function SheetPage({ params, searchParams }: Props) {
             )}
           </dl>
         ) : (
-          <p className="mt-6 text-sm text-ink-muted">{t('sheet.noPartition')}</p>
+          <div className="mt-6 grid gap-3">
+            <NoSample
+              partitions={meta.ok ? meta.data.partitions : []}
+              filters={{
+                platform: filters.platform,
+                queue: filters.queue,
+                tier: filters.tier,
+                patch: filters.patch,
+              }}
+            />
+            <p className="text-sm text-ink-muted">{t('sheet.noPartition')}</p>
+          </div>
         )}
         <footer className="mt-6 text-xs text-ink-faint">
           {t('sheet.generated', { date: dateTime(new Date().toISOString(), locale) })}
