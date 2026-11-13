@@ -3,12 +3,22 @@ import { RiotApiError } from '@elofy/riot-client';
 import { type Job, Queue, UnrecoverableError, Worker } from 'bullmq';
 import { type Redis } from 'ioredis';
 import { type JobContext } from './context';
-import { INGEST_QUEUE_NAME, type JobName } from './definitions';
+import {
+  INGEST_QUEUE_NAME,
+  MAINTENANCE_JOBS,
+  MAINTENANCE_QUEUE_NAME,
+  type JobName,
+} from './definitions';
 import { handlers } from './handlers';
 import { maskIds } from '../lib/mask';
 
-export function createIngestQueue(connection: Redis) {
-  return new Queue(INGEST_QUEUE_NAME, {
+/** Jobs que chamam a API da Riot (e gastam a cota da chave). */
+export const RIOT_JOBS = new Set<string>(['seed-players', 'player-matches', 'ingest-match']);
+/** Depois de um 401/403, quanto tempo pular os jobs da Riot. */
+export const KEY_REJECTED_PAUSE_MS = 15 * 60_000;
+
+export function createIngestQueue(connection: Redis, name: string = INGEST_QUEUE_NAME) {
+  return new Queue(name, {
     connection,
     defaultJobOptions: {
       attempts: 4,
@@ -19,13 +29,26 @@ export function createIngestQueue(connection: Redis) {
   });
 }
 
-export function createIngestWorker(connection: Redis, ctx: JobContext, concurrency: number) {
+export function createMaintenanceQueue(connection: Redis) {
+  return createIngestQueue(connection, MAINTENANCE_QUEUE_NAME);
+}
+
+export function createIngestWorker(
+  connection: Redis,
+  ctx: JobContext,
+  concurrency: number,
+  name: string = INGEST_QUEUE_NAME,
+) {
   const worker = new Worker(
-    INGEST_QUEUE_NAME,
+    name,
     async (job: Job) => {
       const handler = handlers[job.name as JobName] as
         ((c: JobContext, d: unknown) => Promise<unknown>) | undefined;
       if (!handler) throw new UnrecoverableError(`Job desconhecido: ${job.name}`);
+      // Chave recusada há pouco: pula sem chamar a Riot. Os agendamentos recriam os jobs
+      // de hora em hora, e reiniciar o worker com a chave nova zera o disjuntor.
+      if (RIOT_JOBS.has(job.name) && ctx.metrics?.keyRejectedWithin(KEY_REJECTED_PAUSE_MS))
+        return { skipped: 'key_rejected' };
       try {
         return await handler(ctx, job.data);
       } catch (error) {
@@ -58,25 +81,33 @@ export function createIngestWorker(connection: Redis, ctx: JobContext, concurren
 const ALL_INGEST_TIERS = [...LEAGUE_TIERS_WITH_DIVISION, ...LEAGUE_APEX_TIERS];
 const APEX = new Set<string>(LEAGUE_APEX_TIERS);
 
-export async function scheduleRecurringJobs(queue: Queue, ctx: JobContext): Promise<void> {
+export async function scheduleRecurringJobs(
+  queue: Queue,
+  ctx: JobContext,
+  maintenance: Queue = queue,
+): Promise<void> {
   const { env } = ctx;
-  await queue.upsertJobScheduler(
+  // Os agendamentos de manutenção moravam na fila de coleta: sai de lá se for outra fila.
+  if (maintenance !== queue) {
+    for (const id of MAINTENANCE_JOBS) await queue.removeJobScheduler(id);
+  }
+  await maintenance.upsertJobScheduler(
     'sync-ddragon',
     { every: 6 * 3600_000 },
     { name: 'sync-ddragon', data: {} },
   );
   // Leaguepedia limita consultas anônimas: sincroniza a cada 6 h.
-  await queue.upsertJobScheduler(
+  await maintenance.upsertJobScheduler(
     'sync-esports',
     { every: 6 * 3600_000 },
     { name: 'sync-esports', data: {} },
   );
-  await queue.upsertJobScheduler(
+  await maintenance.upsertJobScheduler(
     'sync-pro-games',
     { every: 6 * 3600_000 },
     { name: 'sync-pro-games', data: {} },
   );
-  await queue.upsertJobScheduler(
+  await maintenance.upsertJobScheduler(
     'aggregate',
     { every: env.AGGREGATE_EVERY_MINUTES * 60_000 },
     { name: 'aggregate', data: {} },

@@ -1,3 +1,5 @@
+import { RiotApiError } from './errors';
+
 export type RateLimit = { max: number; windowMs: number };
 
 export type Clock = {
@@ -59,9 +61,22 @@ export class SlidingWindow {
   }
 }
 
+/** Espera maior que o prazo: mesmo erro de um 429 da Riot (repetível). */
+export function limitTimeout(waitMs: number): RiotApiError {
+  return new RiotApiError(
+    `Limite da Riot: a próxima vaga sai em ${Math.ceil(waitMs / 1000)} s`,
+    429,
+    true,
+  );
+}
+
 /** O que o RiotHttp precisa de um limitador (em memória ou no Redis). */
 export interface RiotLimiter {
-  acquire(host: string, method: string): Promise<void>;
+  /**
+   * Espera a vaga. Com `maxWaitMs`, desiste se a espera passar disso e lança RiotApiError 429
+   * (requisição de usuário não fica presa atrás da coleta do worker).
+   */
+  acquire(host: string, method: string, maxWaitMs?: number): Promise<void>;
   updateFromHeaders(host: string, method: string, headers: Headers): void;
   block(host: string, method: string, scope: 'app' | 'method', ms: number): void;
 }
@@ -92,8 +107,9 @@ export class RiotRateLimiter implements RiotLimiter {
     return w;
   }
 
-  async acquire(host: string, method: string): Promise<void> {
+  async acquire(host: string, method: string, maxWaitMs?: number): Promise<void> {
     const m = this.methodWindow(host, method);
+    const deadline = maxWaitMs === undefined ? Infinity : this.clock.now() + maxWaitMs;
     for (;;) {
       const now = this.clock.now();
       const wait = Math.max(this.app.waitTime(now), m.waitTime(now));
@@ -102,6 +118,7 @@ export class RiotRateLimiter implements RiotLimiter {
         m.record(now);
         return;
       }
+      if (now + wait > deadline) throw limitTimeout(wait);
       await this.clock.sleep(wait);
     }
   }

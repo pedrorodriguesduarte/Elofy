@@ -70,4 +70,15 @@ describe.skipIf(!url)('RedisRiotRateLimiter com Redis real', () => {
     for (let i = 0; i < 3; i++) await a.acquire(PLATFORM, SUMMONER);
     expect(clock.now() - start).toBeGreaterThanOrEqual(10_000);
   });
+
+  it('com prazo, a API não fica presa atrás da cota usada pelo worker', async () => {
+    const prefix = `test:rl:${Date.now()}:${Math.random()}`;
+    const clock = fakeClock();
+    const limits = [{ max: 2, windowMs: 120_000 }];
+    const worker = new RedisRiotRateLimiter(redis, limits, clock, prefix);
+    const api = new RedisRiotRateLimiter(redis, limits, clock, prefix);
+    await worker.acquire(PLATFORM, LEAGUE);
+    await worker.acquire(PLATFORM, LEAGUE);
+    await expect(api.acquire(REGIONAL, MATCH, 2000)).rejects.toMatchObject({ status: 429 });
+  });
 });

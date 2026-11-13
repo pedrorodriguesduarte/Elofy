@@ -74,4 +74,15 @@ describe('RiotRateLimiter', () => {
     await limiter.acquire('br1.api.riotgames.com', 'a');
     expect(clock.time()).toBe(3000);
   });
+
+  it('com prazo, desiste e lança 429 em vez de esperar (requisição de usuário)', async () => {
+    const clock = fakeClock();
+    const limiter = new RiotRateLimiter([{ max: 1, windowMs: 120_000 }], clock);
+    await limiter.acquire('br1.api.riotgames.com', 'a', 2000);
+    await expect(limiter.acquire('br1.api.riotgames.com', 'a', 2000)).rejects.toMatchObject({
+      status: 429,
+      retryable: true,
+    });
+    expect(clock.time()).toBe(0);
+  });
 });
