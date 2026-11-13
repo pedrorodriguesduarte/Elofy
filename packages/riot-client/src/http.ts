@@ -15,6 +15,8 @@ export type RiotHttpOptions = {
   clock?: Clock;
   random?: () => number;
   maxRetries?: number;
+  /** Espera máxima por vaga no limitador; sem isto, espera o quanto precisar (worker). */
+  maxWaitMs?: number;
   timeoutMs?: number;
   onEvent?: (event: RiotHttpEvent) => void;
   /** Limitador compartilhado (ex.: RedisRiotRateLimiter). Sem ele, um em memória. */
@@ -73,7 +75,7 @@ export class RiotHttp {
     }
 
     for (let attempt = 0; ; attempt++) {
-      await this.limiter.acquire(req.host, req.method);
+      await this.limiter.acquire(req.host, req.method, this.options.maxWaitMs);
       let response: Response;
       try {
         response = await this.fetchImpl(url, {

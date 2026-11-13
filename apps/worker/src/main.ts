@@ -16,7 +16,13 @@ import { loadWorkerEnv } from './config/env';
 import { startWorkerHealthServer } from './health';
 import { createMonitor, MetricsRegistry } from './metrics';
 import { makeEnqueue, type JobContext } from './jobs/context';
-import { createIngestQueue, createIngestWorker, scheduleRecurringJobs } from './jobs/runtime';
+import {
+  createIngestQueue,
+  createIngestWorker,
+  createMaintenanceQueue,
+  scheduleRecurringJobs,
+} from './jobs/runtime';
+import { MAINTENANCE_QUEUE_NAME } from './jobs/definitions';
 
 async function main() {
   const env = loadWorkerEnv();
@@ -74,7 +80,10 @@ async function main() {
     enqueue: makeEnqueue(queue),
   };
   const worker = createIngestWorker(redis, ctx, env.WORKER_CONCURRENCY);
-  await scheduleRecurringJobs(queue, ctx);
+  // Fila de manutenção com um worker só: agregação e sync não esperam a coleta.
+  const maintenance = createMaintenanceQueue(redis);
+  const maintenanceWorker = createIngestWorker(redis, ctx, 1, MAINTENANCE_QUEUE_NAME);
+  await scheduleRecurringJobs(queue, ctx, maintenance);
 
   const monitor = createMonitor({
     db,
@@ -114,7 +123,9 @@ async function main() {
     monitor.stop();
     health.close();
     await worker.close();
+    await maintenanceWorker.close();
     await queue.close();
+    await maintenance.close();
     redis.disconnect();
     await db.close();
     process.exit(0);

@@ -101,3 +101,17 @@ describe('GET /metrics do worker', () => {
     server.close();
   });
 });
+
+describe('disjuntor da chave', () => {
+  it('liga num 401 e desliga depois da janela', () => {
+    let now = new Date('2026-11-13T12:00:00Z');
+    const registry = new MetricsRegistry(() => now);
+    expect(registry.keyRejectedWithin(15 * 60_000)).toBe(false);
+    registry.recordRiotStatus(429);
+    expect(registry.keyRejectedWithin(15 * 60_000)).toBe(false);
+    registry.recordRiotStatus(401);
+    expect(registry.keyRejectedWithin(15 * 60_000)).toBe(true);
+    now = new Date('2026-11-13T12:16:00Z');
+    expect(registry.keyRejectedWithin(15 * 60_000)).toBe(false);
+  });
+});

@@ -1,4 +1,10 @@
-import { parseRateLimitSpec, realClock, type Clock, type RateLimit } from './rate-limiter';
+import {
+  limitTimeout,
+  parseRateLimitSpec,
+  realClock,
+  type Clock,
+  type RateLimit,
+} from './rate-limiter';
 
 /** O mínimo do cliente Redis que o limitador usa (o `eval` do ioredis tem essa forma). */
 export type RedisEval = {
@@ -75,7 +81,8 @@ export class RedisRiotRateLimiter {
     return [this.prefix, host, ...parts].join(':');
   }
 
-  async acquire(host: string, method: string): Promise<void> {
+  async acquire(host: string, method: string, maxWaitMs?: number): Promise<void> {
+    const deadline = maxWaitMs === undefined ? Infinity : this.clock.now() + maxWaitMs;
     const methodLimits = this.methodLimits.get(`${host}|${method}`) ?? [];
     const limits = [
       ...this.appLimits.map((l) => ({ key: this.key('app', l.windowMs), ...l })),
@@ -92,6 +99,7 @@ export class RedisRiotRateLimiter {
       const args = [now, member, limits.length, ...limits.flatMap((l) => [l.max, l.windowMs])];
       const wait = Number(await this.redis.eval(ACQUIRE, keys.length, ...keys, ...args));
       if (!(wait > 0)) return;
+      if (now + wait > deadline) throw limitTimeout(wait);
       await this.clock.sleep(wait);
     }
   }

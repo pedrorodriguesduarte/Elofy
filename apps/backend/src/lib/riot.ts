@@ -17,6 +17,8 @@ export function createRiotHttpFromEnv(env: BackendEnv, redis?: RedisEval | null)
     ...(redis ? { limiter: new RedisRiotRateLimiter(redis, appLimits) } : {}),
     // Requisição do usuário: não segurar a resposta por muito tempo.
     maxRetries: 1,
+    // Busca de pessoa: se a cota estiver tomada pela coleta, responde "limite" em 2 s, sem travar.
+    maxWaitMs: 2_000,
     timeoutMs: 8_000,
   });
 }

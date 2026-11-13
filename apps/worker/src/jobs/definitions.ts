@@ -2,6 +2,17 @@ import { type Division, type LeagueQueueType, type RiotPlatform } from '@elofy/s
 import { type Partition } from '../pipeline/aggregate';
 
 export const INGEST_QUEUE_NAME = 'elofy-ingest';
+/**
+ * Manutenção (agregação, Data Dragon, calendário, profissionais) numa fila própria:
+ * não fica atrás de milhares de jobs de coleta.
+ */
+export const MAINTENANCE_QUEUE_NAME = 'elofy-maintenance';
+export const MAINTENANCE_JOBS = [
+  'sync-ddragon',
+  'sync-esports',
+  'sync-pro-games',
+  'aggregate',
+] as const;
 
 /** Dados de cada tipo de job (um job = uma unidade idempotente de trabalho). */
 export type JobMap = {

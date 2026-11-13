@@ -64,6 +64,8 @@ flowchart TD
 | `ingest-match`   | por partida               | Baixa, normaliza e grava em transação (`ON CONFLICT DO NOTHING`)                               |
 | `aggregate`      | `AGGREGATE_EVERY_MINUTES` | Reagrega a janela de patches (`RECENT_PATCHES`, padrão 3) e apaga as estatísticas de fora dela |
 
+Agregação, `sync-ddragon`, `sync-esports` e `sync-pro-games` rodam na fila `elofy-maintenance` (um worker); a coleta (`seed-players`, `player-matches`, `ingest-match`) roda na `elofy-ingest`. Assim a agregação não fica atrás da coleta.
+
 Código: `apps/worker/src/jobs/handlers.ts`. Lógica pura (testada sem banco): `apps/worker/src/pipeline/`.
 
 ### Rate limit e erros

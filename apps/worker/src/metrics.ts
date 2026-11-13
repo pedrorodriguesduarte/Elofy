@@ -43,6 +43,14 @@ export class MetricsRegistry {
     }
   }
 
+  /**
+   * Disjuntor da chave: a Riot recusou a chave (401/403) há menos de `windowMs`.
+   * Enquanto isso, chamar a Riot só gasta a cota (que a API divide) e toma outro 401.
+   */
+  keyRejectedWithin(windowMs: number): boolean {
+    return this.lastAuth !== null && this.now().getTime() - this.lastAuth.at.getTime() < windowMs;
+  }
+
   sampleQueue(waiting: number): void {
     this.waitingHistory.push(waiting);
     if (this.waitingHistory.length > HISTORY_SIZE) this.waitingHistory.shift();

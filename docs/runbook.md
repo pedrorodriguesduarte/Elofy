@@ -89,6 +89,18 @@ Os limites (3 h, 200 jobs, 30 min) são estimativas: calibrar com a coleta real.
 
 **Rastreador de erros (não implementado).** Quando houver hospedagem, ligar Sentry ou GlitchTip no site e na API só depois de remover PUUID e chave dos eventos antes do envio, manter `RIOT_API_KEY` fora de qualquer contexto capturado e atualizar `docs/security.md`. Nenhum dado sai da máquina hoje.
 
+## Chave expirada: fila entupida e API travada
+
+Sintoma visto em 2026-11-13: com a chave expirada, a fila `elofy-ingest` passou de 21 mil jobs, a agregação parou e a busca de partida travava até cair.
+
+O que o worker faz agora:
+
+- **Disjuntor**: depois de um 401 ou 403, os jobs que chamam a Riot (`seed-players`, `player-matches`, `ingest-match`) são pulados por 15 min, sem chamada. Os agendamentos os recriam de hora em hora. Reiniciar o worker com a chave nova zera o disjuntor.
+- **Fila de manutenção** (`elofy-maintenance`, um worker só): agregação, Data Dragon, calendário e profissionais não esperam a coleta.
+- **API com prazo**: a busca de invocador e de partida espera no máximo 2 s por vaga no limitador; depois responde 503 ("limite da Riot"), sem prender a pessoa atrás da coleta.
+
+Para resolver: gerar a chave nova (`docs/riot-api-key.md`), trocar no `.env` e reiniciar o `pnpm dev` ou o worker.
+
 ## Produção
 
 Não publicar com development key. Registrar o produto no Developer Portal e manter o aviso legal no rodapé. O limite da Riot fica no Redis e vale para todas as réplicas do worker e para a API.
