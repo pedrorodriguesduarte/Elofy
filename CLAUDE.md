@@ -84,6 +84,6 @@ Regras: agente nenhum cria issue, comenta, abre PR ou usa a `RIOT_API_KEY` por c
 
 ## Backlog atual
 
-O backlog vive no quadro do GitHub, não neste arquivo (uma lista aqui envelhece). Veja `docs/kanban.md` e as issues por rótulo: `a fazer`, `fazendo`, `revisão`, `entregue`. Comece por `gh issue list --label "a fazer"`.
+**Comece pela issue fixada #91** ("o que falta", atualizada a cada rodada grande). O backlog vive no quadro do GitHub, não neste arquivo (uma lista aqui envelhece). Veja `docs/kanban.md` e as issues por rótulo: `a fazer`, `fazendo`, `revisão`, `entregue`. Comece por `gh issue list --label "a fazer"`.
 
 Fases: `docs/plan.md`. As fases 0 a 5 estão entregues no código. O que falta é validar com dados reais: a `RIOT_API_KEY` nunca foi configurada, então não há partidas no banco (issue #30). Issues que vieram de simulação de personas são hipóteses: valide com jogadores reais antes de priorizar.
