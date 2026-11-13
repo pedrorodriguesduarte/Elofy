@@ -468,7 +468,12 @@
     "back": "Voltar ao perfil",
     "stats": "CS {cs} · ouro {gold} · dano {damage} · visão {vision}",
     "items": "Itens",
-    "runes": "Runas"
+    "trinket": "Item de visão",
+    "spells": "Feitiços",
+    "runesPrimary": "Runas da árvore primária",
+    "runesSecondary": "Runas da árvore secundária",
+    "emptySlot": "Slot vazio",
+    "noName": "Jogador sem nome"
   },
   "runes": {
     "title": "Runas",
@@ -487,7 +492,6 @@
     "passive": "Passiva",
     "cooldown": "Recarga: {value}s",
     "cost": "Custo: {value}",
-    "skins": "Skins",
     "lore": "História",
     "allyTips": "Jogando com",
     "enemyTips": "Jogando contra",

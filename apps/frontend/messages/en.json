@@ -468,7 +468,12 @@
     "back": "Back to profile",
     "stats": "CS {cs} · gold {gold} · damage {damage} · vision {vision}",
     "items": "Items",
-    "runes": "Runes"
+    "trinket": "Trinket",
+    "spells": "Summoner spells",
+    "runesPrimary": "Primary tree runes",
+    "runesSecondary": "Secondary tree runes",
+    "emptySlot": "Empty slot",
+    "noName": "Unnamed player"
   },
   "runes": {
     "title": "Runes",
@@ -487,7 +492,6 @@
     "passive": "Passive",
     "cooldown": "Cooldown: {value}s",
     "cost": "Cost: {value}",
-    "skins": "Skins",
     "lore": "Lore",
     "allyTips": "Playing as",
     "enemyTips": "Playing against",
