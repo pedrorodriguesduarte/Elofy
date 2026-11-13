@@ -48,9 +48,12 @@ test('busca rápida (Ctrl+K) leva ao campeão e oferece o invocador', async ({ p
   // No tablet e no celular a busca rápida fica escondida: lá vale o ☰ com o formulário.
   test.skip(testInfo.project.name !== 'desktop-1440', 'só no desktop');
   await page.goto('/pt-BR/tier-list', { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: /Buscar campeão, página ou Nome#TAG/ }).click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog).toBeVisible();
+  // O clique pode chegar antes da hidratação (suíte em paralelo): tenta até a janela abrir.
+  await expect(async () => {
+    await page.getByRole('button', { name: /Buscar campeão, página ou Nome#TAG/ }).click();
+    await expect(dialog).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 15000 });
   await page.keyboard.type('Faker#KR1');
   await expect(dialog.getByText('Buscar o invocador Faker#KR1')).toBeVisible();
   await page.keyboard.press('Escape');
@@ -59,4 +62,27 @@ test('busca rápida (Ctrl+K) leva ao campeão e oferece o invocador', async ({ p
   await page.keyboard.type('Ahri');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/pt-BR\/champions\/Ahri/);
+});
+
+test('CDN da Riot bloqueado: nenhuma imagem fica como caixa preta vazia (issue #81)', async ({
+  page,
+}) => {
+  await page.route('**://ddragon.leagueoflegends.com/**', (route) => route.abort());
+  for (const path of ['/pt-BR', '/pt-BR/champions', '/pt-BR/champions/Ahri', '/pt-BR/draft']) {
+    await page.goto(path, { waitUntil: 'load' });
+    // Dá tempo de o plano B entrar e confere: toda <img> do CDN some e dá lugar a texto.
+    await expect
+      .poll(
+        () =>
+          page.evaluate(
+            () =>
+              [...document.images].filter(
+                (i) => i.src.includes('ddragon.leagueoflegends.com') && i.complete,
+              ).length,
+          ),
+        { message: `imagens do CDN ainda na tela em ${path}` },
+      )
+      .toBe(0);
+    await expect(page.locator('main')).not.toBeEmpty();
+  }
 });

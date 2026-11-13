@@ -29,6 +29,7 @@ export function createIngestWorker(connection: Redis, ctx: JobContext, concurren
       try {
         return await handler(ctx, job.data);
       } catch (error) {
+        if (error instanceof RiotApiError) ctx.metrics?.recordRiotStatus(error.status);
         // Erros 4xx da Riot (chave inválida, requisição errada) não melhoram com retry.
         if (error instanceof RiotApiError && !error.retryable)
           throw new UnrecoverableError(error.message);

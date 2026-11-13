@@ -14,6 +14,7 @@ import { Redis } from 'ioredis';
 import pino from 'pino';
 import { loadWorkerEnv } from './config/env';
 import { startWorkerHealthServer } from './health';
+import { createMonitor, MetricsRegistry } from './metrics';
 import { makeEnqueue, type JobContext } from './jobs/context';
 import { createIngestQueue, createIngestWorker, scheduleRecurringJobs } from './jobs/runtime';
 
@@ -33,13 +34,17 @@ async function main() {
   const redis = new Redis(env.REDIS_URL, { maxRetriesPerRequest: null });
 
   const appLimits = parseRateLimitSpec(env.RIOT_APP_RATE_LIMIT);
+  const metrics = new MetricsRegistry();
   const http = env.RIOT_API_KEY
     ? new RiotHttp({
         apiKey: env.RIOT_API_KEY,
         appLimits,
         // Limite no Redis: várias réplicas do worker e a API dividem a mesma cota (issue #35).
         limiter: new RedisRiotRateLimiter(redis, appLimits),
-        onEvent: (event) => logger.warn(event, 'riot: limite/retry'),
+        onEvent: (event) => {
+          metrics.onRiotEvent(event);
+          logger.warn(event, 'riot: limite/retry');
+        },
       })
     : null;
   // Um cliente por plataforma. A cota da chave é única; o limite de método continua por região.
@@ -65,18 +70,34 @@ async function main() {
     ddragon: createDdragonClient(),
     esports: createLeaguepediaSource({ userAgent: env.ESPORTS_USER_AGENT }),
     logger,
+    metrics,
     enqueue: makeEnqueue(queue),
   };
   const worker = createIngestWorker(redis, ctx, env.WORKER_CONCURRENCY);
   await scheduleRecurringJobs(queue, ctx);
 
-  const health = startWorkerHealthServer(env.WORKER_HEALTH_PORT, async () => ({
-    redis: (await redis.ping()) === 'PONG',
-    database: await db.execute('select 1').then(
-      () => true,
-      () => false,
-    ),
-  }));
+  const monitor = createMonitor({
+    db,
+    queue,
+    registry: metrics,
+    logger,
+    collectionEnabled: ctx.riot !== null,
+    aggregateEveryMinutes: env.AGGREGATE_EVERY_MINUTES,
+    thresholds: { stallHours: env.ALERT_STALL_HOURS },
+  });
+  monitor.start();
+
+  const health = startWorkerHealthServer(
+    env.WORKER_HEALTH_PORT,
+    async () => ({
+      redis: (await redis.ping()) === 'PONG',
+      database: await db.execute('select 1').then(
+        () => true,
+        () => false,
+      ),
+    }),
+    monitor.collect,
+  );
 
   logger.info(
     {
@@ -90,6 +111,7 @@ async function main() {
 
   const shutdown = async () => {
     logger.info('encerrando worker');
+    monitor.stop();
     health.close();
     await worker.close();
     await queue.close();

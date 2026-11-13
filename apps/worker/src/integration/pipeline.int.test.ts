@@ -23,6 +23,11 @@ import { loadWorkerEnv } from '../config/env';
 import { type JobContext } from '../jobs/context';
 import { type JobMap, type JobName } from '../jobs/definitions';
 import { handlers } from '../jobs/handlers';
+import {
+  lastAggregatedAt,
+  lastMatchIngestedAt,
+  matchesCollectedPerHour,
+} from '../repositories/metrics.repo';
 import { fakeMatch, fakeParticipant, fakeTimeline } from '@elofy/riot-client/fixtures';
 
 const url = process.env.TEST_DATABASE_URL;
@@ -242,5 +247,16 @@ describe.skipIf(!url)('pipeline com Postgres', () => {
     const keys = (await db.select().from(dataFreshness)).map((f) => f.key);
     expect(keys).not.toContain('stats:BR1:420:GOLD:14.22');
     expect(keys).toContain('stats:BR1:420:GOLD:16.21');
+  });
+
+  it('métricas: consultas do /metrics no Postgres real (issue #56)', async () => {
+    // Depois dos testes acima: 3 partidas BR1 gravadas e uma agregação feita.
+    const perHour = await matchesCollectedPerHour(db, new Date(Date.now() - 3_600_000));
+    expect(perHour.map((r) => r.platform)).toEqual(['BR1']);
+    expect(perHour.reduce((n, r) => n + r.count, 0)).toBeGreaterThanOrEqual(3);
+    expect(perHour[0]?.hour.getUTCMinutes()).toBe(0);
+    expect(await lastMatchIngestedAt(db)).toBeInstanceOf(Date);
+    expect(await lastAggregatedAt(db)).toBeInstanceOf(Date);
+    expect(await matchesCollectedPerHour(db, new Date(Date.now() + 3_600_000))).toEqual([]);
   });
 });
