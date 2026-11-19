@@ -35,3 +35,16 @@ export function splitBySample(rows: TierListRow[]): {
     small: rows.filter((r) => r.grade === '?'),
   };
 }
+
+/** Notas da grade, da melhor para a pior. "?" (amostra pequena) fica fora da grade. */
+export const TIER_GRADES = ['S', 'A', 'B', 'C', 'D'] as const;
+
+/** Agrupa por nota; dentro da nota, o limite inferior de Wilson decide a ordem. */
+export function groupByGrade(rows: TierListRow[]): Map<string, TierListRow[]> {
+  const groups = new Map<string, TierListRow[]>();
+  for (const row of [...rows].sort((a, b) => b.stats.winRateLow - a.stats.winRateLow)) {
+    if (row.grade === '?') continue;
+    groups.set(row.grade, [...(groups.get(row.grade) ?? []), row]);
+  }
+  return groups;
+}

@@ -5,6 +5,7 @@ import { FilterBar } from '@/components/filters/filter-bar';
 import { RoleTabs } from '@/components/filters/role-tabs';
 import { NoSample } from '@/components/stats/no-sample';
 import { UpdatedAt } from '@/components/stats/updated-at';
+import { TierGrid } from '@/components/tier-list/tier-grid';
 import { TierTable } from '@/components/tier-list/tier-table';
 import { Card } from '@/components/ui/card';
 import { PageHeader, PageShell } from '@/components/ui/page-header';
@@ -28,6 +29,7 @@ export default async function TierListPage({ params, searchParams }: Props) {
   const t = await getTranslations();
   const raw = await withRegion(await searchParams);
   const broadcast = raw.view === 'broadcast';
+  const layout = broadcast || raw.layout === 'table' ? 'table' : 'grid';
   const filters = parseFilters(tierListQuerySchema, raw);
 
   const [list, meta] = await Promise.all([
@@ -95,7 +97,43 @@ export default async function TierListPage({ params, searchParams }: Props) {
       {rows.length === 0 ? (
         <NoSample partitions={meta.ok ? meta.data.partitions : []} filters={filters} />
       ) : (
-        <TierTable rows={rows} query={query} broadcast={broadcast} />
+        <>
+          {/* Grade por nota (padrão) ou tabela com todos os números; a transmissão usa a tabela. */}
+          {!broadcast && (
+            <nav aria-label={t('tierList.layout')} className="flex w-fit border border-line">
+              {(['grid', 'table'] as const).map((mode) => (
+                <Link
+                  key={mode}
+                  href={{
+                    pathname: '/tier-list',
+                    query: {
+                      ...Object.fromEntries(
+                        Object.entries(raw).filter(
+                          (e): e is [string, string] => typeof e[1] === 'string',
+                        ),
+                      ),
+                      layout: mode,
+                    },
+                  }}
+                  scroll={false}
+                  aria-current={layout === mode ? 'true' : undefined}
+                  className={
+                    layout === mode
+                      ? 'inline-flex min-h-11 items-center bg-gold/15 px-4 text-sm font-semibold text-gold'
+                      : 'inline-flex min-h-11 items-center px-4 text-sm text-ink-muted hover:text-ink'
+                  }
+                >
+                  {mode === 'grid' ? t('tierList.layoutGrid') : t('tierList.layoutTable')}
+                </Link>
+              ))}
+            </nav>
+          )}
+          {layout === 'grid' ? (
+            <TierGrid rows={rows} query={query} />
+          ) : (
+            <TierTable rows={rows} query={query} broadcast={broadcast} />
+          )}
+        </>
       )}
       <Card title={t('tierList.method')}>
         <p className="max-w-4xl text-sm leading-relaxed text-ink-muted">

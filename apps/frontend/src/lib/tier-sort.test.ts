@@ -1,6 +1,6 @@
 import type { TierListRow } from '@elofy/shared';
 import { describe, expect, it } from 'vitest';
-import { sortRows, splitBySample } from './tier-sort';
+import { groupByGrade, sortRows, splitBySample } from './tier-sort';
 
 const row = (
   id: number,
@@ -43,5 +43,19 @@ describe('splitBySample', () => {
     ]);
     expect(graded.map((r) => r.champion.id)).toEqual([1, 3]);
     expect(small.map((r) => r.champion.id)).toEqual([2]);
+  });
+});
+
+describe('groupByGrade', () => {
+  it('agrupa por nota, ordena pelo limite de Wilson e deixa a amostra pequena de fora', () => {
+    const groups = groupByGrade([
+      row(1, 'S', 0.55, 0.5),
+      row(2, 'S', 0.6, 0.52),
+      row(3, 'B', 0.5, 0.45),
+      row(4, '?', 1, 0.4, 4),
+    ]);
+    expect(groups.get('S')?.map((r) => r.champion.id)).toEqual([2, 1]);
+    expect(groups.get('B')?.map((r) => r.champion.id)).toEqual([3]);
+    expect(groups.has('?')).toBe(false);
   });
 });
