@@ -10,6 +10,7 @@ import {
 import { type Cache } from '../../lib/cache';
 import { HttpError, notFound, unavailable } from '../../lib/errors';
 import { type Catalog, loadCatalog } from '../stats/catalog';
+import { archivedPuuid, loadArchivedMatch, presentArchivedMatch } from './archive';
 import { loadBenchmarks } from './benchmarks';
 import {
   averageMetrics,
@@ -57,8 +58,17 @@ export async function getMatchDetail(
     locale: AppLocale;
   },
 ): Promise<MatchDetail> {
+  // Sem chave ou com a Riot recusando, a partida já coletada abre pelo banco (issue #106).
+  const fromArchive = async (cause: unknown): Promise<MatchDetail> => {
+    const archived = deps.db ? await loadArchivedMatch(deps.db, input.matchId) : null;
+    if (!archived || !deps.db) throw cause;
+    const you = input.riotId ? await archivedPuuid(deps.db, input.riotId) : null;
+    return presentArchivedMatch(archived, you, await loadCatalog(deps.db, input.locale));
+  };
   if (!deps.riotHttp)
-    throw unavailable('Detalhe de partida indisponível: RIOT_API_KEY não configurada.');
+    return fromArchive(
+      unavailable('Detalhe de partida indisponível: RIOT_API_KEY não configurada.'),
+    );
   const riot = createRiotApi(deps.riotHttp, input.platform);
   try {
     const account = input.riotId
@@ -88,8 +98,13 @@ export async function getMatchDetail(
     };
     return presentMatch(match, account?.puuid ?? null, catalog ?? fallback);
   } catch (error) {
-    if (error instanceof HttpError) throw error;
-    return mapRiotError(error);
+    if (error instanceof HttpError && error.statusCode === 404) throw error;
+    try {
+      return mapRiotError(error);
+    } catch (mapped) {
+      // Riot fora (chave, limite, 5xx): tenta o arquivo antes de devolver o erro.
+      return fromArchive(mapped);
+    }
   }
 }
 

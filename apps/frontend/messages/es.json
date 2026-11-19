@@ -487,7 +487,8 @@
     "noName": "Jugador sin nombre",
     "notFound": "Partida no encontrada en esta región.",
     "unavailable": "No se pudo obtener la partida de Riot ahora.",
-    "unavailableHint": "Riot rechazó o limitó la consulta (clave vencida o límite de solicitudes). Inténtalo de nuevo en un momento."
+    "unavailableHint": "Riot rechazó o limitó la consulta (clave vencida o límite de solicitudes). Inténtalo de nuevo en un momento.",
+    "archived": "Partida del archivo de Elofy (Riot no respondió ahora). El nivel de los campeones y la posición exacta de cada objeto no se guardan."
   },
   "runes": {
     "title": "Runas",

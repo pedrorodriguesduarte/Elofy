@@ -94,6 +94,11 @@ export const matchDetailSchema = z.object({
   startedAt: z.string().datetime(),
   durationSec: z.number().int(),
   platform: z.string(),
+  /**
+   * `riot`: detalhe completo da API da Riot. `archive`: partida que o worker já tinha
+   * coletado, lida do banco quando a Riot recusa (sem nível e sem a posição de cada item).
+   */
+  source: z.enum(['riot', 'archive']).default('riot'),
   players: z.array(matchPlayerSchema),
 });
 export type MatchDetail = z.infer<typeof matchDetailSchema>;
