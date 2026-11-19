@@ -46,11 +46,14 @@ describe('RiotRateLimiter', () => {
     expect(clock.time()).toBe(1000);
   });
 
-  it('o limite de aplicação vale para a chave inteira, em qualquer região', async () => {
+  it('cada região tem a sua cota de aplicação (a Riot limita por região, #105)', async () => {
     const clock = fakeClock();
     const limiter = new RiotRateLimiter([{ max: 1, windowMs: 1000 }], clock);
     await limiter.acquire('br1.api.riotgames.com', 'a');
+    await limiter.acquire('euw1.api.riotgames.com', 'a');
     await limiter.acquire('europe.api.riotgames.com', 'a');
+    expect(clock.time()).toBe(0);
+    await limiter.acquire('br1.api.riotgames.com', 'a');
     expect(clock.time()).toBe(1000);
   });
 

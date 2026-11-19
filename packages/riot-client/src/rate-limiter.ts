@@ -82,19 +82,27 @@ export interface RiotLimiter {
 }
 
 /**
- * O limite de aplicação é da chave inteira (vale para todas as regiões).
- * O limite de método continua por host + endpoint.
+ * Limite de aplicação por host de roteamento e limite de método por host + endpoint.
+ * A Riot: "App rate limits are enforced per region" e "Method rate limits are also enforced
+ * per region" (developer.riotgames.com/docs/portal, conferido em 2026-11-19; issue #105).
  * Em memória: vale para um processo. Para várias réplicas, use o RedisRiotRateLimiter.
  */
 export class RiotRateLimiter implements RiotLimiter {
-  private readonly app: SlidingWindow;
+  private readonly app = new Map<string, SlidingWindow>();
   private readonly method = new Map<string, SlidingWindow>();
 
   constructor(
-    appLimits: RateLimit[],
+    private readonly appLimits: RateLimit[],
     private readonly clock: Clock = realClock,
-  ) {
-    this.app = new SlidingWindow(appLimits);
+  ) {}
+
+  private appWindow(host: string): SlidingWindow {
+    let w = this.app.get(host);
+    if (!w) {
+      w = new SlidingWindow(this.appLimits);
+      this.app.set(host, w);
+    }
+    return w;
   }
 
   private methodWindow(host: string, method: string): SlidingWindow {
@@ -108,13 +116,14 @@ export class RiotRateLimiter implements RiotLimiter {
   }
 
   async acquire(host: string, method: string, maxWaitMs?: number): Promise<void> {
+    const app = this.appWindow(host);
     const m = this.methodWindow(host, method);
     const deadline = maxWaitMs === undefined ? Infinity : this.clock.now() + maxWaitMs;
     for (;;) {
       const now = this.clock.now();
-      const wait = Math.max(this.app.waitTime(now), m.waitTime(now));
+      const wait = Math.max(app.waitTime(now), m.waitTime(now));
       if (wait <= 0) {
-        this.app.record(now);
+        app.record(now);
         m.record(now);
         return;
       }
@@ -124,16 +133,16 @@ export class RiotRateLimiter implements RiotLimiter {
   }
 
   updateFromHeaders(host: string, method: string, headers: Headers): void {
-    this.app.setLimits(parseRateLimitSpec(headers.get('x-app-rate-limit')));
+    this.appWindow(host).setLimits(parseRateLimitSpec(headers.get('x-app-rate-limit')));
     this.methodWindow(host, method).setLimits(
       parseRateLimitSpec(headers.get('x-method-rate-limit')),
     );
   }
 
-  /** Respeita Retry-After: pausa o método naquele host, ou a chave inteira. */
+  /** Respeita Retry-After: pausa o método naquele host, ou o host inteiro (a região). */
   block(host: string, method: string, scope: 'app' | 'method', ms: number): void {
     const until = this.clock.now() + ms;
     if (scope === 'method') this.methodWindow(host, method).blockUntil(until);
-    else this.app.blockUntil(until);
+    else this.appWindow(host).blockUntil(until);
   }
 }

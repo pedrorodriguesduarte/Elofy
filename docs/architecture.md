@@ -70,7 +70,7 @@ Código: `apps/worker/src/jobs/handlers.ts`. Lógica pura (testada sem banco): `
 
 ### Rate limit e erros
 
-- Limite de **aplicação** da chave inteira (`RIOT_APP_RATE_LIMIT`, padrão `20:1,100:120`), compartilhado entre regiões, e de **método** por host + endpoint.
+- Limite de **aplicação** por host de roteamento, ou seja, por região (`RIOT_APP_RATE_LIMIT`, padrão `20:1,100:120`), e de **método** por host + endpoint. Fonte: "App rate limits are enforced per region" (developer.riotgames.com/docs/portal, 2026-11-19; #105).
 - 429: pausa o escopo pelo `Retry-After` (segundos). Sem o header (limite de serviço): backoff exponencial.
 - 5xx / rede: backoff exponencial com jitter (até 4 tentativas). 404 → `null`. 400/401/403 → erro não repetível (job falha sem retry).
 - O limitador fica no Redis (`RedisRiotRateLimiter`, script Lua atômico): réplicas do worker e a API dividem a mesma cota da chave. Sem Redis, a API usa um limitador em memória.
