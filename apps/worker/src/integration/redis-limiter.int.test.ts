@@ -79,6 +79,19 @@ describe.skipIf(!url)('RedisRiotRateLimiter com Redis real', () => {
     const api = new RedisRiotRateLimiter(redis, limits, clock, prefix);
     await worker.acquire(PLATFORM, LEAGUE);
     await worker.acquire(PLATFORM, LEAGUE);
-    await expect(api.acquire(REGIONAL, MATCH, 2000)).rejects.toMatchObject({ status: 429 });
+    await expect(api.acquire(PLATFORM, MATCH, 2000)).rejects.toMatchObject({ status: 429 });
+  });
+
+  it('regiões diferentes têm cotas separadas, também entre processos (#105)', async () => {
+    const prefix = `test:rl:${Date.now()}:${Math.random()}`;
+    const clock = fakeClock();
+    const limits = [{ max: 1, windowMs: 120_000 }];
+    const a = new RedisRiotRateLimiter(redis, limits, clock, prefix);
+    const b = new RedisRiotRateLimiter(redis, limits, clock, prefix);
+    await a.acquire(PLATFORM, LEAGUE);
+    await b.acquire(REGIONAL, MATCH);
+    await b.acquire('euw1.api.riotgames.com', LEAGUE);
+    expect(clock.now()).toBe(1_000_000);
+    await expect(b.acquire(PLATFORM, LEAGUE, 2000)).rejects.toMatchObject({ status: 429 });
   });
 });

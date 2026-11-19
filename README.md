@@ -189,7 +189,7 @@ flowchart TD
   E["sync-esports · 6 h"] --> ESP[("esports_matches")]
 ```
 
-- **Rate limit:** a cota da chave vale para todas as regiões; o limite de método é por região. Quando a Riot responde 429, o worker espera o tempo de `Retry-After`. Em falhas 5xx, tenta de novo com backoff exponencial.
+- **Rate limit:** a Riot limita por região (aplicação e método); cada região tem a sua cota. Quando a Riot responde 429, o worker espera o tempo de `Retry-After`. Em falhas 5xx, tenta de novo com backoff exponencial.
 - **Idempotência:** cada partida é gravada uma vez só, identificada pelo `matchId` (`ON CONFLICT DO NOTHING`).
 - **Agregação atômica:** a partição é apagada e regravada numa única transação, então ninguém lê um estado pela metade.
 

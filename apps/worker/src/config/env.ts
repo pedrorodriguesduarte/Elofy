@@ -56,7 +56,11 @@ const envSchema = z.object({
   /** Busca só partidas dos últimos N dias (match-v5 startTime). ~3 patches de 2 semanas + folga. */
   INGEST_MAX_AGE_DAYS: z.coerce.number().int().min(1).max(365).default(45),
   AGGREGATE_EVERY_MINUTES: z.coerce.number().int().positive().default(30),
-  WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(32).default(4),
+  /**
+   * Jobs em paralelo. Padrão 16 (uma vaga por região): um job esperando a cota de uma
+   * região não segura as outras (a Riot limita por região, #105).
+   */
+  WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(32).default(16),
   /** A Leaguepedia pede User-Agent identificável (com contato) para uso da API. */
   ESPORTS_USER_AGENT: z
     .string()

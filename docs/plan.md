@@ -22,7 +22,7 @@ Regra: **uma fase por vez**. Uma fase só está pronta com `pnpm lint`, `pnpm ty
 
 Entregue:
 
-- `@elofy/riot-client`: allowlist de hosts, limitador da chave (aplicação, todas as regiões) e por método, `Retry-After` em 429, backoff exponencial em 5xx/rede, timeout, schemas Zod tolerantes.
+- `@elofy/riot-client`: allowlist de hosts, limitador por região (aplicação) e por método, `Retry-After` em 429, backoff exponencial em 5xx/rede, timeout, schemas Zod tolerantes.
 - `@elofy/db`: schema completo ([data-model.md](data-model.md)) e migrations `0000_init` a `0005_champion_positions` (`packages/db/drizzle/`).
 - `apps/worker`: fila BullMQ com 6 jobs: `sync-ddragon`, `seed-players`, `player-matches`, `ingest-match`, `sync-esports`, `aggregate` (`apps/worker/src/jobs/handlers.ts`; ver [architecture.md](architecture.md#pipeline-de-ingestão)).
 - Agregação por patch + plataforma + fila + elo + função + campeão, com Wilson e selo.
