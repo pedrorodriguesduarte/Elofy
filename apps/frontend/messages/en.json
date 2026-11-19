@@ -139,7 +139,11 @@
     "broadcastOff": "Full table",
     "sampleSplit": "{graded} champions with a grade · {small} with a small sample (under 20 games or 0.5% pick rate)",
     "noneGraded": "No champion has enough sample for a grade with this filter. Try another rank or patch.",
-    "smallSample": "Small sample: {n} champions (no grade, treat as a hint only)"
+    "smallSample": "Small sample: {n} champions (no grade, treat as a hint only)",
+    "layout": "Layout",
+    "layoutGrid": "By grade",
+    "layoutTable": "Table with numbers",
+    "gridEmpty": "No champion in this grade for this filter."
   },
   "champions": {
     "title": "Champions",

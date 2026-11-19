@@ -139,7 +139,11 @@
     "broadcastOff": "Tabla completa",
     "sampleSplit": "{graded} campeones con nota · {small} con muestra pequeña (menos de 20 partidas o 0,5% de selección)",
     "noneGraded": "Ningún campeón tiene muestra suficiente para nota con este filtro. Prueba otro elo u otro parche.",
-    "smallSample": "Muestra pequeña: {n} campeones (sin nota, úsalo solo como indicio)"
+    "smallSample": "Muestra pequeña: {n} campeones (sin nota, úsalo solo como indicio)",
+    "layout": "Formato",
+    "layoutGrid": "Por nota",
+    "layoutTable": "Tabla con números",
+    "gridEmpty": "Ningún campeón en esta nota con este filtro."
   },
   "champions": {
     "title": "Campeones",
