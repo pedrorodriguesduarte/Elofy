@@ -336,4 +336,41 @@ describe.skipIf(!url)('API com Postgres', () => {
       await db.execute(sql`delete from champion_stats where tier = 'ALL'`);
     }
   });
+
+  it('partida já coletada abre pelo banco sem chave da Riot (issue #106)', async () => {
+    const id = 'BR1_9000000001';
+    await db.execute(sql`insert into matches (match_id, platform, queue_id, game_version, patch,
+      tier, game_started_at, duration_sec, is_remake)
+      values (${id}, 'BR1', 420, '16.21.1.1', '16.21', 'GOLD', now(), 1800, false)`);
+    await db.execute(sql`insert into players (puuid, platform, game_name, tag_line)
+      values ('arquivo-1', 'BR1', 'Jogador', 'BR1') on conflict do nothing`);
+    for (const [n, puuid, team] of [
+      [1, 'arquivo-1', 100],
+      [6, 'arquivo-2', 200],
+    ] as const) {
+      await db.execute(sql`insert into participants (match_id, participant_id, puuid, team_id,
+        champion_id, role, win, kills, deaths, assists, cs, vision_score, gold_earned,
+        damage_to_champions, items, trinket, spells, perks, stat_perks)
+        values (${id}, ${n}, ${puuid}, ${team}, 103, 'MIDDLE', ${team === 100}, 5, 2, 7, 200,
+        20, 11000, 21000, ARRAY[6655, 3157]::int[], 3340, ARRAY[4, 14]::int[],
+        ARRAY[]::int[], ARRAY[]::int[])`);
+    }
+    try {
+      const res = await app.inject(`/v1/matches/${id}?riotId=${encodeURIComponent('jogador#br1')}`);
+      expect(res.statusCode).toBe(200);
+      const body = res.json();
+      expect(body.source).toBe('archive');
+      expect(body.players).toHaveLength(2);
+      const me = body.players.find((p: { you: boolean }) => p.you);
+      expect(me).toMatchObject({ name: 'Jogador#BR1', level: null, kills: 5 });
+      expect(me.items).toHaveLength(6);
+      expect(me.items.filter(Boolean).map((i: { id: number }) => i.id)).toEqual([6655, 3157]);
+      expect(JSON.stringify(body)).not.toContain('arquivo-1');
+      // Partida que nunca foi coletada continua dizendo que a Riot não está disponível.
+      expect((await app.inject('/v1/matches/BR1_9000000002')).statusCode).toBe(503);
+    } finally {
+      await db.execute(sql`delete from matches where match_id = ${id}`);
+      await db.execute(sql`delete from players where puuid = 'arquivo-1'`);
+    }
+  });
 });

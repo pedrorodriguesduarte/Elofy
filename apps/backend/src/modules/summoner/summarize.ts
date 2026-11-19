@@ -70,6 +70,7 @@ export function presentMatch(match: MatchDto, puuid: string | null, catalog: Cat
     startedAt: new Date(match.info.gameCreation).toISOString(),
     durationSec: durationSec(match.info),
     platform: match.info.platformId,
+    source: 'riot',
     players: match.info.participants.map((player) => {
       const champion = catalog.champion(player.championId);
       const primary = player.perks.styles[0];

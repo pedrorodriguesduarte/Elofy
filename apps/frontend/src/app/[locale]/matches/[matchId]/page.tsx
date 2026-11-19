@@ -82,6 +82,11 @@ export default async function MatchPage({ params, searchParams }: Props) {
         title={t('match.title')}
         subtitle={`${t(`summoner.queue.${queue}` as 'summoner.queue.420')} · ${duration(match.durationSec)} · ${timeAgo(match.startedAt, locale)}`}
       />
+      {match.source === 'archive' && (
+        <p role="note" className="border-l-2 border-arc bg-arc/10 px-4 py-2 text-sm text-ink">
+          {t('match.archived')}
+        </p>
+      )}
       <div className="grid grid-cols-2 gap-4 tablet:grid-cols-1">
         <ScoreboardTeam
           side="blue"

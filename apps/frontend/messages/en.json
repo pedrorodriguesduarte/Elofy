@@ -487,7 +487,8 @@
     "noName": "Unnamed player",
     "notFound": "Match not found in this region.",
     "unavailable": "Could not fetch the match from Riot right now.",
-    "unavailableHint": "Riot refused or rate-limited the request (expired key or request limit). Try again shortly."
+    "unavailableHint": "Riot refused or rate-limited the request (expired key or request limit). Try again shortly.",
+    "archived": "Match from the Elofy archive (Riot did not answer just now). Champion levels and the exact slot of each item are not stored."
   },
   "runes": {
     "title": "Runes",
