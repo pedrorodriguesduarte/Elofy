@@ -20,9 +20,9 @@
     "@elofy/shared": "workspace:*",
     "@fastify/cors": "11.4.3",
     "@fastify/helmet": "13.2.0",
-    "@fastify/rate-limit": "11.2.2",
-    "@fastify/swagger": "9.9.4",
-    "@fastify/swagger-ui": "6.1.4",
+    "@fastify/rate-limit": "11.3.0",
+    "@fastify/swagger": "9.9.5",
+    "@fastify/swagger-ui": "6.1.5",
     "drizzle-orm": "0.45.4",
     "fastify": "5.12.8",
     "fastify-type-provider-zod": "7.0.0",
@@ -39,6 +39,6 @@
     "tsup": "9.0.0",
     "tsx": "4.23.15",
     "typescript": "6.0.3",
-    "vitest": "5.1.0"
+    "vitest": "5.1.1"
   }
 }

@@ -21,7 +21,7 @@
     "@elofy/esports": "workspace:*",
     "@elofy/riot-client": "workspace:*",
     "@elofy/shared": "workspace:*",
-    "bullmq": "6.7.6",
+    "bullmq": "6.7.8",
     "drizzle-orm": "0.45.4",
     "ioredis": "6.0.0",
     "pino": "10.4.0",
@@ -35,6 +35,6 @@
     "tsup": "9.0.0",
     "tsx": "4.23.15",
     "typescript": "6.0.3",
-    "vitest": "5.1.0"
+    "vitest": "5.1.1"
   }
 }
