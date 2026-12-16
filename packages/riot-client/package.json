@@ -14,14 +14,14 @@
   },
   "dependencies": {
     "@elofy/shared": "workspace:*",
-    "undici": "8.12.4",
+    "undici": "8.14.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@elofy/config": "workspace:*",
-    "@types/node": "26.6.6",
-    "eslint": "10.15.0",
+    "@types/node": "26.6.12",
+    "eslint": "10.17.0",
     "typescript": "6.0.3",
-    "vitest": "5.1.0"
+    "vitest": "5.1.2"
   }
 }
